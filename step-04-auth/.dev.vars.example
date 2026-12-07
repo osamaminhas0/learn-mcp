@@ -1,0 +1,5 @@
+# Copy to .dev.vars for `npm run dev`. Never commit .dev.vars.
+# Generate a secret with: node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+BETTER_AUTH_SECRET=replace-with-a-random-32-byte-secret
+# Local dev URL (wrangler.jsonc holds the deployed one)
+BETTER_AUTH_URL=http://localhost:8790

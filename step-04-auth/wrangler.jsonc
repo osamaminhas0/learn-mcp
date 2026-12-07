@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step is its own Worker, so deploying a later step never replaces this one.
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // The day this step was created, in UTC. No nodejs_compat flag: Node.js
+  // compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-07",
+  // The notes live in Workers KV, which every copy of the Worker can read.
+  // This step has its own namespace, so earlier steps never share data with it.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "275da2b4b6e14a0987b3f710ce7172bf"
+    }
+  ],
+  // D1 holds auth data only: users, sessions, companies (organizations),
+  // memberships, OAuth clients and tokens. Business data never goes here.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "e3583701-3cfc-4227-a77f-c41e9998d272",
+      // `wrangler d1 migrations apply` reads the SQL files from here.
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // The public URL of this Worker. It is the OAuth issuer, and BETTER_AUTH_URL + "/mcp"
+    // is the resource every access token is bound to. .dev.vars overrides it for local dev.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.osama-minhas333.workers.dev"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
