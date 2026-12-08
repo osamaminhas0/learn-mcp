@@ -54,11 +54,12 @@ The step 6 sales server, made multi-tenant by design. The full decision record, 
   - `claude-3.png`: Claude asked for the customer's email instead of guessing. After it was given, `create_order` made SO-20261208-WFR9ZS for Hassan Stores (2 × Basmati Rice 5kg, PKR 5,380, dated 2026-12-08).
 - **ChatGPT, user 2** (`armanbusinesses9`, "Arman Businesses's company", dedicated tier):
   - `chatgpt.png`, `chatgpt-2.png` and `chatgpt-3.png`: one company (admin, current), 0 orders today, settings in PKR (defaults, not user 1's USD). 3/3 passed.
-  - These were taken at 22:46, before user 1's order existed (22:53). The retake after the order (`chatgpt-4.png`) is still to do.
+  - These were taken at 22:46, before user 1's order existed (22:53).
+  - `chatgpt-4.png` (22:59, after the order): "List my orders from today" returned 0 orders. User 1's SO-20261208-WFR9ZS, dated the same day in the other company, did not appear. This is the production proof of isolation.
 
 ## Practice
 
-Practice: (write your own answers here, without AI, before opening the answers)
+Practice: 1 D, 2 B, 3 A, 4 C, 5 B, 6 D, 7 C, 8 A, 9 B, 10 C (10/10 against the answer key)
 
 ## Reflection
 
