@@ -100,7 +100,7 @@ npm run dev                              # http://localhost:8792, Hyperdrive bin
 - **Creating an order in Claude** (`claude.png`). I asked for "2 Basmati Rice 5kg and 1 Cooking Oil 5L" for `orders@karachifoods.pk`. `create_order` saved **SO-20261208-26FJQN** for Karachi Foods, at the current list prices (2,690 and 3,550), total PKR 8,930. The prices came from the database, not from the chat.
 - **Through Hyperdrive.** After the calls, `pg_stat_activity` on the production branch showed the server's connections as `usename = app_connector`, `application_name = Cloudflare Hyperdrive`. So the Worker reaches Neon only through Hyperdrive, as the least-privilege role.
 - **One thing to watch.** The sample data runs to 28 Dec 2026, after today, so a new order dated today isn't the first row in `list_orders` (newest first). Filter by customer and date to find it.
-- **ChatGPT:** TODO. Page through orders and create one, then save the screenshot as `chatgpt.png`.
+- **ChatGPT** (`chatgpt.png`, `chatgpt-2.png`, `chatgpt-3.png`), connected as a custom MCP server. "Show my 3 newest orders" then "Show the next 3": the first page was SO-1136, SO-1130, SO-1133 and the second page SO-1137, SO-1129, SO-1134, with no repeats, and `matching` again said 141 orders worth PKR 4,337,000. ChatGPT checked that `orders@karachifoods.pk` is Karachi Foods and that both products exist, asked me to confirm, then `create_order` saved **SO-20261208-47865E** dated 8 Dec 2026, with Basmati Rice 5kg at the list price of 2,690.
 
 ## Practice
 
