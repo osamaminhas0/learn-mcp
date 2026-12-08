@@ -107,6 +107,11 @@ describe("draft order tools", () => {
 
     const unknown = await callTool(ali.token, "add_to_draft", { customer: "Nobody Store" });
     expect(unknown.result.isError).toBe(true);
+    // Hosts cache tool schemas, so a client may still send the old field name.
+    const oldField = await callTool(ali.token, "add_to_draft", { customer_email: "bina@example.pk" });
+    expect(oldField.result.isError).toBeFalsy();
+    expect(oldField.result.structuredContent.customer_email).toBe("bina@example.pk");
+    await callTool(ali.token, "add_to_draft", { customer: "Asim" });
     // Errors changed nothing: the next tests build on this draft (Asim, 5 Tea).
     expect(await draftOf(ali)).toMatchObject({ customer_email: "asim@example.pk", lines: [{ product: "Tea", quantity: 5 }] });
   });

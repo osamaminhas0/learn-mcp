@@ -76,6 +76,6 @@ _Pending: recorded at the end._
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: building skills in mcp
+- What was hard and how I got past it: understanding coding part
+- What I will learn next on my own: n/a

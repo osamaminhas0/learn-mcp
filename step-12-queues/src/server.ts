@@ -782,17 +782,20 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
       inputSchema: z
         .object({
           customer: z.string().trim().min(2).max(200).optional().describe("The customer, to set or change the draft's customer: their name as in the sales reports (e.g. 'Hassan Stores'; part of a name works when only one customer fits) or their email."),
+          // The field's earlier name. Hosts cache tool schemas, so a client may still send it.
+          customer_email: z.email().max(200).optional().describe("Older name for customer; prefer customer."),
           product: z.string().trim().min(1).max(100).optional().describe("A product's exact catalog name, e.g. 'Basmati Rice 5kg'."),
           quantity: z.number().int().min(1).max(MAX_QUANTITY).optional().describe("Units of that product to add, 1 to 1000. Required with product."),
         })
-        .refine((v) => v.customer || v.product, "Give a product (with quantity), a customer, or both.")
+        .refine((v) => v.customer || v.customer_email || v.product, "Give a product (with quantity), a customer, or both.")
         .refine((v) => !v.product === !v.quantity, "product and quantity go together."),
       outputSchema: draftSchema,
       // It changes the draft (not read-only), adds rather than replaces (not
       // destructive), and the same call twice adds the quantity twice (not idempotent).
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
-    async ({ customer, product, quantity }: { customer?: string; product?: string; quantity?: number }) => {
+    async ({ customer: given, customer_email, product, quantity }: { customer?: string; customer_email?: string; product?: string; quantity?: number }) => {
+      const customer = given ?? customer_email;
       // The customer is checked now, against THIS company's customers only, so a
       // draft never holds (or echoes back) a customer the company doesn't have. An
       // unknown customer and another company's customer get the same answer. Users

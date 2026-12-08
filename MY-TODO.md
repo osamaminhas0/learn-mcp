@@ -50,8 +50,8 @@ Claude builds, tests, deploys and commits each step. These are the parts left fo
 **For all three:** Practice and Reflection in my own words in each `NOTES.md`, then tell Claude to fill the Results lines, then tags `step-10-done`, `step-11-done`, `step-12-done` and **Push origin**.
 
 ## Retakes needed (checked 2026-12-09)
-- [ ] **Step 11, Claude:** in the same chat (the draft lasts 24 hours), send: "It's for Hassan Stores. Set the customer, show me the draft, then submit it." Save the order reference as `claude-5.png`. This works now because `add_to_draft` accepts the name.
-- [ ] **Step 12, ChatGPT:** in a new chat with only step 12 on, paste the full "Import these orders in the background." prompt with the CSV. Wait 10 seconds, then "What's the status of that import?" Save as `chatgpt-4.png` (and `chatgpt-5.png` if needed). The old screenshots never imported anything.
+- [ ] **Step 11, Claude (optional, makes the step stronger):** in the same chat (the draft lasts 24 hours), send: "It's for Hassan Stores. Set the customer, show me the draft, then submit it." Save the order reference as `claude-5.png`. This works now because `add_to_draft` accepts the name.
+- [x] **Step 12, ChatGPT** (done 2026-12-09, 8 imported and 5 failed): in a new chat with only step 12 on, paste the full "Import these orders in the background." prompt with the CSV. Wait 10 seconds, then "What's the status of that import?" Save as `chatgpt-4.png` (and `chatgpt-5.png` if needed). The old screenshots never imported anything.
 
 ## Later
 - `ANTHROPIC_API_KEY` (steps 17 and 18), a custom domain decision (step 18), GitHub Actions secrets (step 18) and Stripe test keys (step 20). Each goes only in `.env` or `.dev.vars`, never in chat.
