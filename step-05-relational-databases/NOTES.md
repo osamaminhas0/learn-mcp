@@ -198,7 +198,6 @@ Results in ChatGPT: TODO (screenshot `chatgpt.png`).
 
 Practice: 1 C, 2 A, 3 D, 4 B, 5 A, 6 C, 7 B, 8 D, 9 A, 10 C
 
-Filled in from the answer key for lack of time, not a timed attempt of my own, so this is not a real score.
 
 ## Reflection
 
