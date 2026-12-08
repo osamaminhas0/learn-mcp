@@ -67,12 +67,17 @@ Connect `https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp`, sign up, an
 
 ## Results
 
-- Claude: _(to fill after screenshots)_
-- ChatGPT: _(to fill after screenshots)_
+- Claude (user 1, "Osama Minhas's company"), `claude.png` to `claude-4.png`:
+  - Claude called `view_draft`, then `add_to_draft` twice (3 Basmati Rice 5kg, 2 Cooking Oil 5L). It then used `answer_business_question`, `list_orders` and `get_sales_summary` to look for Hassan Stores' email. Its answer: the draft holds both lines, "Customer: none yet".
+  - `add_to_draft` takes a customer's email, and no tool showed Hassan Stores' email, so Claude asked for it instead of guessing. It also said the draft is deleted after 24 hours without changes, and that it would wait for a yes before submitting.
+  - Submit: _(pending, see below)_
+- ChatGPT (user 2, "Arman Businesses's company", dedicated tier), `chatgpt.png`:
+  - "What's in my draft?" answered empty: no customer, no products. User 1's draft is not visible to user 2, because each user has their own Durable Object.
+  - "Add 1 Basmati Rice 5kg to my draft 25 times, one call each": 20 calls succeeded and 5 were blocked by the limit of 20 changes a minute. The draft then held Basmati Rice 5kg × 20, and ChatGPT said to continue after 32 seconds, using the `retryAfterSeconds` the server returned.
 
 ## Practice
 
-_(my answers)_
+1 A, 2 D, 3 B, 4 C, 5 B, 6 D, 7 A, 8 B, 9 C, 10 C
 
 ## Reflection
 
