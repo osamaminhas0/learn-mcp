@@ -274,6 +274,22 @@ export interface FormChoices {
 export const FORM_LIMIT = 200;
 
 /**
+ * Finds the one entry a user meant by a loose name, for the form's prefill.
+ * An exact match (ignoring case) wins. Otherwise a name of at least 3 letters
+ * matches an entry whose name contains it ("Basmati Rice" -> "Basmati Rice 5kg"),
+ * but only when exactly one entry fits: an ambiguous name is left for the user
+ * to pick, never guessed. The other direction ("Brown Rice" -> "Rice") is not
+ * matched, because a longer name usually means a different product.
+ */
+export function matchOne<T>(entries: readonly T[], nameOf: (entry: T) => string, wanted: string): T | undefined {
+  const query = wanted.trim().toLowerCase();
+  const exact = entries.find((e) => nameOf(e).toLowerCase() === query);
+  if (exact || query.length < 3) return exact;
+  const fits = entries.filter((e) => nameOf(e).toLowerCase().includes(query));
+  return fits.length === 1 ? fits[0] : undefined;
+}
+
+/**
  * The company's customers and products for the order form. Read-only: the widget
  * only shows them, and create_order checks every name and sets every price again.
  */

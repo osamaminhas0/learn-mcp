@@ -38,7 +38,7 @@ How it fits together:
 
 The pages are bigger than their own code because `ext-apps` validates every host message with Zod, and the bundle carries both React and Zod. Production mode didn't change this, because almost all of the size is those two libraries. It is fetched once per page and then cached, and the tool results themselves stay small. `test/widgets.test.ts` fails the build if a page goes over 600 KB, so a heavy new dependency is caught. A smaller bundle (Preact, or the plain `App` class without React) would be the next step if a host ever sets a size limit.
 
-## Tests (139 passing)
+## Tests (141 passing)
 
 - `test/widgets.test.ts`: every widget tool links to its page in both the current `ui.resourceUri` key and the older flat key; every page is served with the MCP Apps MIME type, has no external script or stylesheet (the iframe sandbox would block them), and stays under the size limit; the text fallback works; `open_order_form` offers only the company's own customers and products, saves nothing, and filters its prefill; the order the form places still goes through `create_order`'s checks.
 - `test/data-matrix.test.ts`: a new row for `open_order_form`. Called by company A with company B's customer email and product name, it shows only A's lists and drops both.
@@ -72,11 +72,10 @@ Connect `https://learn-mcp-step-09.osama-minhas333.workers.dev/mcp` as a custom 
 
 - **ChatGPT** (`chatgpt.png` to `chatgpt-4.png`, signed in as user 2): all three widgets rendered in the chat. The sales chart showed 12 products (141 orders, PKR 4,337,000). The orders table showed 141 matching orders, 20 per page, and **Load more** loaded the next 20. The order form opened already filled in with Hassan Stores (Karachi), Basmati Rice 5kg and quantity 3, with an estimated total of PKR 8,070. Nothing was saved because Place order was not pressed.
 - **Claude:** all three tools were called on step 9, but the screenshots so far show only the tool calls, not a widget. A retake showing a widget is still to do.
-- **Found while testing:** the first `open_order_form` call left the form empty. The model passed "Basmati Rice" while the catalog name is "Basmati Rice 5kg", and it passed no customer email. The tool then dropped the unmatched line as designed, and a second call with the exact names worked. The orders dated after today (9 to 28 December 2026) come from the step 5 sample data, not from this step.
+- **Found while testing:** the first `open_order_form` call left the form empty. The model passed "Basmati Rice" while the catalog name is "Basmati Rice 5kg", and it passed no customer email. The tool then dropped the unmatched line as designed, and a second call with the exact names worked. **Fixed:** `open_order_form` now also takes a `customer` name, and matches a partial product or customer name when exactly one entry of the company's own list contains it ("Basmati Rice" becomes "Basmati Rice 5kg"). A name that fits two entries, a name of under 3 letters, or a longer name such as "Brown Rice" for "Rice" is left for the user to pick. Matching only picks from the caller's own lists, and the data matrix checks that another company's customer name matches nothing and is never echoed back. The orders dated after today (9 to 28 December 2026) come from the step 5 sample data, not from this step.
 
 ## Practice
 1 A, 2 B, 3 C, 4 D, 5 A, 6 B, 7 D, 8 C, 9 B, 10 C
-Practice: (write your own answers here, without AI, before opening the answers)
 
 ## Reflection
 

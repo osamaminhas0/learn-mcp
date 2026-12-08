@@ -87,6 +87,32 @@ describe("the MCP Apps widgets", () => {
     expect(reply.result.content[0].text).toContain("1 product line(s) didn't match");
   });
 
+  it("open_order_form matches a partial product name and a customer name when exactly one entry fits", async () => {
+    // What a model sends when the user says "3 bags of rice for Asim": not the catalog's exact spelling.
+    const reply = await callTool(ali.token, "open_order_form", {
+      customer: "asim",
+      lines: [
+        { product: "Ric", quantity: 3 }, // part of "Rice"
+        { product: "Brown Rice", quantity: 2 }, // longer than "Rice": a different product, so dropped
+      ],
+    });
+    expect(reply.result.structuredContent.prefill).toEqual({
+      customer_email: "asim@example.pk",
+      lines: [{ product: "Rice", quantity: 3 }],
+    });
+  });
+
+  it("open_order_form drops a partial name that fits more than one entry, or is too short to mean anything", async () => {
+    // "i" is in "Asim" and "Bina"; "e" is in "Rice" and "Tea"; both are ambiguous, so the user picks.
+    const reply = await callTool(ali.token, "open_order_form", {
+      customer: "i",
+      lines: [{ product: "e", quantity: 1 }],
+    });
+    expect(reply.result.structuredContent.prefill).toEqual({ customer_email: null, lines: [] });
+    expect(reply.result.content[0].text).toContain("1 product line(s) didn't match");
+    expect(reply.result.content[0].text).toContain("didn't match one customer");
+  });
+
   it("the order the form places goes through create_order's own checks", async () => {
     // What the widget sends when the user presses Place order.
     const placed = await callTool(ali.token, "create_order", { customer_email: "bina@example.pk", lines: [{ product: "Tea", quantity: 2 }] });

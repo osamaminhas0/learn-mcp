@@ -205,6 +205,11 @@ describe("data matrix: every tool, as another company", () => {
       expect(form.customers.length).toBe(2);
       expect(form.products.length).toBe(2);
       expect(form.prefill).toEqual({ customer_email: null, lines: [] });
+      // The same by customer name: B's customer name never matches into A's list.
+      const [bByName] = await superuser<{ name: string }>("SELECT name FROM customers WHERE org_id = $1 LIMIT 1", [B]);
+      const byName = await call("open_order_form", { customer: bByName.name });
+      expect(byName.result.structuredContent.prefill.customer_email).toBeNull();
+      expect(byName.result.content[0].text).not.toContain(bByName.name);
     },
     list_company_members: async () => {
       const reply = await call("list_company_members", {});

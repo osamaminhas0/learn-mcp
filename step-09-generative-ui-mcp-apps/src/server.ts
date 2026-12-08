@@ -2,7 +2,7 @@ import { McpServer, type ServerNotifier } from "@modelcontextprotocol/server";
 import { env } from "cloudflare:workers";
 import { z } from "zod";
 import { errorCode, forTenant, ToolProblem } from "./db";
-import { createOrder, FORM_LIMIT, GROUPS, listOrders, orderFormChoices, salesSummary, type Cursor } from "./orders";
+import { createOrder, FORM_LIMIT, GROUPS, listOrders, matchOne, orderFormChoices, salesSummary, type Cursor } from "./orders";
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { WIDGET_HTML } from "../dist/widgets.generated";
 import {
@@ -391,11 +391,23 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
       description:
         "Opens an interactive order form, inline in the chat, where the user picks one of the company's customers and products and quantities, sees an estimated total and presses Place order themselves (the form then calls create_order). Use it when the user wants to place or draft an order but hasn't given every detail, or asks for a form. Pass whatever the user already said as prefill (a customer email, product names and quantities) so the form starts filled in. It saves nothing by itself. In hosts without MCP Apps it returns the customer and product lists as text: then collect the details in chat and call create_order.",
       inputSchema: z.object({
-        customer_email: z.email().max(200).optional().describe("The customer's email, if the user named one. Leave out to let the user choose."),
+        customer_email: z.email().max(200).optional().describe("The customer's email, if the user gave one. Leave out to let the user choose."),
+        customer: z
+          .string()
+          .trim()
+          .min(1)
+          .max(100)
+          .optional()
+          .describe("The customer's name as the user said it (e.g. 'Hassan Stores'), when there is no email. It is used only if it fits exactly one customer."),
         lines: z
           .array(
             z.object({
-              product: z.string().trim().min(1).max(100).describe("A product name the user mentioned, e.g. 'Basmati Rice 5kg'."),
+              product: z
+                .string()
+                .trim()
+                .min(1)
+                .max(100)
+                .describe("The product as the user said it, e.g. 'Basmati Rice'. A partial name is fine if exactly one catalog name contains it, such as 'Basmati Rice 5kg'."),
               quantity: z.number().int().min(1).max(1000).describe("Units, 1 to 1000."),
             }),
           )
@@ -416,22 +428,25 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
       annotations: { readOnlyHint: true, openWorldHint: false },
       _meta: { ui: { resourceUri: widgetUri("order-form") } },
     },
-    async ({ customer_email, lines }) => {
+    async ({ customer_email, customer: customerName, lines }) => {
       try {
         const choices = await forTenant(ctx, (db) => orderFormChoices(db, orgId), { readOnly: true });
         // Keep only prefill that matches this company's own lists, so the form
-        // never shows a customer or product the company doesn't have.
-        const customer = customer_email ? choices.customers.find((c) => c.email.toLowerCase() === customer_email.toLowerCase()) : undefined;
-        const names = new Map(choices.products.map((p) => [p.name.toLowerCase(), p.name]));
-        const prefillLines = (lines ?? [])
-          .filter((l) => names.has(l.product.toLowerCase()))
-          .map((l) => ({ product: names.get(l.product.toLowerCase())!, quantity: l.quantity }));
+        // never shows a customer or product the company doesn't have. Matching
+        // only picks from those lists, so a loose match can't reach another company.
+        const byEmail = customer_email ? choices.customers.find((c) => c.email.toLowerCase() === customer_email.toLowerCase()) : undefined;
+        const customer = byEmail ?? (customerName ? matchOne(choices.customers, (c) => c.name, customerName) : undefined);
+        const prefillLines = (lines ?? []).flatMap((l) => {
+          const product = matchOne(choices.products, (p) => p.name, l.product);
+          return product ? [{ product: product.name, quantity: l.quantity }] : [];
+        });
         const dropped = (lines ?? []).length - prefillLines.length;
         const prefill = { customer_email: customer?.email ?? null, lines: prefillLines };
         const capped = choices.customers.length >= FORM_LIMIT || choices.products.length >= FORM_LIMIT ? ` (first ${FORM_LIMIT} of each shown)` : "";
         const text =
           `Opened the order form with ${choices.customers.length} customers and ${choices.products.length} products${capped}. Nothing is saved until the user presses Place order.` +
-          (customer_email && !customer ? "\nThat email is not one of your customers, so the user must pick one." : "") +
+          (customer_email && !byEmail && !customer ? "\nThat email is not one of your customers, so the user must pick one." : "") +
+          (customerName && !customer_email && !customer ? "\nThat customer name didn't match one customer, so the user must pick one." : "") +
           (dropped > 0 ? `\n${dropped} product line(s) didn't match the catalog and were left out.` : "") +
           `\nCustomers: ${choices.customers.map((c) => `${c.name} <${c.email}>`).join("; ")}` +
           `\nProducts: ${choices.products.map((p) => `${p.name} (${p.list_price} PKR)`).join("; ")}`;
