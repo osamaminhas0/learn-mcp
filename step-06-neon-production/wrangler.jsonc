@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step is its own Worker, so deploying a later step never replaces this one.
+  "name": "learn-mcp-step-06",
+  "main": "src/index.ts",
+  // The day this step was created, in UTC. No nodejs_compat flag: Node.js
+  // compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-08",
+  // D1 holds auth data only: users, sessions, companies (organizations),
+  // memberships, OAuth clients and tokens. Business data lives in Neon Postgres,
+  // reached only through the HYPERDRIVE binding below.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-06-auth",
+      "database_id": "374727a7-da08-429a-be21-ac290475c5cc",
+      // `wrangler d1 migrations apply` reads the SQL files from here.
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Hyperdrive pools connections to the production branch (step-06), as the
+  // app_connector role, with query caching OFF: a cache keyed on the SQL text
+  // can't see which company app.tenant_id names, so it could hand one company's
+  // rows to another. The Worker holds no connection string of its own.
+  // Locally, `wrangler dev` uses CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
+  // from the git-ignored .env (the dev branch), so no password is in this file.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "7aec90381e9c4248ab18c4f6e300f67c"
+    }
+  ],
+  "vars": {
+    // The public URL of this Worker. It is the OAuth issuer, and BETTER_AUTH_URL + "/mcp"
+    // is the resource every access token is bound to. .dev.vars overrides it for local dev.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-06.osama-minhas333.workers.dev"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
