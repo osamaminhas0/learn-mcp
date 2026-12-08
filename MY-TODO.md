@@ -38,11 +38,12 @@ Ready: user 1 `osama.minhas333` (shared tier, 141 orders, currency USD) and user
 - [ ] Replace the old `claude.png`, `claude-2.png` and `chatgpt.png` in the folder. They were taken before the seeding, as the same user.
 - [ ] Practice and Reflection (my own), then tell Claude, then tag `step-07-done` and push.
 
-## Step 08 (built, deployed; no users yet)
-- [ ] Sign up user 1 in Claude and user 2 in ChatGPT (a different email; clear the cookie or use Incognito). Send Claude both emails and user 2's company name. Claude then runs the seed, `db:make-dedicated` and `embed -- --production`.
-- [ ] Screenshots: a cited answer (the 12% discount question) and an abstention (the cricket team question); a bonus shot of the 7% question answered differently for the two companies. The prompts are in `step-08-semantic-search-pgvector/NOTES.md`.
-- [ ] **Step 8 defence video** (milestone): `search_sales_policy` end to end, and why search stays inside one company.
-- [ ] Check that the `step-08` workflow is green in the **Actions** tab. Then Practice, Reflection, the tag and push.
+## Step 08 (done except the video, 2026-12-08)
+- [x] Both users signed up and seeded (user 1 shared, user 2 dedicated), policies embedded.
+- [x] Screenshots `claude.png` and `chatgpt.png`, results in NOTES, Practice and Reflection (kept as is).
+- [x] The `step-08` workflow is green (CI fix pushed in 19ae5e1).
+- [ ] Tag `step-08-done` and **Push origin**.
+- [ ] **Step 8 defence video** (milestone, pass/fail gate), to record at the end with the others: `search_sales_policy` end to end, and why search stays inside one company. Put its link in `step-08-semantic-search-pgvector/NOTES.md`.
 
 ## Step 09 (built, deployed; no users yet)
 - [ ] Sign up on step 9 and send Claude the email (for seeding).
