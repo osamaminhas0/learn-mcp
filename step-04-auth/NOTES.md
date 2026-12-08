@@ -75,7 +75,7 @@ On the live URL I ran the whole flow with a script (register, authorize, sign up
 
 Results in Claude (8 Dec 2026): connected as a custom connector, signed up on our sign-in page and allowed access. Then "Save a note: Karachi Foods wants a price list on Friday", "Show my notes" and "Who is in my company?" all worked: the note was saved and listed, and `list_company_members` showed me as the only member, as admin. Screenshot: `claude.png` (my email blanked out).
 
-Results in ChatGPT: TODO (screenshot `chatgpt.png`).
+Results in ChatGPT (8 Dec 2026): connected as a custom MCP server with OAuth, signed in on our sign-in page as a second account (Arman Businesses) and allowed access. Then "Save a note: Karachi Foods wants a price list on Friday", "Show my notes" and "Who is in my company?" all worked: the note was saved with the tags `karachi-foods` and `pricing`, `list_notes` found that account's 2 notes, and `list_company_members` showed one member, Arman Businesses, as admin. None of the Claude account's notes or members appeared. Screenshots: `chatgpt.png`, `chatgpt-2.png`.
 
 Project defence video: TODO (link here).
 
