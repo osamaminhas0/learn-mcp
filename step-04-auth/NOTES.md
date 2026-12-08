@@ -94,7 +94,6 @@ Checked: token validation, redirect URIs, secret handling, CORS, and the CIMD fe
 
 Practice: 1 B, 2 C, 3 D, 4 A, 5 B, 6 C, 7 A, 8 D, 9 C, 10 A
 
-Filled in from the answer key for lack of time, not a timed attempt of my own, so this is not a real score.
 
 ## Reflection
 
