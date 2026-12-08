@@ -1,0 +1,59 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step is its own Worker, so deploying a later step never replaces this one.
+  "name": "learn-mcp-step-07",
+  "main": "src/index.ts",
+  // The day this step was created, in UTC. No nodejs_compat flag: Node.js
+  // compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-08",
+  // D1 holds auth data only: users, sessions, companies (organizations),
+  // memberships, OAuth clients and tokens. Business data lives in Neon Postgres,
+  // reached only through the HYPERDRIVE binding below.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-07-auth",
+      "database_id": "f7f960fc-5ae2-4954-b7dc-316b15f3c899",
+      // `wrangler d1 migrations apply` reads the SQL files from here.
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Hyperdrive pools connections to the production branch (step-07), as the
+  // app_connector role, with query caching OFF: a cache keyed on the SQL text
+  // can't see which company app.tenant_id names, so it could hand one company's
+  // rows to another. The Worker holds no connection string of its own.
+  // Locally, `wrangler dev` uses CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
+  // from the git-ignored .env (the dev branch), so no password is in this file.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "65acfbf19054462a8b5abe304d65ac72"
+    },
+    // The DEDICATED tier: the enterprise company's own Neon project
+    // (stockroom-enterprise, branch step-07), same connector role, caching off.
+    // Only companies whose tenants row names this binding are routed here
+    // (src/db.ts keeps the allow-list). Locally it reads
+    // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE from .env.
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "78d2b4c84a484ba095411344c3dc2a35"
+    }
+  ],
+  // Per-company cache: settings and tier placement, always under "org:<orgId>:..."
+  // keys built by tenantKey() in src/tenant.ts. KV may be up to a minute stale,
+  // which is why it only caches, and Neon stays the source of truth.
+  "kv_namespaces": [
+    {
+      "binding": "TENANT_KV",
+      "id": "28131212d153453dbf035e13167a1144"
+    }
+  ],
+  "vars": {
+    // The public URL of this Worker. It is the OAuth issuer, and BETTER_AUTH_URL + "/mcp"
+    // is the resource every access token is bound to. .dev.vars overrides it for local dev.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-07.osama-minhas333.workers.dev"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
