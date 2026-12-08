@@ -1,6 +1,6 @@
 # My to-do list (things only I can do)
 
-Claude builds, tests, deploys and commits each step. These are the parts left for me. Updated 2026-12-08 evening. Step-by-step help: `GUIDE-steps-01-09-remaining.md`.
+Claude builds, tests, deploys and commits each step. These are the parts left for me. Updated 2026-12-09. Step-by-step help: `GUIDE-steps-01-09-remaining.md`.
 
 ## For every step
 - [ ] Answer the step's practice questions myself (without AI) and write the line `Practice: 1 B, 2 D, ...` in that step's `NOTES.md`, then mark them using the answers.
@@ -23,32 +23,30 @@ Claude builds, tests, deploys and commits each step. These are the parts left fo
 - [ ] Optional, for the NOTES point: rewrite the three Reflection lines in my own words.
 - [ ] Decide whether Claude should move the tags `step-01/02/03-done` to the latest commit. They point at commits made before the ChatGPT screenshots.
 
-## Steps 4 to 6
-- [ ] **Step 4:** ChatGPT with OAuth. **Sign in** with `osama.minhas333@gmail.com`, or **Create account** (password of at least 10 characters). Prompts: "Save a note: Karachi Foods wants a price list on Friday", "Show my notes", "Who is in my company?". Save `chatgpt.png`. (Last time this was blocked by `ERR_QUIC_PROTOCOL_ERROR`; see the fix above.)
-- [ ] **Step 4 defence video** (milestone, pass or fail): up to 5 minutes, in my own words, uploaded unlisted, with the link in `step-04-auth/NOTES.md`.
-- [ ] **Step 5:** ChatGPT, **Sign in** as `osama.minhas333` (the data is already seeded). Prompts: revenue each month, the three best customers with their cities, the Hassan Stores two-cities question. Save `chatgpt.png`.
-- [ ] **Step 6:** ChatGPT, **Sign in** as `osama.minhas333`. Prompts: "Show my 3 newest orders", then "Show the next 3", then create an order for `orders@karachifoods.pk` (2 Basmati Rice 5kg, 1 Cooking Oil 5L). Save `chatgpt.png`.
-- [ ] Tell Claude when these are done; Claude fills the NOTES lines and commits.
-- [ ] Tags `step-04-done` and `step-05-done`, then **Push origin**.
+## Steps 4 to 9: DONE except the videos (as of 2026-12-09)
+- [x] Screenshots, NOTES results, Practice and Reflection for steps 4 to 9. Tags exist for 05 to 09.
+- [ ] Tag `step-04-done` (it is missing), then **Push origin**.
+- [ ] A stray tag `step-08-donee` (typo) exists. Delete it in GitHub Desktop if it was pushed by mistake.
+- [ ] **Defence videos, recorded at the end** (milestones, pass or fail): step 4 (one tool end to end and one tenant-isolation decision) and step 8 (`search_sales_policy` end to end, and why search stays inside one company). Each is up to 5 minutes, in my own words, uploaded unlisted, with its link in that step's `NOTES.md`.
 
-## Step 07 (users ready, screenshots to retake)
-Ready: user 1 `osama.minhas333` (shared tier, 141 orders, currency USD) and user 2 `armanbusinesses9` ("Arman Businesses's company", dedicated tier, 141 orders).
-- [ ] **Claude (user 1) → `claude.png`:** "List my last 5 orders", then "Create an order for Hassan Stores, 2 bags of Basmati Rice, dated today".
-- [ ] **ChatGPT (user 2) → `chatgpt.png`:** "Which companies am I in?", "List my orders from today" (user 1's new order must NOT appear), "What are my company settings?" (PKR, not USD).
-- [ ] Replace the old `claude.png`, `claude-2.png` and `chatgpt.png` in the folder. They were taken before the seeding, as the same user.
-- [ ] Practice and Reflection (my own), then tell Claude, then tag `step-07-done` and push.
+## Steps 10 to 12 (built, tested, deployed and committed 2026-12-08; no users yet)
+**First, on each of steps 10, 11 and 12:** connect the step in Claude and **Create account** with `osama.minhas333@gmail.com`, then connect it in ChatGPT and **Create account** with `armanbusinesses9@gmail.com`. Then tell Claude "step 10/11/12 signed up". Claude seeds both companies (user 2 on the dedicated tier) and embeds the policies. Only then take the screenshots. Use a new chat for each step, with only that step's connector on.
 
-## Step 08 (done except the video, 2026-12-08)
-- [x] Both users signed up and seeded (user 1 shared, user 2 dedicated), policies embedded.
-- [x] Screenshots `claude.png` and `chatgpt.png`, results in NOTES, Practice and Reflection (kept as is).
-- [x] The `step-08` workflow is green (CI fix pushed in 19ae5e1).
-- [ ] Tag `step-08-done` and **Push origin**.
-- [ ] **Step 8 defence video** (milestone, pass/fail gate), to record at the end with the others: `search_sales_policy` end to end, and why search stays inside one company. Put its link in `step-08-semantic-search-pgvector/NOTES.md`.
+**Step 10, Skills over MCP** (`https://learn-mcp-step-10.osama-minhas333.workers.dev/mcp`)
+- [ ] **Claude (user 1) → `claude.png`:** first "Set our playbook: monthly target 1,500,000; product terms: Cooking oil sells only in cartons of 12; sign-off: orders over 500,000 need the sales manager's OK." Then "Prepare our monthly sales review for November 2026." Approve the skills if Claude asks. In the screenshot, the skill being loaded (`monthly-sales-review` or `company-playbook`) and the tool calls should show.
+- [ ] **ChatGPT (user 2) → `chatgpt.png`:** "What is our sales playbook?" It must say Arman's company has no playbook set yet (or show Arman's own one), and **never** user 1's 1,500,000 target. ChatGPT may not support skills yet; if it answers through the `get_company_playbook` tool, that is fine, so say so in NOTES.
+- [ ] **Step 10 defence video** (milestone, pass or fail): pending, to record at the end with the step 4 and 8 videos.
 
-## Step 09 (built, deployed; no users yet)
-- [ ] Sign up on step 9 and send Claude the email (for seeding).
-- [ ] Screenshots with a widget in each: the orders table, the sales chart or the order form. If ChatGPT shows text instead of a widget, screenshot that and say so in NOTES.
-- [ ] Check that the `step-09` workflow is green. Then Practice, Reflection, the tag and push.
+**Step 11, Durable Objects** (`https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp`)
+- [ ] **Claude (user 1) → `claude.png`:** "Start a draft order for Hassan Stores and add 3 Basmati Rice 5kg", then "Also add 2 Cooking Oil 5L", then "What's in my draft?", then "Submit the draft." The order reference should show.
+- [ ] **ChatGPT (user 2) → `chatgpt.png`:** "What's in my draft?" It should say the draft is empty, because user 1's draft belongs only to user 1. Then "Add 1 Basmati Rice 5kg to my draft 25 times, one call each" until "Rate limit reached ... Wait N seconds" appears. If ChatGPT stops early, the empty-draft answer is enough.
+
+**Step 12, Queues** (`https://learn-mcp-step-12.osama-minhas333.workers.dev/mcp`)
+- [ ] **Claude (user 1) → `claude.png`:** open `step-12-queues/sample-orders.csv`, copy all of it, paste it and say "Import these orders in the background." Wait 10 seconds, then "What's the status of that import?" It should show 8 done and 5 failed, with the reasons.
+- [ ] **ChatGPT (user 2) → `chatgpt.png`:** paste the same CSV and import it, then ask for the status. User 2's import is separate and also gives 8 done and 5 failed. Then "Show my latest orders".
+- [ ] Optional: a screenshot of the Cloudflare dashboard, **Storage & Databases → Queues → learn-mcp-step-12-order-imports**, saved as `queue.png`.
+
+**For all three:** Practice and Reflection in my own words in each `NOTES.md`, then tell Claude to fill the Results lines, then tags `step-10-done`, `step-11-done`, `step-12-done` and **Push origin**.
 
 ## Later
 - `ANTHROPIC_API_KEY` (steps 17 and 18), a custom domain decision (step 18), GitHub Actions secrets (step 18) and Stripe test keys (step 20). Each goes only in `.env` or `.dev.vars`, never in chat.
