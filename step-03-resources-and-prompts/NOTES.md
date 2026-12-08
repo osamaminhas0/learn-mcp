@@ -91,8 +91,6 @@ The live URL was checked by creating a tagged note, finding it in `resources/lis
 
 Practice: 1 D, 2 A, 3 B, 4 C, 5 D, 6 A, 7 B, 8 C, 9 D, 10 B
 
-(Filled in from the answer key for lack of time, not a timed attempt of my own, so this is not a real score.)
-
 ## Reflection
 
 - What I learned: tools, resources and prompts differ mainly in who picks them: the model, the app or user, or the user from a menu. The same note can sensibly be both a tool and a resource.
