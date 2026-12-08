@@ -1,0 +1,28 @@
+{
+  "about": "The retrieval question set (book lesson 19.16). Each question is asked as one company and must return its expected rule (document and rule number) in the top three, or abstain when expect is \"abstain\". Questions are in a user's own words, deliberately NOT the policy's words, so they measure meaning, not word overlap. npm run eval:retrieval runs it; CI runs it with the test embedder and fails if a number drops below evals/baseline.json.",
+  "policySets": {
+    "standard": "policies/standard",
+    "enterprise": "policies/enterprise"
+  },
+  "questions": [
+    { "id": "std-1", "set": "standard", "question": "A shopkeeper wants 12% off his order. Can I agree to that myself?", "expect": { "document": "discounts", "line": 2 } },
+    { "id": "std-2", "set": "standard", "question": "The customer opened a pack of lentils and now wants to send it back. Is that allowed?", "expect": { "document": "returns", "line": 2 } },
+    { "id": "std-3", "set": "standard", "question": "A brand new client wants to buy on account. Can they pay us later?", "expect": { "document": "credit-terms", "line": 1 } },
+    { "id": "std-4", "set": "standard", "question": "Can I knock some money off the ghee price this Ramadan?", "expect": { "document": "discounts", "line": 5 } },
+    { "id": "std-5", "set": "standard", "question": "Does the buyer get money back in hand when they return something?", "expect": { "document": "returns", "line": 4 } },
+    { "id": "std-6", "set": "standard", "question": "Which cricket team sponsors our delivery vans this season?", "expect": "abstain" },
+    { "id": "ent-1", "set": "enterprise", "question": "A shopper wants 7% off the bill. Can I just give it?", "expect": { "document": "discounts", "line": 2 } },
+    { "id": "ent-2", "set": "enterprise", "question": "Someone bought flour that tasted bad after opening. What can we do for them?", "expect": { "document": "returns", "line": 2 } },
+    { "id": "ent-3", "set": "enterprise", "question": "Can a store manager set up a credit account for a restaurant owner?", "expect": { "document": "credit-terms", "line": 1 } },
+    { "id": "ent-4", "set": "enterprise", "question": "Do we charge extra when a business pays its invoice late?", "expect": { "document": "credit-terms", "line": 4 } },
+    { "id": "ent-5", "set": "enterprise", "question": "How long until money reaches the customer's card after a refund?", "expect": { "document": "returns", "line": 4 } },
+    { "id": "ent-6", "set": "enterprise", "question": "What is the wifi password at the head office?", "expect": "abstain" }
+  ],
+  "products": [
+    { "id": "prod-1", "query": "something to make roti with", "expect": "Chakki Atta 10kg" },
+    { "id": "prod-2", "query": "drinks for a children's summer party", "expect": "Mango Juice 1L (12 pack)" },
+    { "id": "prod-3", "query": "rice for a restaurant kitchen that stays separate", "expect": "Sella Rice 10kg" },
+    { "id": "prod-4", "query": "Basmati Rice 5kg", "expect": "Basmati Rice 5kg" },
+    { "id": "prod-5", "query": "spare tyres for a delivery truck", "expect": null }
+  ]
+}

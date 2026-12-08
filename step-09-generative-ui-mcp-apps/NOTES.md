@@ -1,0 +1,79 @@
+# Step 09 notes: Generative UI with MCP Apps
+
+Live server: https://learn-mcp-step-09.osama-minhas333.workers.dev/mcp
+
+## What I built
+
+Three React widgets, served by the step 8 server as MCP Apps `ui://` resources:
+
+| Widget | Opened by | What it does | Tools it calls back |
+| --- | --- | --- | --- |
+| Orders table (`ui://stockroom/v1/orders-table.html`) | `list_orders` | A table of orders with a matching-orders total. **Load more** fetches the next page with the same filters | `list_orders` (with the cursor) |
+| Sales chart (`ui://stockroom/v1/sales-chart.html`) | `get_sales_summary` | Horizontal bars by month, product or customer, plus a details table | none |
+| Order form (`ui://stockroom/v1/order-form.html`) | `open_order_form` (new, read-only) | Pick a customer, add product lines (1 to 20, quantity 1 to 1000), see an estimated total, press **Place order** | `create_order`, then `updateModelContext` so the model knows the order was placed |
+
+How it fits together:
+
+- `widgets/<name>/main.tsx` holds the React code. `widgets/shared/useStockroomWidget.ts` is one hook for all three: it connects with `useApp`, applies the host's theme and fonts with `useHostStyles`, honours `safeAreaInsets`, and gives the component the tool's input, its `structuredContent` and any error.
+- `scripts/build-widgets.ts` bundles each widget with Vite and `vite-plugin-singlefile` into one HTML file, then writes `dist/widgets.generated.ts` (`WIDGET_HTML`), which the Worker and the tests import. `npm run build:widgets` runs it, and npm's `pre` scripts run it before `dev`, `test`, `typecheck` and `deploy`, so the Worker never ships an old widget.
+- `src/server.ts` registers each page with `registerAppResource` (MIME type `text/html;profile=mcp-app`) and links the tools with `registerAppTool` and `_meta.ui.resourceUri`. `registerAppTool` is given `{ registerTool }`, the server's logging wrapper, so widget tools are logged like every other tool.
+- Only standard MCP Apps APIs from `@modelcontextprotocol/ext-apps` are used. No `window.openai` and nothing Claude-only.
+
+## Design decisions
+
+- **The pages hold no data.** Every widget is static HTML; data reaches it only in a tool result, and every tool runs as the caller's company through `forTenant`. So one cached page is safe for every company, and `resources/read` gives company A and company B the same bytes (tested in `test/tenancy/cross-tenant.test.ts`).
+- **The form doesn't decide anything.** It estimates the total from list prices, but `create_order` checks the customer, the products, the quantities and the duplicate rule again, and the database sets each line's price. A tampered widget can't place an order the tool wouldn't place from chat.
+- **`open_order_form` is read-only and checks its prefill.** The model can pass what the user already said (a customer email, product names and quantities). The tool keeps only the entries that match the company's own customers and products, in the catalog's spelling, and never echoes back an email it doesn't recognize: the data matrix caught an early version that repeated another company's email back in its text.
+- **The text answer stays.** Every widget tool still returns a text summary. Hosts without MCP Apps ignore `_meta.ui` and show that text, and `open_order_form` lists the customers and products so the model can collect an order in chat instead.
+- **Versioned URIs** (`ui://stockroom/v1/...`): hosts cache widget pages, so a changed widget gets a new version in the URI instead of relying on a cache to expire.
+- **Payload limits:** `list_orders` pages are at most 50 orders, `get_sales_summary` at most 25 groups, and the order form at most 200 customers and 200 products.
+
+## Widget sizes
+
+| Widget | HTML | Gzipped |
+| --- | --- | --- |
+| orders-table | 460 KB | 130 KB |
+| sales-chart | 460 KB | 130 KB |
+| order-form | 461 KB | 130 KB |
+
+The pages are bigger than their own code because `ext-apps` validates every host message with Zod, and the bundle carries both React and Zod. Production mode didn't change this, because almost all of the size is those two libraries. It is fetched once per page and then cached, and the tool results themselves stay small. `test/widgets.test.ts` fails the build if a page goes over 600 KB, so a heavy new dependency is caught. A smaller bundle (Preact, or the plain `App` class without React) would be the next step if a host ever sets a size limit.
+
+## Tests (139 passing)
+
+- `test/widgets.test.ts`: every widget tool links to its page in both the current `ui.resourceUri` key and the older flat key; every page is served with the MCP Apps MIME type, has no external script or stylesheet (the iframe sandbox would block them), and stays under the size limit; the text fallback works; `open_order_form` offers only the company's own customers and products, saves nothing, and filters its prefill; the order the form places still goes through `create_order`'s checks.
+- `test/data-matrix.test.ts`: a new row for `open_order_form`. Called by company A with company B's customer email and product name, it shows only A's lists and drops both.
+- `test/tenancy/cross-tenant.test.ts`: the old "no resources at all" test became "the only resources are the widget pages, the same for every company, with no data in them"; a guessed `ui://` URI with B's company ID is unknown.
+- CI: `.github/workflows/step-09.yml` builds the widgets, type-checks the Worker and the widgets (`tsc -p widgets`), runs the tests against Postgres with pgvector, and runs the retrieval question set.
+
+## Resources
+
+| Resource | Name |
+| --- | --- |
+| Worker | `learn-mcp-step-09` |
+| D1 (sign-in) | `learn-mcp-step-09-auth` |
+| KV | `learn-mcp-step-09-tenant-kv` |
+| Neon, shared | project `learn-mcp`, branches `step-09` (production) and `step-09-dev` |
+| Neon, dedicated | project `stockroom-enterprise`, branches `step-09` (production) and `step-09-dev` |
+| Hyperdrive | `learn-mcp-step-09` (shared), `learn-mcp-step-09-enterprise` (dedicated), both with caching off |
+
+To make room for the step 9 branches I deleted the Neon branches `step-05-dev` and `step-06-dev` (only the dev branches; the production branches those steps are graded on are untouched).
+
+## Trying it in Claude and ChatGPT
+
+Connect `https://learn-mcp-step-09.osama-minhas333.workers.dev/mcp` as a custom connector in claude.ai and as a custom MCP server in ChatGPT. After signing up, run `npm run db:seed -- <email>` so your company has sales data.
+
+1. **Table:** "Show me our orders from this year." The orders table appears; press **Load more** to page without asking the model.
+2. **Chart:** "Chart our sales by product." The bar chart appears.
+3. **Form:** "I want to place an order for Hassan Stores, 3 bags of Basmati Rice." The order form opens with the customer and line filled in. Change the quantity, press **Place order**, then ask "What did I just order?"
+4. **Theme:** switch the host between light and dark mode; the widgets follow it.
+5. **Fallback:** in a host without MCP Apps (or the MCP Inspector), the same prompts give text answers.
+
+## Practice
+
+Practice: (write your own answers here, without AI, before opening the answers)
+
+## Reflection
+
+- What I learned:
+- What was hard and how I got past it:
+- What I will learn next on my own:

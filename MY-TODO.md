@@ -15,6 +15,11 @@ Claude checked on 2026-12-08: all six servers are live (`/mcp` answers 401 witho
 - [ ] **Step 4 defence video** (milestone, pass or fail): record up to 5 minutes in your own words (not read from a script), upload it unlisted, and replace "Project defence video: TODO" in `step-04-auth/NOTES.md` with the link.
 - [ ] **Tags:** once 4 and 5 are complete, tag `step-04-done` and `step-05-done` in GitHub Desktop, then **Push origin**.
 
+## Step 09 (built, deployed, committed by Claude)
+- [ ] Connect https://learn-mcp-step-09.osama-minhas333.workers.dev/mcp in Claude and in ChatGPT, sign up, and tell Claude the email so it can seed your company's sales data.
+- [ ] Screenshots `claude.png` and `chatgpt.png`, each showing a widget in the chat: the orders table, the sales chart or the order form (prompts in `step-09-generative-ui-mcp-apps/NOTES.md`). If ChatGPT shows text instead of the widget, screenshot that and note it in NOTES.md.
+- [ ] **Push origin** so the `step-09` GitHub Actions workflow runs, and check it is green.
+
 ## Step 08 (built, deployed, committed by Claude)
 - Workers AI token: **not needed**. Claude runs the embed and eval scripts through your existing `wrangler login`. If you already made the token, you can delete it in the Cloudflare dashboard.
 - [ ] Connect https://learn-mcp-step-08.osama-minhas333.workers.dev/mcp in Claude and sign up (user 1). Sign up a second email in ChatGPT or a private window (user 2). Tell Claude both emails and user 2's company name: Claude will seed user 1, place user 2 on the enterprise tier and run `npm run embed -- --production`, so both companies have their own policies.
