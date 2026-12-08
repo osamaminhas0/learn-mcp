@@ -68,12 +68,18 @@ Connect `https://learn-mcp-step-09.osama-minhas333.workers.dev/mcp` as a custom 
 4. **Theme:** switch the host between light and dark mode; the widgets follow it.
 5. **Fallback:** in a host without MCP Apps (or the MCP Inspector), the same prompts give text answers.
 
-## Practice
+## Results
 
+- **ChatGPT** (`chatgpt.png` to `chatgpt-4.png`, signed in as user 2): all three widgets rendered in the chat. The sales chart showed 12 products (141 orders, PKR 4,337,000). The orders table showed 141 matching orders, 20 per page, and **Load more** loaded the next 20. The order form opened already filled in with Hassan Stores (Karachi), Basmati Rice 5kg and quantity 3, with an estimated total of PKR 8,070. Nothing was saved because Place order was not pressed.
+- **Claude:** all three tools were called on step 9, but the screenshots so far show only the tool calls, not a widget. A retake showing a widget is still to do.
+- **Found while testing:** the first `open_order_form` call left the form empty. The model passed "Basmati Rice" while the catalog name is "Basmati Rice 5kg", and it passed no customer email. The tool then dropped the unmatched line as designed, and a second call with the exact names worked. The orders dated after today (9 to 28 December 2026) come from the step 5 sample data, not from this step.
+
+## Practice
+1 A, 2 B, 3 C, 4 D, 5 A, 6 B, 7 D, 8 C, 9 B, 10 C
 Practice: (write your own answers here, without AI, before opening the answers)
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: how to generate UI for MCP apps
+- What was hard and how I got past it: everything is new for me
+- What I will learn next on my own: n/a
