@@ -40,8 +40,11 @@ The step 6 sales server, made multi-tenant by design. The full decision record, 
 
 ## Trying it in Claude and ChatGPT (two users, two companies)
 
-- **User 1 (shared tier).** Connect, then ask: "List my last 5 orders", then "Change our currency to USD" (refused as a member, saved as an admin), then "Show order E-1" (B's order, which is not found).
-- **User 2 (dedicated tier).** Sign up, then get placed with `db:make-dedicated`. Ask: "List my orders" and "What are my company settings?"
+- **User 1 (shared tier).** Connect, then ask: "List my last 5 orders", then "Change our currency to USD" (refused as a member, saved as an admin), then "Create an order for Hassan Stores, 2 bags of Basmati Rice, dated today".
+- **User 2 (dedicated tier).** Sign up with a second email, then get placed with `db:make-dedicated`. Ask: "List my orders from today" (user 1's new order must not appear), "What are my company settings?" (still PKR, not user 1's USD) and "Which companies am I in?".
+- **Why not "Show order E-1".** E-1 is company B's order in the test fixtures only (`test/tenancy/cross-tenant.test.ts`); it does not exist in production, and no tool looks an order up by its reference (`list_orders` filters by date, customer and product). That cross-company read is proven by the test suite; in production the proof is user 2 not seeing user 1's new order or settings.
+- **Seeded 2026-12-08:** user 1's company has 141 sample orders on the production branch (`db:seed -- <email> --production`).
+- **Known limitation:** the currency setting is a company preference only. Prices are stored in PKR and the tool descriptions say "Pakistani rupees", so changing the setting to USD changes no amounts or labels.
 - **A user in two companies.** Disconnect and connect again, then pick the other company on the deployed picker. Ask "Which companies am I in?"
 
 ## Practice
