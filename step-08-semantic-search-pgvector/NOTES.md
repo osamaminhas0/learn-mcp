@@ -81,12 +81,22 @@ After signing up, run `npm run db:seed -- <email>` and `npm run embed -- --produ
 4. **Same question, two companies:** ask "Can I give 7% off without asking anyone?" as a shared-tier user (yes, the limit is 10%) and as the dedicated-tier user (no, 5% without approval, 8% with it).
 5. **Admin only:** "Add a delivery policy: 1. We deliver Monday to Saturday. 2. Orders before noon ship the same day." It is saved for an admin and refused (403) for a member. Then ask "Do you deliver on Sundays?"
 
-## Practice
+## Results (2026-12-08)
 
+Both companies were seeded on production first: `db:seed` for user 1 (shared tier), `db:make-dedicated` for user 2 (dedicated tier, 141 sample orders), then `embed -- --production` (3 policy documents and 12 product vectors per company).
+
+- **Claude, user 1** (`osama.minhas333`, "Osama Minhas's company", shared tier, standard policies), `claude.png`:
+  - "A shopkeeper wants 12% off. Can I agree to that myself?" `search_sales_policy` was called. The answer: no, up to 10% alone (discounts rule 1), and above 10% up to 15% needs the sales manager's approval (discounts rule 2). Cited, as expected.
+  - "Which cricket team sponsors our delivery vans?" `search_sales_policy` was called and abstained. Claude said no policy covers it and pointed to a manager. As expected.
+- **ChatGPT, user 2** (`armanbusinesses9`, "Arman Businesses's company", dedicated tier, enterprise policies), `chatgpt.png`:
+  - "Can I give 7% off without asking anyone?" The answer: no, citing the enterprise discount policy rule 1 (up to 5% without asking anyone). For user 1 the same question falls under the standard 10% limit (discounts rule 1 above), so the same question gets a different answer per company. This shows that each company searches only its own policies.
+
+
+1 A, 2 D, 3 B, 4 C, 5 B, 6 A, 7 D, 8 B, 9 C, 10 D
 Practice: (write your own answers here, without AI, before opening the answers)
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: how search policy run, how AI retrive it.
+- What was hard and how I got past it: n/a
+- What I will learn next on my own: n/a
