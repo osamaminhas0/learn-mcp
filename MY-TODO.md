@@ -29,7 +29,8 @@ Claude builds, tests, deploys and commits each step. These are the parts left fo
 - [ ] A stray tag `step-08-donee` (typo) exists. Delete it in GitHub Desktop if it was pushed by mistake.
 - [ ] **Defence videos, recorded at the end** (milestones, pass or fail): step 4 (one tool end to end and one tenant-isolation decision) and step 8 (`search_sales_policy` end to end, and why search stays inside one company). Each is up to 5 minutes, in my own words, uploaded unlisted, with its link in that step's `NOTES.md`.
 
-## Steps 10 to 12 (built, tested, deployed and committed 2026-12-08; no users yet)
+## Steps 10 to 12 (built, tested, deployed and committed 2026-12-08)
+**Seeded 2026-12-09:** steps 11 and 12 have both users (user 2 on the dedicated tier), and step 10 has user 1. **Still to do: on step 10, connect it in ChatGPT and Create account with `armanbusinesses9@gmail.com`, then tell Claude** (Claude moves that company to the dedicated tier). Screenshots can start now for steps 11 and 12, and for step 10 in Claude.
 **First, on each of steps 10, 11 and 12:** connect the step in Claude and **Create account** with `osama.minhas333@gmail.com`, then connect it in ChatGPT and **Create account** with `armanbusinesses9@gmail.com`. Then tell Claude "step 10/11/12 signed up". Claude seeds both companies (user 2 on the dedicated tier) and embeds the policies. Only then take the screenshots. Use a new chat for each step, with only that step's connector on.
 
 **Step 10, Skills over MCP** (`https://learn-mcp-step-10.osama-minhas333.workers.dev/mcp`)

@@ -62,6 +62,11 @@ Connect `https://learn-mcp-step-12.osama-minhas333.workers.dev/mcp`, sign up, an
 2. "What's the status of that import?" After a few seconds: 8 done and 5 failed, with the reasons.
 3. "Show my latest orders." The 8 imported orders are there.
 
+## Users and data (seeded 2026-12-09)
+
+- User 1 `osama.minhas333@gmail.com`, "Osama Minhas's company": shared tier, 141 sample orders, policies and products embedded. Used in Claude.
+- User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier (`HYPERDRIVE_ENTERPRISE`), 141 sample orders, policies and products embedded. Used in ChatGPT.
+
 ## Results
 
 - Claude: _(to fill after screenshots)_

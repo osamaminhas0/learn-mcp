@@ -49,6 +49,11 @@ Connect `https://learn-mcp-step-10.osama-minhas333.workers.dev/mcp`, sign up, an
 2. "Prepare our monthly sales review for November 2026." Claude should load `monthly-sales-review` and `company-playbook` (approve them when asked), then call the tools in the skill's order.
 3. Signed in as user 2 (another company), ask "What is our sales playbook?" You should see that company's own playbook, never user 1's.
 
+## Users and data (seeded 2026-12-09)
+
+- User 1 `osama.minhas333@gmail.com`, "Osama Minhas's company": shared tier, 141 sample orders, policies and products embedded. Used in Claude.
+- User 2 `armanbusinesses9@gmail.com`: not signed up on step 10 yet. After the ChatGPT sign-up, run `npm run db:make-dedicated -- armanbusinesses9@gmail.com "Arman Businesses's company" --production` and `npm run embed -- --production`.
+
 ## Results
 
 - Claude: _(to fill after screenshots)_

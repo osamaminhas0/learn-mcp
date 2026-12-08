@@ -60,6 +60,11 @@ Connect `https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp`, sign up, an
 2. "Submit the draft." The reply gives the order reference.
 3. Rate limit: "Add 1 Basmati Rice 5kg to my draft 25 times, one call each." Some clients run the calls one after another, so ask for enough calls to pass 20 within a minute. You should see "Rate limit reached ... Wait N seconds".
 
+## Users and data (seeded 2026-12-09)
+
+- User 1 `osama.minhas333@gmail.com`, "Osama Minhas's company": shared tier, 141 sample orders, policies and products embedded. Used in Claude.
+- User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier (`HYPERDRIVE_ENTERPRISE`), 141 sample orders, policies and products embedded. Used in ChatGPT.
+
 ## Results
 
 - Claude: _(to fill after screenshots)_
