@@ -192,7 +192,9 @@ Results in Claude (8 Dec 2026): connected as a custom connector, signed up, and 
 
 One thing to watch: it marked December as "up to today", but the sample data is made up and its December is already complete. Screenshots: `claude.png`, `claude-2.png`, `claude-3.png`.
 
-Results in ChatGPT: TODO (screenshot `chatgpt.png`).
+Results in ChatGPT (8 Dec 2026): connected in ChatGPT Plugins with OAuth as a second user and company (Arman Businesses's company, seeded with the same sample data), so the same questions were answered from a different company's rows. The three questions in one message called the server ("Analyzed 2026 revenue, customers, cities, and design performance"). ChatGPT drew its own bar chart of the monthly revenue, ranked Lahore Mart (Lahore, PKR 715,460, 22 orders), Islamabad Grocers and Peshawar Bazaar, and explained the Hassan Stores update anomaly with the customers, orders and order items design (`chatgpt.png` to `chatgpt-4.png`).
+
+One thing to watch: the monthly rows match Claude's, but ChatGPT's own summary card shows the total as Rs. 4,377,000 instead of about 4,337,000. That is the model's arithmetic in its write-up, not the tool's data, which is why answers should quote the tool's totals rather than re-add them.
 
 ## Practice
 
