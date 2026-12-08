@@ -1,0 +1,44 @@
+{
+  "name": "learn-mcp-step-08",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8794",
+    "deploy": "wrangler deploy",
+    "typecheck": "wrangler types && tsc",
+    "test": "vitest run",
+    "db:migrate": "node scripts/migrate.ts",
+    "db:migrate:all": "node scripts/migrate-all.ts",
+    "db:make-dedicated": "node scripts/make-dedicated.ts",
+    "db:seed": "node scripts/seed-my-company.ts",
+    "db:connector-password": "node scripts/connector-password.ts",
+    "db:make-flat-sales": "node scripts/make-flat-sales.ts",
+    "test:db": "docker run -d --rm --name learn-mcp-test-pg -e POSTGRES_PASSWORD=test -p 54329:5432 pgvector/pgvector:pg16",
+    "embed": "node scripts/embed.ts",
+    "eval:retrieval": "node scripts/eval-retrieval.ts",
+    "db:explain-search": "node scripts/explain-search.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.30",
+    "@better-auth/core": "1.7.30",
+    "@better-auth/mcp": "1.7.30",
+    "@better-auth/oauth-provider": "1.7.30",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.35.0",
+    "better-auth": "1.7.30",
+    "better-call": "1.4.6",
+    "jose": "6.3.0",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.4",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "auth": "1.7.30",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.1"
+  }
+}

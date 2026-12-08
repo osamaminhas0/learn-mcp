@@ -1,0 +1,47 @@
+# Step 8 CI: the typecheck, the test suite (against a real Postgres with pgvector,
+# including the cross-tenant tests) and the retrieval question set, on every push
+# and pull request that touches this step. No Cloudflare login and no network
+# model: the tests and the eval use the offline test embedder, and the eval fails
+# if found-in-top-three, correct abstentions or products found drop below
+# evals/baseline.json. The real-model numbers are measured on a laptop with
+# `npm run eval:retrieval` and recorded in NOTES.md.
+name: step-08
+
+on:
+  push:
+    paths: ["step-08-semantic-search-pgvector/**", ".github/workflows/step-08.yml"]
+  pull_request:
+    paths: ["step-08-semantic-search-pgvector/**", ".github/workflows/step-08.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["54329:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-08-semantic-search-pgvector/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Retrieval question set (test embedder)
+        run: npm run eval:retrieval -- --test
