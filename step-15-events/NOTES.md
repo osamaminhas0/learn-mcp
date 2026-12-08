@@ -1,0 +1,213 @@
+# Step 15 notes: Events
+
+Live server: https://learn-mcp-step-15.osama-minhas-2.workers.dev/mcp
+
+## What I built
+
+Business events on the **MCP Events extension** (`io.modelcontextprotocol/events`, Beta, protocol revision 2026-07-28), with a plain-tool fallback.
+
+- **Two events** (`src/events.ts`), each with a Zod schema for its arguments and its payload:
+  - `order.created`: `{ order_ref, order_date, customer_name, total, currency }`. Fires for every new order, whether from `create_order`, `submit_draft` or a bulk import row. One argument: `min_total` (only orders of at least this total).
+  - `sales.threshold_reached`: `{ month, total, threshold, currency }`. Fires **once per company per month**, when that month's sales first reach the company's `monthly_sales_target` (the step 10 playbook, which an admin sets with `update_company_playbook`, so the threshold is configurable).
+- **Small payloads.** They carry IDs and totals, enough for a model to decide what to do next, and never personal data: no email, phone or address. A client that wants more calls a tool (`list_orders`), which runs as the user.
+- **The transactional outbox** (migration `0013_events.sql`). `createOrder` writes the order's events to `event_outbox` in the **same transaction** as the order. A rolled-back order leaves no event (tested). A committed order always has its event, even if the Worker stops before sending anything.
+- **The extension's methods** (`src/event-methods.ts`), on the same stateless server as the tools:
+  - `events/list`: the two types, `delivery: ["poll", "webhook"]`, and JSON Schemas made from the same Zod schemas.
+  - `events/poll`: events after a cursor. `cursor: null` means "start from now". It supports `maxEvents` (with `hasMore`) and `maxAgeMs` (with `truncated`), and returns `nextPollMs` of 30 seconds.
+  - `events/subscribe` and `events/unsubscribe`: webhook subscriptions.
+- **A queue publisher and a cron relay.**
+  - After the commit, the tool sends `{ envelope }` to the `learn-mcp-step-15-events` queue, so a slow webhook never blocks `create_order`.
+  - The consumer publishes the company's unpublished events.
+  - A cron trigger runs every minute as the service identity `service:event-relay`. It publishes anything the publisher never got to, so a failed send after the commit never loses an event.
+  - `event_publications` records what is done. Like every table since step 12 it is append-only: no UPDATE, no DELETE.
+- **Subscriptions in each user's `UserState` Durable Object** (step 11). The object keeps the URL, the secret, the expiry, the delivery status, the last 200 event IDs it delivered, and the last threshold month sent.
+- **`list_recent_events`**: the fallback tool for clients without the extension.
+  - It returns the newest events, each with a suggested next step (`generate_sales_report` for a reached target, `list_orders` for a new order).
+  - It is read-only and runs as the caller.
+- **`npm run db:seed-event-target`**: sets a company's target just above this month's sales, so one ordinary order crosses it (for the screenshots).
+
+## How an event travels
+
+```
+create_order ──► one transaction: INSERT order + INSERT event_outbox ──► COMMIT
+                                                                          │
+           EVENTS queue  ◄── publishAfterCommit({orgId, userId, requestId})
+                │                       (if this send fails: the relay picks it up)
+                ▼
+  consumer: unpublished events of that company (forTenant, RLS)
+     for each CURRENT member (D1, right now) ─► their UserState: subscriptions that
+     want this event and haven't had it ─► signed POST ─► recordDelivery
+     all done (or given up) ─► INSERT event_publications
+                ▲
+  cron, every minute, "service:event-relay": the same, for events over 30 s old
+```
+
+## Delivery modes and client support (as of 2026-12-09)
+
+- **Poll** (`events/poll`): supported, and the simplest fit for a stateless server, because each request is self-contained.
+- **Webhook** (`events/subscribe`): supported, with these protections:
+  - The URL must use **https on port 443** and a public DNS name: no IP literal (IPv4, IPv6 or hex), no `localhost`, `.local`, `.internal` or single-label name, no credentials, and not this server.
+  - The server checks the URL itself rather than trusting the platform to block internal addresses.
+  - A **verification handshake** comes first: a signed `{"type":"verification","challenge":<nonce>}` that the endpoint must echo. Until then, no event goes to that URL.
+  - A redirect is never followed (`redirect: "manual"`), so an allowed host can't bounce the signed POST to an internal address (tested with a 302 to `169.254.169.254`).
+  - Every POST is signed the **Standard Webhooks** way: `webhook-id`, `webhook-timestamp`, and `webhook-signature: v1,<HMAC-SHA256 of id.timestamp.body>` keyed by the subscriber's `whsec_` secret. `X-MCP-Subscription-Id` names the subscription.
+  - The `webhook-id` is the same on every retry of a (subscription, event) pair, so a receiver can drop copies.
+  - Failures:
+    - A 5xx or a timeout makes the queue retry.
+    - A 410 ends the subscription.
+    - Any other 4xx or 3xx switches it off.
+    - 15 minutes of failing also switches it off.
+  - A subscription lasts 1 hour by default and at most 7 days; the client renews it before `refreshBefore`.
+- **Push** (`events/stream`): **not offered**, and it answers `-32601 Method not found` (tested). Push needs one long-lived SSE response per subscriber, held open with heartbeats. This server is stateless by design (book lesson 17.4): every request builds a fresh server and keeps nothing. A client that can't take webhooks polls instead.
+- **Claude (claude.ai, Claude Desktop):**
+  - The step README says the client support matrix (https://modelcontextprotocol.io/extensions/client-matrix) "lists no Events support in Claude yet".
+  - When I checked it, Claude's cells are icons I couldn't read as text, and I found no Anthropic announcement of Events support, so I record **no Events support in Claude**.
+  - Claude therefore uses the fallback: `list_recent_events` (and the rest of the server works as before).
+- **ChatGPT:**
+  - The matrix lists **"Webhook"** for ChatGPT's Events support (OpenAI's page: developers.openai.com/plugins/build/mcp-events). So ChatGPT subscribes with `events/subscribe` and receives signed POSTs on its own endpoint.
+  - ChatGPT manages that subscription itself and doesn't show it in the chat, so the screenshot shows `list_recent_events` and the order that caused the event.
+
+## Where subscriptions live: the trade-off
+
+I keep subscriptions **per user, in their `UserState` object**, not in one object per company.
+
+- **For:**
+  - A subscription belongs to exactly one person in one company and is named from the verified token, so it can't leak sideways.
+  - Removing a user needs no clean-up: fan-out asks only the company's *current* members (D1, at delivery time), so a removed member's object is simply never asked again (tested).
+  - One busy user's subscriptions don't slow anyone else's object.
+- **Against:**
+  - A company-wide event such as `sales.threshold_reached` must find every subscribed user, so fan-out asks each member's object in turn: one call per member per event.
+  - A per-company object (`org:<orgId>`) would hold every member's subscriptions in one place and fan out in one call, but it would be a single hot spot holding everyone's webhook secrets, and it would need its own clean-up when a member leaves.
+- **Verdict:** at Stockroom's size (a few to a few dozen members per company) the per-user design is simpler and safer. If companies grew to hundreds of members, I would add a per-company index of *who* has subscriptions (user IDs only, no secrets) to skip the members who have none.
+
+## Duplicates and ordering
+
+- **Event IDs are deterministic:** `evt_order_<order_ref>` and `evt_threshold_<YYYY-MM>`.
+  - The outbox is unique on (company, event ID), so the threshold event can be written at most once per month, even when two orders cross the line at the same moment (`ON CONFLICT DO NOTHING`).
+- **A subscription remembers the event IDs it received.** A queue redelivery, or the relay racing the publisher, sends nothing the second time (tested: the same event fanned out three times, two of them at once, reaches the receiver once).
+- **The poll cursor and late commits.**
+  - The poll cursor is the outbox position (`seq`). Postgres assigns `seq` at INSERT but readers see the row only at COMMIT, so a slow transaction can commit an older `seq` after a newer one was already read.
+  - So a poll returns everything after the cursor, but moves the cursor only past events older than 15 seconds. A fresh event can come back once more on the next poll (the extension allows at-least-once delivery, and clients drop copies by `eventId`), and none is skipped (tested).
+
+## From an event to a task or a widget (example flow)
+
+1. A manager creates an order that takes December over the target. The order's transaction writes `order.created` and `sales.threshold_reached` (month `2026-12`).
+2. In Claude: "Did anything happen in my business recently?" → `list_recent_events` shows both events. The threshold event's next step is `generate_sales_report {from_month: "2026-12", to_month: "2026-12"}`.
+3. "Build that month's report." → the model calls `generate_sales_report`, which runs as a **task** (step 14) and shows the **TaskStatus widget**. The order's next step, `list_orders` for that day, shows the **orders table widget**.
+4. A client with webhooks (ChatGPT) does the same without being asked: the event arrives at its endpoint, and its agent can start the report task.
+
+## Tenant isolation
+
+- Events and publications are rows with `org_id` in every key, under forced row-level security, and the connector can only SELECT and INSERT.
+- No method or tool takes a company or user. A poll reads the caller's company only, and a cursor copied from another company still reads only the caller's events (tested).
+- Subscriptions live in the caller's own `UserState` object. The subscription ID hashes company, user, URL, event and arguments, so the same URL in two companies is two subscriptions (tested).
+- Delivery asks only the company's current members (tested with a removed member). Every queue message carries the tenant envelope, and the relay runs as `service:event-relay`.
+- **The cross-company test:** company B subscribes a webhook and polls. After both companies create orders, B's webhook and B's poll get B's order and never A's, nor the demo company's, and B's `list_recent_events` never shows A's.
+- The data matrix also checks `list_recent_events`, and adds every demo event ID and customer name to the leak markers.
+
+## Tests (236 passing)
+
+`test/events.test.ts` has 25 tests:
+
+- **The extension's surface:**
+  - the capability and `events/list`, with no email, phone or address field in either payload;
+  - push answers `-32601`;
+  - an unknown event is `-32023`;
+  - bad arguments and a forged cursor are `-32602`.
+- **The outbox:**
+  - `create_order` writes `order.created` in the same transaction, with a small payload and `caused_by`;
+  - a failed order writes nothing;
+  - the threshold fires once when February reaches 350 PKR, and not again on the next order;
+  - no event fires below the target.
+- **Polling and the fallback:**
+  - a null cursor starts from now, and later events come back in order;
+  - `min_total` filters;
+  - a fresh event comes back again rather than being skipped;
+  - `maxEvents` pages with `hasMore`, and `maxAgeMs` sets `truncated`;
+  - `list_recent_events` suggests `generate_sales_report` for a reached target and `list_orders` for an order.
+- **Webhooks**, against a stand-in receiver (outgoing fetches to `*.receiver.example.net`):
+  - 15 bad URLs refused, and a bad secret and a non-webhook mode refused;
+  - a failed verification stores nothing;
+  - a real order goes through the **real queue** to the receiver, signed correctly, and its publication is recorded;
+  - a duplicate is ignored;
+  - `min_total` narrows deliveries;
+  - a removed member gets nothing more;
+  - a 500: not published, the message retries, then the relay delivers it as `relay`;
+  - a redirect is not followed, and a 410 ends the subscription;
+  - unsubscribe, then `-32023`.
+- **Tenant isolation:** the three tests above.
+
+Fixed along the way: the poll first sorted by the text alias of `seq` (so `10` came before `9`), which the ordering test caught. The step 12 import race test now takes about 7 seconds, because each row also writes its event, so its timeout went up. CI is in `.github/workflows/step-15.yml`.
+
+## Resources
+
+Steps 14 to 16 run on a **second Cloudflare account** (subdomain `osama-minhas-2`), because the first account's free-plan D1 and Hyperdrive limits are used by steps 1 to 13, which must stay live until graded.
+
+| Resource | Name |
+| --- | --- |
+| Worker | `learn-mcp-step-15` (account 2) |
+| Queues | `learn-mcp-step-15-order-imports`, `-order-imports-dlq`, **`learn-mcp-step-15-events`**, **`-events-dlq`** |
+| Cron trigger | `* * * * *` (the outbox relay) |
+| Workflow | `learn-mcp-step-15-sales-report` |
+| D1 (sign-in) | `learn-mcp-step-15-auth` |
+| KV | `learn-mcp-step-15-tenant` |
+| Neon and Hyperdrive | **shared with step 14**: branch `step-14` in `learn-mcp` and in `stockroom-enterprise`, and Hyperdrive configs `learn-mcp-step-14` and `learn-mcp-step-14-enterprise` (caching off) |
+
+**Why Neon and Hyperdrive are shared:**
+
+- Neon's free plan is out of branches: the enterprise project has 10 of 10.
+- A new Hyperdrive config would need the connector password, and rotating it on the `step-14` branches would break step 14.
+- Sharing is safe for three reasons:
+  - migrations only ever add (0013 adds two tables step 14 never reads);
+  - company IDs come from each step's own D1, so the steps' companies never overlap;
+  - every query is scoped by company.
+- Migration 0013 is applied to both `step-14` branches.
+- Everything else (D1, KV, queues, Workflow, Worker, auth secret) is step 15's own.
+
+## Trying it in Claude and ChatGPT
+
+**Seeded data:**
+
+- After seeding, each company has the 141 sample orders. December 2026 has 13 orders worth 305,140 PKR so far.
+- `db:seed-event-target` sets the monthly target to **330,000 PKR**, so any December order of 24,860 PKR or more crosses it.
+- 7 × Sella Rice 10kg (4,100 each) = **28,700 PKR**.
+
+**Steps:**
+
+1. "Create an order for Hassan Stores (hassan.stores@example.pk): 7 Sella Rice 10kg." The order total is 28,700 PKR. It writes `order.created`, and December's total reaches 333,840 PKR, which crosses the target and writes `sales.threshold_reached` for 2026-12.
+2. "Did anything happen in my business recently? Show my recent events." `list_recent_events` shows the threshold event (month 2026-12, total 333,840, target 330,000) and the new order.
+3. "The monthly target was reached. Build the sales report for that month." `generate_sales_report` for 2026-12 runs as a task with the status card.
+
+The order total and the December total above assume nothing else was ordered in December first. If something was, the threshold event comes earlier, and the totals are higher.
+
+## Users and data
+
+- User 1 `osama.minhas333@gmail.com`: shared tier, used in Claude. _(seed after sign-up)_
+- User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier, used in ChatGPT. _(seed after sign-up)_
+
+Seeding, after both have signed up. Run in `step-15-events` with `../.env.account2` loaded:
+
+1. `npm run db:seed -- osama.minhas333@gmail.com --production`
+2. `npm run db:make-dedicated -- armanbusinesses9@gmail.com "Arman Businesses's company" --production`
+3. `npm run embed -- --production`
+4. `npm run db:seed-event-target -- osama.minhas333@gmail.com --production`
+5. `npm run db:seed-event-target -- armanbusinesses9@gmail.com --production`
+
+## Results
+
+- Claude: _(to fill after screenshots)_
+- ChatGPT: _(to fill after screenshots)_
+
+## Defence video
+
+_Pending: recorded at the end (step 15 is a milestone)._
+
+## Practice
+
+_(my answers, without AI)_
+
+## Reflection
+
+- What I learned:
+- What was hard and how I got past it:
+- What I will learn next on my own:
