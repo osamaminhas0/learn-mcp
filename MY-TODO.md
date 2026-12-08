@@ -16,7 +16,7 @@ Claude builds, tests, deploys and commits each step. These are the parts left fo
 
 ## Emails for the sign-in steps (decided 2026-12-08)
 - **Claude:** `osama.minhas333@gmail.com`. **ChatGPT:** `armanbusinesses9@gmail.com` ("Arman Businesses's company"). Use these on every step from step 4. Claude seeds both companies.
-- Step 6: both companies seeded (141 orders each). Step 5: Arman's company is NOT seeded yet, because the owner password in `step-05-relational-databases/.dev.vars` is out of date. I put a fresh one there myself (see below), then Claude seeds.
+- Steps 5 and 6: both companies seeded (141 orders each). Step 5 now works in ChatGPT for Arman.
 
 ## Steps 1 to 3: DONE (pushed 2026-12-08)
 - [x] ChatGPT screenshots and NOTES results for steps 1, 2 and 3.
