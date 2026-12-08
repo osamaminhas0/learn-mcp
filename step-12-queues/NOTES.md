@@ -69,21 +69,14 @@ Connect `https://learn-mcp-step-12.osama-minhas333.workers.dev/mcp`, sign up, an
 
 ## Results
 
-- Claude (user 1, "Osama Minhas's company"), `claude.png`, `claude-2.png`:
-  - **Rows sent:** Claude called `bulk_import_orders` with 10 of the 13 rows. It held back 3 rows it could see would fail (the date `11/12/2026`, quantity 0, a missing quantity) and explained why. Each import creates new orders, so it waits for fixed rows rather than sending them twice.
-  - **Status:** `get_import_status` reported "finished": 8 orders saved, 2 failed with the server's reasons. These were `nobody@unknown-shop.pk` ("no customer with that email in your company") and "Mango Juice 1L" (not in the catalog).
-- ChatGPT (user 2, "Arman Businesses's company", dedicated tier), `chatgpt.png` to `chatgpt-5.png`:
-  - **Before importing:** ChatGPT listed the 4 to 5 rows it expected to fail and asked before starting, because each import creates real orders. After "Yes, proceed with the import as supplied", it called `bulk_import_orders` with all 13 rows: import `fbd9df03-…`, 1 batch, running.
-  - **Status:** `get_import_status` reported "finished": 8 imported, 5 failed, 0 waiting. The failed rows were rows 9 to 13, each with the server's reason: customer not found `nobody@unknown-shop.pk`; product not found `Mango Juice 1L`; invalid date `11/12/2026`; quantity must be at least 1; missing quantity (only 3 columns).
-  - Its recommendation matches the idempotency design: fix the 5 rows and import them separately, and don't re-import the whole file, which would create duplicates.
-  - Here the server, not the model, rejected every bad row, so this run shows the consumer's validation end to end.
-- Note: the seeded sample orders run to 2026-12-28, which is later than today. That is the bootcamp's sample data, not imported rows. The importer itself rejects future dates.
+- Claude: _(to fill after screenshots)_
+- ChatGPT: _(to fill after screenshots)_
 
 ## Practice
 
 1 B, 2 D, 3 A, 4 C, 5 D, 6 B, 7 A, 8 C, 9 D, 10 A
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: how to align bulk taks in queue so it may complete without crashing.
+- What was hard and how I got past it: n/a
+- What I will learn next on my own: n/a 
