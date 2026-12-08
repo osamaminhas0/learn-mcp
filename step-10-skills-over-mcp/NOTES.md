@@ -56,8 +56,15 @@ Connect `https://learn-mcp-step-10.osama-minhas333.workers.dev/mcp`, sign up, an
 
 ## Results
 
-- Claude: _(to fill after screenshots)_
-- ChatGPT: _(to fill after screenshots)_
+- Claude (user 1, "Osama Minhas's company"), `claude.png` to `claude-6.png`:
+  - **Set the playbook:** Claude fetched the current playbook and the company, showed exactly what it would save, and asked before saving. `update_company_playbook` is marked destructive, so it waits for a yes. The yes wasn't given in this chat, so the playbook was not saved.
+  - **"Prepare our monthly sales review for November 2026":** Claude loaded the skill `monthly-sales-review (step_10)`, read the company settings and a skill resource, then followed the skill's order:
+    - `get_sales_summary` by month (Oct PKR 272,320, Nov PKR 429,050);
+    - by product for November (Cooking Oil 5L first);
+    - by customer for both months;
+    - `list_orders` for November (12 orders).
+  - The review gave a headline (+58% on October), the numbers, what drove them, a watch list using the default large-order level of PKR 100,000, and recommendations. It said plainly that it couldn't compare with a target because the playbook wasn't saved.
+- ChatGPT (user 2, "Arman Businesses's company", dedicated tier), `chatgpt.png`: "What is our sales playbook?" answered "Not configured": no target, terms or sign-off steps. User 1's 1,500,000 target did not appear, so the per-company playbook stays inside its own company.
 
 ## Defence video
 
@@ -65,7 +72,7 @@ _Pending: recorded at the end._
 
 ## Practice
 
-_(my answers)_
+1 B, 2 C, 3 D, 4 B, 5 C, 6 A, 7 D, 8 B, 9 A, 10 A
 
 ## Reflection
 
