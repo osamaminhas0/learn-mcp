@@ -45,6 +45,9 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
   - user 1 `osama.minhas333@gmail.com`, "Osama Minhas's company": shared tier, 141 orders, currency USD;
   - user 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier in `stockroom-enterprise`, 141 orders.
   - The old step 7 screenshots are untracked and must be retaken.
+- **Emails (user decision, 2026-12-08):** in Claude, `osama.minhas333@gmail.com`; in ChatGPT, `armanbusinesses9@gmail.com`. These apply on every sign-in step, so seed both companies on each step.
+  - Step 6: both seeded.
+  - Step 5: Arman not seeded, because the `neondb_owner` password in `step-05/.dev.vars` is stale (`28P01`). The user must paste a fresh step-05 owner connection string into that file. Reading another step's credentials and `neonctl` were both blocked by the permission classifier, so don't retry them.
 - **Steps 8 and 9:** no users or seeding yet.
 - **Neon:** shared project `learn-mcp` and enterprise project `stockroom-enterprise`, with branches `step-NN` and `step-NN-dev` per step from step 7. **Hyperdrive:** two configs per step, caching off.
 - **Test database:** the Docker container `learn-mcp-test-pg` (`pgvector/pgvector:pg16`, port 54329), started with `npm run test:db`. **CI:** `.github/workflows/step-08.yml` and `step-09.yml`.
