@@ -1,0 +1,76 @@
+# Step 11 notes: Per-user state with Durable Objects
+
+Live server: https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp
+
+## What I built
+
+- **`UserState` Durable Object** (`src/user-state.ts`), one per signed-in user per company, named `org:<orgId>:user:<userId>` with the step 7 `tenantObjectName` helper. It uses the SQLite storage backend (`new_sqlite_classes`, the one the free plan allows), is bound as `USER_STATE` in the same Worker that serves `/mcp`, and is exported from `src/index.ts`.
+- **Draft order tools:**
+  - `add_to_draft` adds a line or sets the customer. The same product adds to its quantity. The customer is checked against the company's own customers right away.
+  - `view_draft` is read-only.
+  - `clear_draft` is destructive and idempotent.
+  - `submit_draft` validates the draft, creates the order in Neon with the same `createOrder` as `create_order`, and clears the draft **only after** the order is saved. If the save fails, the draft is kept. A submit lock in the object means two simultaneous submits place the order once.
+- **Rate limit:** at most 20 write-tool calls per user per minute, as a sliding window kept in `UserState`. It is checked in the server's single tool wrapper for every tool whose `readOnlyHint` isn't true, so all 11 write tools are covered, including future ones. When the limit is reached the tool returns a recoverable error, "Rate limit reached ... Nothing was done. Wait N seconds, then call <tool> again", with `retryAfterSeconds` in `_meta`. Read-only tools are not limited.
+- **Alarm:** each draft change sets the alarm to 24 hours later. When it fires, a draft untouched for 24 hours is deleted, and a draft touched since then gets the alarm set again for its new deadline.
+
+## Why a Durable Object, and not McpAgent
+
+The `/mcp` handler is still stateless: `createMcpHandler` builds a fresh server per request. The old `McpAgent` pattern made one Durable Object per MCP session and kept the whole server inside it, so state was tied to one connection. Here the state is keyed by **who** the user is: it survives reconnecting, a new chat or another client (start a draft in Claude, view it in ChatGPT as the same user), and the server itself still keeps nothing in memory between requests.
+
+**When no requests arrive,** the object is evicted from memory after a short idle time. Its storage stays on disk, and it costs nothing while idle. The alarm wakes it on schedule to clean up, and the next request recreates it with the same storage.
+
+**Why the name never comes from input:** a name built from tool input would let a caller pick another user's or another company's object. Built from the verified token's company and user, it can only be your own.
+
+## Tests (166 passing)
+
+`test/user-state.test.ts` (new, 11 tests):
+- The same user ID in two companies gets two objects, with no shared draft.
+- 30 truly simultaneous `hit()` calls on one object let exactly 20 through, because the object runs one request at a time.
+- The sliding window: after 20 calls the next one waits 30 s, and a call after the minute passes is allowed again.
+- The alarm clears a stale draft, and keeps a fresh one while setting the alarm again.
+- A draft built over several calls merges the same product.
+- A failed submit keeps the draft; a good one saves exactly one order and then clears it.
+- Two simultaneous submits create one order.
+- Another user's draft is separate.
+- Through the tools: 25 simultaneous `add_to_draft` calls give 20 successes and 5 rate-limit errors with a retry time. `view_draft` still works, and `update_company_settings` is limited too.
+
+The data matrix has rows for the four new tools. In the first run it caught `add_to_draft` echoing another company's customer email back, which is why the customer is now checked when it is added. CI is in `.github/workflows/step-11.yml`.
+
+## Resources
+
+| Resource | Name |
+| --- | --- |
+| Worker | `learn-mcp-step-11` |
+| Durable Object | class `UserState`, binding `USER_STATE` (SQLite storage) |
+| D1 (sign-in) | `learn-mcp-step-11-auth` |
+| KV | `learn-mcp-step-11-tenant-kv` |
+| Neon, shared | project `learn-mcp`, branch `step-11` |
+| Neon, dedicated | project `stockroom-enterprise`, branch `step-10` (shared with step 10, see below) |
+| Hyperdrive | `learn-mcp-step-11` (shared tier, caching off); `learn-mcp-step-10-enterprise` (dedicated tier, shared with step 10) |
+
+**Free-plan limit:** Cloudflare's Workers Free plan allows 10 Hyperdrive configs per account, and steps 6 to 11 use all 10. So, with my approval, step 11's dedicated tier reuses step 10's enterprise config and branch. Step 11 adds no database migration, so step 10 is unaffected, and each step has its own D1, so company IDs never overlap. A Neon branch `step-11` was also created in `stockroom-enterprise` before the limit was found; it is unused.
+
+**Where to see the object:** Cloudflare dashboard, then **Storage & Databases**, then **Durable Objects**, then `learn-mcp-step-11_UserState`. It lists the objects and their storage. Requests and alarms show in the Worker's **Metrics** and **Logs** (each tool call is logged with outcome `rate_limited` when refused).
+
+## Trying it in Claude and ChatGPT
+
+Connect `https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp`, sign up, and seed your company.
+
+1. "Start a draft order for Hassan Stores." Then "Add 3 Basmati Rice 5kg." Then "Also 2 Cooking Oil" (use names from the catalog). Then "What's in my draft?"
+2. "Submit the draft." The reply gives the order reference.
+3. Rate limit: "Add 1 Basmati Rice 5kg to my draft 25 times, one call each." Some clients run the calls one after another, so ask for enough calls to pass 20 within a minute. You should see "Rate limit reached ... Wait N seconds".
+
+## Results
+
+- Claude: _(to fill after screenshots)_
+- ChatGPT: _(to fill after screenshots)_
+
+## Practice
+
+_(my answers)_
+
+## Reflection
+
+- What I learned:
+- What was hard and how I got past it:
+- What I will learn next on my own:
