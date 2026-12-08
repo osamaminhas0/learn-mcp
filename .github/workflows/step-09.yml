@@ -43,6 +43,9 @@ jobs:
           cache: npm
           cache-dependency-path: step-09-generative-ui-mcp-apps/package-lock.json
       - run: npm ci
+      # CI has no .dev.vars, so `wrangler types` would leave the secrets out of Env
+      # and the typecheck fails. The example file holds placeholders only.
+      - run: cp .dev.vars.example .dev.vars
       - run: npm run typecheck
       - run: npm test
       - name: Retrieval question set (test embedder)
