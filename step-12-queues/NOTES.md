@@ -69,13 +69,15 @@ Connect `https://learn-mcp-step-12.osama-minhas333.workers.dev/mcp`, sign up, an
 
 ## Results
 
-- Claude: _(to fill after screenshots)_
-- ChatGPT: _(to fill after screenshots)_
+- Claude (user 1, "Osama Minhas's company"), `claude.png`, `claude-2.png`:
+  - **Rows sent:** Claude called `bulk_import_orders` with 10 of the 13 rows. It held back 3 rows it could see would fail (the date `11/12/2026`, quantity 0, a missing quantity) and explained why. Each import creates new orders, so it waits for fixed rows rather than sending them twice.
+  - **Status:** `get_import_status` reported "finished": 8 orders saved, 2 failed with the server's reasons. These were `nobody@unknown-shop.pk` ("no customer with that email in your company") and "Mango Juice 1L" (not in the catalog).
+- ChatGPT (user 2): _(pending: the CSV must be imported in ChatGPT first; the screenshots so far only show `list_orders` with the 141 seeded orders and no import ID)_
+- Note: the seeded sample orders run to 2026-12-28, which is later than today. That is the bootcamp's sample data, not imported rows. The importer itself rejects future dates.
 
 ## Practice
 
-_(my answers)_
-
+1 B, 2 D, 3 A, 4 C, 5 D, 6 B, 7 A, 8 C, 9 D, 10 A
 ## Reflection
 
 - What I learned:

@@ -247,10 +247,16 @@ describe("data matrix: every tool, as another company", () => {
     add_to_draft: async () => {
       // B's customer must look exactly like one that doesn't exist, and never be echoed back.
       const [bCustomer] = await superuser<{ email: string }>("SELECT email FROM customers WHERE org_id = $1 LIMIT 1", [B]);
-      const viaB = await call("add_to_draft", { customer_email: bCustomer.email, product: "Tea", quantity: 1 });
-      const unknown = await call("add_to_draft", { customer_email: "nobody-at-all@example.pk", product: "Tea", quantity: 1 });
+      const viaB = await call("add_to_draft", { customer: bCustomer.email, product: "Tea", quantity: 1 });
+      const unknown = await call("add_to_draft", { customer: "nobody-at-all@example.pk", product: "Tea", quantity: 1 });
       expect(viaB.result.isError).toBe(true);
       expect(viaB.result.content[0].text).toBe(unknown.result.content[0].text);
+      // By name too: B's customer name gets the same answer as a name nobody has.
+      const [bNamed] = await superuser<{ name: string }>("SELECT name FROM customers WHERE org_id = $1 ORDER BY name LIMIT 1", [B]);
+      const byNameB = await call("add_to_draft", { customer: bNamed.name, product: "Tea", quantity: 1 });
+      const byNameUnknown = await call("add_to_draft", { customer: "Zzz Nobody Traders", product: "Tea", quantity: 1 });
+      expect(byNameB.result.isError).toBe(true);
+      expect(byNameB.result.content[0].text).toBe(byNameUnknown.result.content[0].text);
       const reply = await call("add_to_draft", { product: "Tea", quantity: 1 });
       expect(reply.result.structuredContent).toMatchObject({ customer_email: null, lines: [{ product: "Tea", quantity: 1 }] });
     },

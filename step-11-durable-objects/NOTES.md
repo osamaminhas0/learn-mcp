@@ -70,7 +70,13 @@ Connect `https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp`, sign up, an
 - Claude (user 1, "Osama Minhas's company"), `claude.png` to `claude-4.png`:
   - Claude called `view_draft`, then `add_to_draft` twice (3 Basmati Rice 5kg, 2 Cooking Oil 5L). It then used `answer_business_question`, `list_orders` and `get_sales_summary` to look for Hassan Stores' email. Its answer: the draft holds both lines, "Customer: none yet".
   - `add_to_draft` takes a customer's email, and no tool showed Hassan Stores' email, so Claude asked for it instead of guessing. It also said the draft is deleted after 24 hours without changes, and that it would wait for a yes before submitting.
-  - Submit: _(pending, see below)_
+  - Submit: _(pending: retake in the same chat after the fix below)_
+- **Fix after these screenshots (2026-12-09):** Claude couldn't set the customer, because `add_to_draft` took only an email and no tool shows customers' emails. `add_to_draft` now takes `customer` as a name or an email:
+  - an exact name first ("Hassan Stores");
+  - else part of a name when only one customer fits;
+  - when several fit, it names them (all from the caller's own company) and changes nothing.
+
+  Another company's customer, by name or email, gets the same "not found" as an unknown one (data matrix). Tests: 167 passing. The same fix is in step 12.
 - ChatGPT (user 2, "Arman Businesses's company", dedicated tier), `chatgpt.png`:
   - "What's in my draft?" answered empty: no customer, no products. User 1's draft is not visible to user 2, because each user has their own Durable Object.
   - "Add 1 Basmati Rice 5kg to my draft 25 times, one call each": 20 calls succeeded and 5 were blocked by the limit of 20 changes a minute. The draft then held Basmati Rice 5kg × 20, and ChatGPT said to continue after 32 seconds, using the `retryAfterSeconds` the server returned.
@@ -81,6 +87,6 @@ Connect `https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp`, sign up, an
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: building objects which have persistant for same user.
+- What was hard and how I got past it: coding part was hard to understand.
+- What I will learn next on my own:n/a

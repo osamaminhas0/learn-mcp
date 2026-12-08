@@ -778,35 +778,47 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Add to the draft order",
       description:
-        "Adds a product line to the user's draft order, and/or sets its customer, without saving an order. Use it when the user builds an order over several messages ('add 5 bags of rice', 'and 2 tins of ghee', 'it's for Hassan Stores'). Adding a product that is already in the draft adds to its quantity. Give the customer by email and products by their exact catalog names (look them up with get_sales_summary or find_products if unsure). The customer must be one of the company's customers; products are checked against the catalog, and nothing is saved, only at submit_draft. The draft belongs to this user only, holds at most 20 products, and is cleared after 24 hours without changes.",
+        "Adds a product line to the user's draft order, and/or sets its customer, without saving an order. Use it when the user builds an order over several messages ('add 5 bags of rice', 'and 2 tins of ghee', 'it's for Hassan Stores'). Adding a product that is already in the draft adds to its quantity. Give the customer by name as the user says it (e.g. 'Hassan Stores') or by email, and products by their exact catalog names (look them up with get_sales_summary or find_products if unsure). The customer must be one of the company's customers; products are checked against the catalog, and nothing is saved, only at submit_draft. The draft belongs to this user only, holds at most 20 products, and is cleared after 24 hours without changes.",
       inputSchema: z
         .object({
-          customer_email: z.email().max(200).optional().describe("The customer's email, to set or change the draft's customer."),
+          customer: z.string().trim().min(2).max(200).optional().describe("The customer, to set or change the draft's customer: their name as in the sales reports (e.g. 'Hassan Stores'; part of a name works when only one customer fits) or their email."),
           product: z.string().trim().min(1).max(100).optional().describe("A product's exact catalog name, e.g. 'Basmati Rice 5kg'."),
           quantity: z.number().int().min(1).max(MAX_QUANTITY).optional().describe("Units of that product to add, 1 to 1000. Required with product."),
         })
-        .refine((v) => v.customer_email || v.product, "Give a product (with quantity), a customer_email, or both.")
+        .refine((v) => v.customer || v.product, "Give a product (with quantity), a customer, or both.")
         .refine((v) => !v.product === !v.quantity, "product and quantity go together."),
       outputSchema: draftSchema,
       // It changes the draft (not read-only), adds rather than replaces (not
       // destructive), and the same call twice adds the quantity twice (not idempotent).
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
-    async ({ customer_email, product, quantity }: { customer_email?: string; product?: string; quantity?: number }) => {
+    async ({ customer, product, quantity }: { customer?: string; product?: string; quantity?: number }) => {
       // The customer is checked now, against THIS company's customers only, so a
-      // draft never holds (or echoes back) an email the company doesn't have. An
-      // unknown email and another company's customer get the same answer.
-      let customer: string | undefined;
-      if (customer_email) {
+      // draft never holds (or echoes back) a customer the company doesn't have. An
+      // unknown customer and another company's customer get the same answer. Users
+      // name customers ("it's for Hassan Stores") and no tool shows emails, so a
+      // name works too: exact first, else part of a name when only one fits.
+      let customerEmail: string | undefined;
+      if (customer) {
+        let customers: { name: string; email: string }[];
         try {
-          const found = await forTenant(ctx, (db) => db.query<{ email: string }>("SELECT email FROM customers WHERE org_id = $1 AND lower(email) = lower($2)", [orgId, customer_email]), { readOnly: true });
-          if (!found.rows[0]) return toolError("No customer with that email in your company. Check the spelling, or use get_sales_summary (group_by customer) to see your customers. The draft was not changed.");
-          customer = found.rows[0].email;
+          customers = (await forTenant(ctx, (db) => db.query<{ name: string; email: string }>("SELECT name, email FROM customers WHERE org_id = $1 ORDER BY name", [orgId]), { readOnly: true })).rows;
         } catch (error) {
           return databaseError(error);
         }
+        const wanted = customer.toLowerCase();
+        const found = wanted.includes("@") ? customers.find((c) => c.email.toLowerCase() === wanted) : matchOne(customers, (c) => c.name, customer);
+        if (!found) {
+          // Several of the company's own customers fit: name them (all are this company's), never pick one.
+          const fits = wanted.includes("@") ? [] : customers.filter((c) => c.name.toLowerCase().includes(wanted));
+          if (fits.length > 1) {
+            return toolError(`More than one customer fits: ${fits.slice(0, 5).map((c) => c.name).join(", ")}. Ask the user which one, then call add_to_draft again with the full name. The draft was not changed.`);
+          }
+          return toolError("No customer by that name or email in your company. Check the spelling, or use get_sales_summary (group_by customer) to see your customers. The draft was not changed.");
+        }
+        customerEmail = found.email;
       }
-      const change = await userState().addToDraft({ customer_email: customer, line: product && quantity ? { product, quantity } : undefined });
+      const change = await userState().addToDraft({ customer_email: customerEmail, line: product && quantity ? { product, quantity } : undefined });
       if (!change.ok) return toolError(change.message);
       return { content: [{ type: "text", text: `Updated. ${draftText(change.draft)}` }], structuredContent: change.draft };
     },

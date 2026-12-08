@@ -82,8 +82,32 @@ describe("draft order tools", () => {
     expect((await draftOf(ali)).lines).toEqual([]);
     await callTool(ali.token, "add_to_draft", { product: "Tea", quantity: 2 });
     await callTool(ali.token, "add_to_draft", { product: "tea", quantity: 3 });
-    const reply = await callTool(ali.token, "add_to_draft", { customer_email: "asim@example.pk" });
+    const reply = await callTool(ali.token, "add_to_draft", { customer: "asim@example.pk" });
     expect(reply.result.content[0].text).toContain("asim@example.pk");
+    expect(await draftOf(ali)).toMatchObject({ customer_email: "asim@example.pk", lines: [{ product: "Tea", quantity: 5 }] });
+  });
+
+  it("finds the customer by name as well as email, and never guesses between two", async () => {
+    // Users name customers ("it's for Hassan Stores"); no tool shows their email.
+    const byName = await callTool(ali.token, "add_to_draft", { customer: "asim" });
+    expect(byName.result.isError).toBeFalsy();
+    expect(byName.result.structuredContent.customer_email).toBe("asim@example.pk");
+    const byPart = await callTool(ali.token, "add_to_draft", { customer: "Bin" });
+    expect(byPart.result.structuredContent.customer_email).toBe("bina@example.pk");
+
+    await sqlAs("owner", ali.orgId, "INSERT INTO customers (org_id, name, email, city) VALUES ($1, 'Asim Traders', 'traders@example.pk', 'Quetta')", [ali.orgId]);
+    // An exact name still wins over a longer one that contains it.
+    const exact = await callTool(ali.token, "add_to_draft", { customer: "Asim" });
+    expect(exact.result.structuredContent.customer_email).toBe("asim@example.pk");
+    // Two partial fits: the tool names both and changes nothing.
+    const ambiguous = await callTool(ali.token, "add_to_draft", { customer: "asi" });
+    expect(ambiguous.result.isError).toBe(true);
+    expect(ambiguous.result.content[0].text).toMatch(/Asim.*Asim Traders|Asim Traders.*Asim/);
+    expect((await draftOf(ali)).customer_email).toBe("asim@example.pk");
+
+    const unknown = await callTool(ali.token, "add_to_draft", { customer: "Nobody Store" });
+    expect(unknown.result.isError).toBe(true);
+    // Errors changed nothing: the next tests build on this draft (Asim, 5 Tea).
     expect(await draftOf(ali)).toMatchObject({ customer_email: "asim@example.pk", lines: [{ product: "Tea", quantity: 5 }] });
   });
 
@@ -95,7 +119,7 @@ describe("draft order tools", () => {
     expect((await draftOf(ali)).lines).toHaveLength(2);
 
     await callTool(ali.token, "clear_draft", {});
-    await callTool(ali.token, "add_to_draft", { customer_email: "asim@example.pk", product: "Tea", quantity: 4 });
+    await callTool(ali.token, "add_to_draft", { customer: "asim@example.pk", product: "Tea", quantity: 4 });
     const [before] = await sqlAs<{ n: number }>("owner", ali.orgId, "SELECT count(*)::int AS n FROM orders WHERE org_id = $1", [ali.orgId]);
     const saved = await callTool(ali.token, "submit_draft", {});
     expect(saved.result.isError).toBeFalsy();
@@ -108,7 +132,7 @@ describe("draft order tools", () => {
   });
 
   it("two simultaneous submits place the order once", async () => {
-    await callTool(ali.token, "add_to_draft", { customer_email: "bina@example.pk", product: "Tea", quantity: 1 });
+    await callTool(ali.token, "add_to_draft", { customer: "bina@example.pk", product: "Tea", quantity: 1 });
     const [before] = await sqlAs<{ n: number }>("owner", ali.orgId, "SELECT count(*)::int AS n FROM orders WHERE org_id = $1", [ali.orgId]);
     const replies = await Promise.all([callTool(ali.token, "submit_draft", {}, 1), callTool(ali.token, "submit_draft", {}, 2)]);
     expect(replies.filter((r) => !r.result.isError)).toHaveLength(1);
