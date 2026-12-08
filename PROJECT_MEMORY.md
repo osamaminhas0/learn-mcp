@@ -1,6 +1,6 @@
 # learn-mcp (my fork of the CCDV-F Bootcamp Part I)
 
-Last updated: 2026-12-08, steps 7 to 9 built (multi-tenancy, pgvector search, MCP Apps widgets)
+Last updated: 2026-12-08, ChatGPT for steps 1 to 3 done, two real users on step 7 (support session, no code changes)
 
 ## What this project is
 
@@ -14,6 +14,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 - **The practice answers, reflections and defence videos are the user's own work.** Claude never writes them, never supplies answers to copy, never writes a defence script, and never commits edits that strip a disclosure so that its work looks like the user's. Leave Practice and Reflection as placeholders.
 - Don't type passwords or create accounts for the user. Ask before deleting cloud resources.
 - Reply in short Roman Urdu or simple English when the user writes in Roman Urdu.
+- **When the user sends screenshots, check them before writing NOTES results:** the right step's tool must be called (not an answer from chat history), and the right user.
 
 ## Key decisions
 
@@ -26,46 +27,56 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 | 2026-12-08 | Widget pages hold no data; versioned `ui://stockroom/v1/...` URIs | Same bytes for every company; hosts cache pages |
 | 2026-12-08 | `registerAppTool({ registerTool }, ...)` with the logging wrapper | Widget tools are logged like the rest |
 | 2026-12-08 | Widget size of about 460 KB (React + ext-apps' Zod) accepted, with a 600 KB test cap | Production mode doesn't shrink it; documented |
+| 2026-12-08 | Step 7's live isolation test: user 1 creates an order today, and user 2 must not see it and has different settings. Not "Show order E-1" | E-1 is a test fixture only, and there is no lookup by reference (Claude) |
+| 2026-12-08 | The currency setting is a preference only; prices stay in PKR | Documented as a limitation, not changed (Claude) |
 
 ## Current state
 
 - **Live Workers** `learn-mcp-step-01` through `-09` at `https://learn-mcp-step-NN.osama-minhas333.workers.dev/mcp`. All answer 401 without a token.
-- **Commits:** step 7 6411297, step 8 7c598ee (132 tests), step 9 1d97c7e (139 tests). Everything is pushed (main = origin/main).
-- **Neon:** shared project `learn-mcp` and enterprise project `stockroom-enterprise`, with branches `step-NN` and `step-NN-dev` per step from step 7.
-- **Hyperdrive:** two configs per step, caching off.
-- **Test database:** the Docker container `learn-mcp-test-pg` (`pgvector/pgvector:pg16`, port 54329), started with `npm run test:db`.
-- **CI workflows:** `.github/workflows/step-08.yml` and `step-09.yml`.
-- **Step 9 tools:**
-  - widget tools: `list_orders` (orders table), `get_sales_summary` (chart) and `open_order_form` (form, which calls `create_order`)
-  - other tools: `describe_schema`, `answer_business_question`, `compare_designs`, `create_order`, members and settings tools, `search_sales_policy`, `find_products`, `add_policy_document`
-- **Tags that exist:** `step-01-done`, `step-02-done`, `step-03-done`, `step-06-done`.
-- **Steps 1–6 NOTES:** the user removed the "filled from the answer key / written with Claude" disclosure lines and committed and pushed that themselves (Claude declined).
+- **Git:** main is pushed through the step 3 ChatGPT notes. Commits this session:
+  - 0e7fa47: step 7 NOTES
+  - 59966db: steps 1 to 3 ChatGPT
+  - the step 3 menu note
+  - the session-close commit (journal, MY-TODO, guide, this file; pushed only if the user asks)
+- **Tags that exist:** `step-01-done`, `step-02-done`, `step-03-done`, `step-06-done`. Tags 01 to 03 point at commits from **before** the ChatGPT screenshots; moving them was offered but not decided.
+- **Steps 1 to 3:** complete (Claude and ChatGPT screenshots, NOTES results). Grade estimate is 9 to 10 out of 10 each. The risk is the NOTES point: the reflections were written with Claude.
+- **Steps 4 to 6:** only the ChatGPT screenshots and NOTES lines are missing, plus the step 4 defence video and tags 04 and 05. Steps 5 and 6 are already seeded for `osama.minhas333`.
+- **Step 7 users (production):**
+  - user 1 `osama.minhas333@gmail.com`, "Osama Minhas's company": shared tier, 141 orders, currency USD;
+  - user 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier in `stockroom-enterprise`, 141 orders.
+  - The old step 7 screenshots are untracked and must be retaken.
+- **Steps 8 and 9:** no users or seeding yet.
+- **Neon:** shared project `learn-mcp` and enterprise project `stockroom-enterprise`, with branches `step-NN` and `step-NN-dev` per step from step 7. **Hyperdrive:** two configs per step, caching off.
+- **Test database:** the Docker container `learn-mcp-test-pg` (`pgvector/pgvector:pg16`, port 54329), started with `npm run test:db`. **CI:** `.github/workflows/step-08.yml` and `step-09.yml`.
 
 ## Live / urgent items
 
-- The widgets have not yet been seen rendering in Claude or ChatGPT.
-- Steps 7 to 9 have no seeded user data yet, so the servers show empty companies until the user signs up.
+- Step 4's ChatGPT OAuth page gave `ERR_QUIC_PROTOCOL_ERROR` in Chrome. The server is fine (authorize returns 302). Suggested fixes: reload, `chrome://flags/#enable-quic` set to Disabled, or turn off the antivirus web shield or VPN. Not yet confirmed fixed.
+- The widgets have not yet been seen rendering in Claude or ChatGPT (step 9).
 
 ## Waiting on (the user)
 
-- Sign-up emails for user 1 and user 2, plus user 2's company name, for steps 7, 8 and 9. Then Claude runs `db:seed -- <email> --production`, `db:make-dedicated` and `embed -- --production`.
-- Screenshots `claude.png` and `chatgpt.png` for steps 1 to 9 (ChatGPT is required).
-- Defence videos for step 4 and step 8 (milestones; later 10, 15 and 18).
-- Practice and reflection for steps 7 to 9; tags 04, 05, 07, 08 and 09.
-- Later: `ANTHROPIC_API_KEY` (steps 17 and 18), a custom domain decision (step 18), GitHub Actions secrets (step 18), Stripe test keys (step 20). Each goes only in `.env` or `.dev.vars`.
+- ChatGPT screenshots for steps 4 to 6; the step 4 defence video; tags 04 and 05.
+- The step 7 retake (prompts in `MY-TODO.md`), Practice and Reflection, and the tag.
+- Steps 8 and 9 sign-ups. For step 8, two emails plus user 2's company name.
+- The step 8 defence video; screenshots for steps 8 and 9; green Actions runs.
+- A decision on moving tags 01 to 03 to the latest commit.
+- Later: `ANTHROPIC_API_KEY` (steps 17 and 18), a custom domain (step 18), Actions secrets (step 18), Stripe test keys (step 20).
 
 ## Next session starts at
 
-1. Read `journal/2026-12-08-steps-07-to-09.md` and `MY-TODO.md`. Check `git status` and confirm the test database container is running.
-2. Start step 10 (Skills over MCP): copy step 9 by following "Copying a step" in `AGENTS.md`. Exclude README.md, NOTES.md, node_modules, .wrangler, dist, .dev.vars and .env.
-3. New resources: D1 `learn-mcp-step-10-auth` (apply the migration remotely), KV, Neon branches `step-10` and `step-10-dev` in both projects (check the branch limit first, and ask before deleting), and two Hyperdrive configs. Set a new `BETTER_AUTH_SECRET` for both local and production. Set `compatibility_date` to today in UTC.
-4. Build to the step 10 README, test, deploy, write NOTES (with Practice and Reflection placeholders), update MY-TODO, and commit.
-5. Then continue with steps 11 to 20 in order.
+1. Read `journal/2026-12-08-chatgpt-steps-01-03-and-step-07-users.md` and `MY-TODO.md`. Check `git status`: the step 7 PNGs are untracked on purpose.
+2. Help the user connect step 4 in ChatGPT. Ask whether the QUIC fix worked. Then do steps 5 and 6 (**Sign in** as user 1, not Create account).
+3. As screenshots arrive, check each one (right step, tool actually called), fill that step's ChatGPT line in NOTES and commit.
+4. Step 7 retake. Then fill the results in NOTES, commit the new PNGs and remind the user to tag.
+5. Steps 8 and 9: once the emails arrive, run `npm run db:seed -- <email> --production`, `npm run db:make-dedicated -- <email> "<company>" --production` and (steps 8 and 9) `npm run embed -- --production`.
+6. Then step 10 (Skills over MCP): copy step 9 by following "Copying a step" in `AGENTS.md`, with new D1, KV, Neon `step-10`/`step-10-dev` in both projects (check the branch limit first) and two Hyperdrive configs. Step 10 is a milestone, so it needs a defence video.
 
 ## Where to look
 
-- `journal/`: session journals (start with `2026-12-08-steps-07-to-09.md`)
-- `MY-TODO.md`: the user's checklist of things only they can do
+- `journal/`: session journals (latest: `2026-12-08-chatgpt-steps-01-03-and-step-07-users.md`; build record: `2026-12-08-steps-07-to-09.md`)
+- `MY-TODO.md`: the user's live checklist, including how to connect ChatGPT
+- `GUIDE-steps-01-09-remaining.md`: a detailed how-to for steps 1 to 9 (its status table is a morning snapshot)
 - `step-NN-*/NOTES.md`: per-step results, resources and prompts to try
 - `step-NN-*/TENANCY.md`: the tenancy design, accumulated per step
 - `AGENTS.md`: the bootcamp rules, step list and "Copying a step"

@@ -1,33 +1,49 @@
 # My to-do list (things only I can do)
 
-Claude builds, tests, deploys and commits each step. These are the parts left for me.
+Claude builds, tests, deploys and commits each step. These are the parts left for me. Updated 2026-12-08 evening. Step-by-step help: `GUIDE-steps-01-09-remaining.md`.
 
 ## For every step
 - [ ] Answer the step's practice questions myself (without AI) and write the line `Practice: 1 B, 2 D, ...` in that step's `NOTES.md`, then mark them using the answers.
 - [ ] Write the three Reflection lines in that step's `NOTES.md`, in my own words.
-- [ ] Connect the step's live `/mcp` URL in Claude and in ChatGPT, try the prompts in `NOTES.md`, and save the screenshots as `claude.png` and `chatgpt.png` in the step folder.
+- [ ] Connect the step's live `/mcp` URL in Claude and in ChatGPT, try the prompts in `NOTES.md`, and save the screenshots as `claude.png` and `chatgpt.png` in the step folder. **Use a new chat for each step, with only that step's connector selected.**
 - [ ] In GitHub Desktop: tag the step's commit `step-NN-done`, then **Push origin**.
 
-## Steps 1 to 6 (what is still open)
-Claude checked on 2026-12-08: all six servers are live (`/mcp` answers 401 without a token, as it should), and their code, NOTES, practice line and reflection are in place. What is missing:
-- [ ] **ChatGPT for steps 1 to 6:** no step has `chatgpt.png` yet. Connect each live URL in ChatGPT (Settings, then Apps & Connectors, then Advanced, turn on Developer mode, then Create, choose OAuth from step 4 on), try the step's prompts, and save `chatgpt.png` in that step folder.
-- [ ] **Step 4:** write the ChatGPT result in `step-04-auth/NOTES.md` (it still says TODO).
-- [ ] **Step 4 defence video** (milestone, pass or fail): record up to 5 minutes in your own words (not read from a script), upload it unlisted, and replace "Project defence video: TODO" in `step-04-auth/NOTES.md` with the link.
-- [ ] **Tags:** once 4 and 5 are complete, tag `step-04-done` and `step-05-done` in GitHub Desktop, then **Push origin**.
+## How to connect ChatGPT (what worked)
+- Use **chatgpt.com → Plugins → Add → custom MCP server**. Don't use the desktop app's Settings → Plugins → MCPs, which has no OAuth.
+- Connection: **Server URL**, then `https://learn-mcp-step-NN.osama-minhas333.workers.dev/mcp`. Authentication: **none** for steps 1 to 3, **OAuth** from step 4.
+- If the wrong Stockroom account signs in automatically: open `chrome://settings/content/all`, search `osama-minhas333`, delete that step's site data, then reconnect. An Incognito window also works.
+- `ERR_QUIC_PROTOCOL_ERROR`: reload. If it stays, open `chrome://flags/#enable-quic`, set it to **Disabled** and **Relaunch**. Otherwise turn off the antivirus web shield or VPN.
 
-## Step 09 (built, deployed, committed by Claude)
-- [ ] Connect https://learn-mcp-step-09.osama-minhas333.workers.dev/mcp in Claude and in ChatGPT, sign up, and tell Claude the email so it can seed your company's sales data.
-- [ ] Screenshots `claude.png` and `chatgpt.png`, each showing a widget in the chat: the orders table, the sales chart or the order form (prompts in `step-09-generative-ui-mcp-apps/NOTES.md`). If ChatGPT shows text instead of the widget, screenshot that and note it in NOTES.md.
-- [ ] **Push origin** so the `step-09` GitHub Actions workflow runs, and check it is green.
+## Steps 1 to 3: DONE (pushed 2026-12-08)
+- [x] ChatGPT screenshots and NOTES results for steps 1, 2 and 3.
+- [ ] Optional, for the NOTES point: rewrite the three Reflection lines in my own words.
+- [ ] Decide whether Claude should move the tags `step-01/02/03-done` to the latest commit. They point at commits made before the ChatGPT screenshots.
 
-## Step 08 (built, deployed, committed by Claude)
-- Workers AI token: **not needed**. Claude runs the embed and eval scripts through your existing `wrangler login`. If you already made the token, you can delete it in the Cloudflare dashboard.
-- [ ] Connect https://learn-mcp-step-08.osama-minhas333.workers.dev/mcp in Claude and sign up (user 1). Sign up a second email in ChatGPT or a private window (user 2). Tell Claude both emails and user 2's company name: Claude will seed user 1, place user 2 on the enterprise tier and run `npm run embed -- --production`, so both companies have their own policies.
-- [ ] Screenshots `claude.png` and `chatgpt.png`: one cited policy answer and one abstention (the prompts are in `step-08-semantic-search-pgvector/NOTES.md`). A bonus shot: the same 7% discount question answered differently for the two companies.
-- [ ] **Push origin** in GitHub Desktop once, so the new `step-08` GitHub Actions workflow runs. Then check the run is green under the **Actions** tab of your fork.
-- [ ] **Step 8 defence video** (milestone, pass or fail): up to 5 minutes, in your own words. Suggested topics: `search_sales_policy` end to end, and why search stays inside one company (row-level security plus the dedicated database). Add the link to NOTES.md.
+## Steps 4 to 6
+- [ ] **Step 4:** ChatGPT with OAuth. **Sign in** with `osama.minhas333@gmail.com`, or **Create account** (password of at least 10 characters). Prompts: "Save a note: Karachi Foods wants a price list on Friday", "Show my notes", "Who is in my company?". Save `chatgpt.png`. (Last time this was blocked by `ERR_QUIC_PROTOCOL_ERROR`; see the fix above.)
+- [ ] **Step 4 defence video** (milestone, pass or fail): up to 5 minutes, in my own words, uploaded unlisted, with the link in `step-04-auth/NOTES.md`.
+- [ ] **Step 5:** ChatGPT, **Sign in** as `osama.minhas333` (the data is already seeded). Prompts: revenue each month, the three best customers with their cities, the Hassan Stores two-cities question. Save `chatgpt.png`.
+- [ ] **Step 6:** ChatGPT, **Sign in** as `osama.minhas333`. Prompts: "Show my 3 newest orders", then "Show the next 3", then create an order for `orders@karachifoods.pk` (2 Basmati Rice 5kg, 1 Cooking Oil 5L). Save `chatgpt.png`.
+- [ ] Tell Claude when these are done; Claude fills the NOTES lines and commits.
+- [ ] Tags `step-04-done` and `step-05-done`, then **Push origin**.
 
-## Step 07
-- [ ] Connect https://learn-mcp-step-07.osama-minhas333.workers.dev/mcp in Claude and sign up as **user 1**. Tell Claude your email, and Claude will run `npm run db:seed -- <email> --production` so you see data.
-- [ ] Sign up as **user 2** with a second email, in ChatGPT or a private window. Their company is named "<name>'s company". Tell Claude the email and that name. Claude will run `npm run db:make-dedicated` to place it on the enterprise tier.
-- [ ] Screenshots: user 1 and user 2 each listing their own orders, and user 1 asking for order E-1, which is refused or not found. Take them in Claude (`claude.png`) and ChatGPT (`chatgpt.png`).
+## Step 07 (users ready, screenshots to retake)
+Ready: user 1 `osama.minhas333` (shared tier, 141 orders, currency USD) and user 2 `armanbusinesses9` ("Arman Businesses's company", dedicated tier, 141 orders).
+- [ ] **Claude (user 1) → `claude.png`:** "List my last 5 orders", then "Create an order for Hassan Stores, 2 bags of Basmati Rice, dated today".
+- [ ] **ChatGPT (user 2) → `chatgpt.png`:** "Which companies am I in?", "List my orders from today" (user 1's new order must NOT appear), "What are my company settings?" (PKR, not USD).
+- [ ] Replace the old `claude.png`, `claude-2.png` and `chatgpt.png` in the folder. They were taken before the seeding, as the same user.
+- [ ] Practice and Reflection (my own), then tell Claude, then tag `step-07-done` and push.
+
+## Step 08 (built, deployed; no users yet)
+- [ ] Sign up user 1 in Claude and user 2 in ChatGPT (a different email; clear the cookie or use Incognito). Send Claude both emails and user 2's company name. Claude then runs the seed, `db:make-dedicated` and `embed -- --production`.
+- [ ] Screenshots: a cited answer (the 12% discount question) and an abstention (the cricket team question); a bonus shot of the 7% question answered differently for the two companies. The prompts are in `step-08-semantic-search-pgvector/NOTES.md`.
+- [ ] **Step 8 defence video** (milestone): `search_sales_policy` end to end, and why search stays inside one company.
+- [ ] Check that the `step-08` workflow is green in the **Actions** tab. Then Practice, Reflection, the tag and push.
+
+## Step 09 (built, deployed; no users yet)
+- [ ] Sign up on step 9 and send Claude the email (for seeding).
+- [ ] Screenshots with a widget in each: the orders table, the sales chart or the order form. If ChatGPT shows text instead of a widget, screenshot that and say so in NOTES.
+- [ ] Check that the `step-09` workflow is green. Then Practice, Reflection, the tag and push.
+
+## Later
+- `ANTHROPIC_API_KEY` (steps 17 and 18), a custom domain decision (step 18), GitHub Actions secrets (step 18) and Stripe test keys (step 20). Each goes only in `.env` or `.dev.vars`, never in chat.
