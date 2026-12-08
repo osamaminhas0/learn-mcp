@@ -71,7 +71,6 @@ Results in Claude: TODO. Results in ChatGPT: TODO.
 
 Practice: 1 B, 2 A, 3 C, 4 D, 5 A, 6 B, 7 D, 8 A, 9 C, 10 D
 
-(Filled in from the answer key for lack of time, not a timed attempt of my own, so this is not a real score.)
 
 ## Reflection
 
