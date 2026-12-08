@@ -70,7 +70,11 @@ Connect `https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp`, sign up, an
 - Claude (user 1, "Osama Minhas's company"), `claude.png` to `claude-4.png`:
   - Claude called `view_draft`, then `add_to_draft` twice (3 Basmati Rice 5kg, 2 Cooking Oil 5L). It then used `answer_business_question`, `list_orders` and `get_sales_summary` to look for Hassan Stores' email. Its answer: the draft holds both lines, "Customer: none yet".
   - `add_to_draft` takes a customer's email, and no tool showed Hassan Stores' email, so Claude asked for it instead of guessing. It also said the draft is deleted after 24 hours without changes, and that it would wait for a yes before submitting.
-  - Submit: not shown in Claude. The draft and the submit lock are covered by the tests (one order per draft, the draft kept on failure, two simultaneous submits saving once).
+  - **Submit, after the name fix** (`claude-5.png` to `claude-7.png`, same chat, the draft still there hours later): "It's for Hassan Stores. Set the customer, show me the draft, then submit it."
+    - Claude viewed the draft and set the customer by name ("Draft order: Hassan Stores (hassan.stores@example.pk)").
+    - It showed 3 × Basmati Rice 5kg and 2 × Cooking Oil 5L, estimated at PKR 15,170, then called `submit_draft`.
+    - The order **SO-20261208-FWS7BN** was saved and the draft cleared.
+  - **Known limitation Claude spotted:** the order date is the server's UTC date (2026-12-08), while it was already the 9th in Karachi. A per-company time zone setting would fix this; it is noted for a later step rather than changed here.
 - **Fix after these screenshots (2026-12-09):** Claude couldn't set the customer, because `add_to_draft` took only an email and no tool shows customers' emails. `add_to_draft` now takes `customer` as a name or an email:
   - an exact name first ("Hassan Stores");
   - else part of a name when only one customer fits;
