@@ -1,0 +1,22 @@
+{
+  "bge-m3": {
+    "foundTop3": 10,
+    "answerable": 10,
+    "top1": 8,
+    "abstainedCorrectly": 2,
+    "offTopic": 2,
+    "falseAbstentions": 0,
+    "productsFound": 5,
+    "products": 5
+  },
+  "test": {
+    "foundTop3": 1,
+    "answerable": 10,
+    "top1": 0,
+    "abstainedCorrectly": 1,
+    "offTopic": 2,
+    "falseAbstentions": 9,
+    "productsFound": 3,
+    "products": 5
+  }
+}
