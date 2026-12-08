@@ -52,7 +52,7 @@ Connect `https://learn-mcp-step-10.osama-minhas333.workers.dev/mcp`, sign up, an
 ## Users and data (seeded 2026-12-09)
 
 - User 1 `osama.minhas333@gmail.com`, "Osama Minhas's company": shared tier, 141 sample orders, policies and products embedded. Used in Claude.
-- User 2 `armanbusinesses9@gmail.com`: not signed up on step 10 yet. After the ChatGPT sign-up, run `npm run db:make-dedicated -- armanbusinesses9@gmail.com "Arman Businesses's company" --production` and `npm run embed -- --production`.
+- User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier (`HYPERDRIVE_ENTERPRISE`), 141 sample orders, policies and products embedded. Used in ChatGPT.
 
 ## Results
 
