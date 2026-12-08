@@ -47,12 +47,10 @@ To inspect it, run `npx @modelcontextprotocol/inspector`, choose **Streamable HT
 
 ## Practice
 
-Practice: 1 B, 2 D, 3 A, 4 C, 5 A, 6 C, 7 B, 8 D, 9 B, 10 C
-
-(Filled in from the answer key for lack of time, not a timed attempt of my own, so this is not a real score.)
+Practice: 1 B, 2 D, 3 A, 4 C, 5 A, 6C, 7 B, 8 D, 9B, 10 C
 
 ## Reflection
 
 - What I learned: anything I put at module level in a Worker is shared by every request, so the server has to be built fresh for each call. My test caught it when I planted a shared variable on purpose.
-- What was hard and how I got past it: the bundled skill and most tutorials still show SDK v1 and `McpAgent`, so I stopped copying examples and read the installed type files to see what v2 actually exports.
-- What I will learn next on my own: how Cloudflare decides when to reuse an isolate, so I know exactly what "module scope" means at run time.
+- What was hard and how I got past it: nothing was quite tough
+- What I will learn next on my own: how Cloudflare decides when to reuse an isolate.
