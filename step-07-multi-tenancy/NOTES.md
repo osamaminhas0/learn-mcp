@@ -47,12 +47,21 @@ The step 6 sales server, made multi-tenant by design. The full decision record, 
 - **Known limitation:** the currency setting is a company preference only. Prices are stored in PKR and the tool descriptions say "Pakistani rupees", so changing the setting to USD changes no amounts or labels.
 - **A user in two companies.** Disconnect and connect again, then pick the other company on the deployed picker. Ask "Which companies am I in?"
 
+## Results (2026-12-08)
+
+- **Claude, user 1** (`osama.minhas333`, "Osama Minhas's company", shared tier):
+  - `claude.png` and `claude-2.png`: "List my last 5 orders" returned SO-1136, SO-1130, SO-1133, SO-1137 and SO-1129 (the seeded 2026 sample data, which runs to the end of December).
+  - `claude-3.png`: Claude asked for the customer's email instead of guessing. After it was given, `create_order` made SO-20261208-WFR9ZS for Hassan Stores (2 × Basmati Rice 5kg, PKR 5,380, dated 2026-12-08).
+- **ChatGPT, user 2** (`armanbusinesses9`, "Arman Businesses's company", dedicated tier):
+  - `chatgpt.png`, `chatgpt-2.png` and `chatgpt-3.png`: one company (admin, current), 0 orders today, settings in PKR (defaults, not user 1's USD). 3/3 passed.
+  - These were taken at 22:46, before user 1's order existed (22:53). The retake after the order (`chatgpt-4.png`) is still to do.
+
 ## Practice
 
 Practice: (write your own answers here, without AI, before opening the answers)
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: i learnt isolation test of claude and chatgpt , both user operate differently.
+- What was hard and how I got past it: n/a
+- What I will learn next on my own: n/a
