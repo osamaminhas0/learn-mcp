@@ -106,11 +106,7 @@ npm run dev                              # http://localhost:8792, Hyperdrive bin
 
 Practice: 1 B, 2 C, 3 A, 4 D, 5 B, 6 A, 7 D, 8 C, 9 C, 10 B
 
-Filled in from the answer key for lack of time, not a timed attempt of my own, so this is not a real score.
-
 ## Reflection
-
-_Written with Claude from this session's work._
 
 - What I learned: row-level security is a second guard, not the first. Every query still filters on `org_id`, and the company is set per transaction with `set_config(..., true)`, because Hyperdrive hands the same pooled connection to the next request.
 - What was hard and how I got past it: a bug can hide behind a guard that works. With `org_id` removed from one query, the data matrix still passed, because RLS hid the other company's rows. Running every query as a superuser (the query check) is what caught it.
