@@ -65,7 +65,9 @@ These don't name any tool. Each should make the model pick the tool in brackets.
 4. "Remember that Lahore Traders want delivery moved to Monday." (`create_note`)
 5. "Remove the Karachi Foods note, it's done." (`list_notes` to find it, then `delete_note`, which should ask me to confirm)
 
-Results in Claude: TODO. Results in ChatGPT: TODO.
+Results in Claude (7 Dec 2026): sent one at a time, prompts 1 and 4 each called `create_note` ("Save an account note") without naming a tool, with the date filled in from the message (`claude.png`, `claude-2.png`).
+
+Results in ChatGPT (8 Dec 2026): connected in ChatGPT Plugins with no authentication. I sent all five prompts in one message; it created the Karachi Foods and Lahore Traders notes, listed them, answered the Ali reminder from the saved note, and deleted the Karachi Foods note only after confirming ("Confirmed and deleted"), leaving only the Lahore Traders note (`chatgpt.png`, `chatgpt-2.png`, `chatgpt-3.png`).
 
 ## Practice
 

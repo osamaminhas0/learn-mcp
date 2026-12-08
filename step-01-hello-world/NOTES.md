@@ -43,7 +43,7 @@ To inspect it, run `npx @modelcontextprotocol/inspector`, choose **Streamable HT
 ## Clients
 
 - **Claude:** connected as a custom connector with no sign-in; Claude called `greet` (see `claude.png`).
-- **ChatGPT:** TODO, add once `chatgpt.png` shows the model calling `greet`.
+- **ChatGPT (8 Dec 2026):** added in ChatGPT Plugins as a custom MCP server (Server URL, no authentication). "Greet Osama in Asia/Karachi time" called the server's `greet` tool ("Checking the Current Time in Karachi") and answered "Hello, Osama!" with the Karachi date and time (`chatgpt.png`).
 
 ## Practice
 
