@@ -1,0 +1,108 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step is its own Worker, so deploying a later step never replaces this one.
+  "name": "learn-mcp-step-12",
+  "main": "src/index.ts",
+  // The day this step was created, in UTC. No nodejs_compat flag: Node.js
+  // compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-08",
+  // D1 holds auth data only: users, sessions, companies (organizations),
+  // memberships, OAuth clients and tokens. Business data lives in Neon Postgres,
+  // reached only through the HYPERDRIVE binding below.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-12-auth",
+      "database_id": "d14d8ec5-5434-400e-86f4-654e875b8b18",
+      // `wrangler d1 migrations apply` reads the SQL files from here.
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Hyperdrive pools connections to the production branch (step-11, shared with
+  // step 11 because the free plan allows 10 Hyperdrive configs; step 12 only ADDS
+  // tables, so step 11 is unaffected; see NOTES.md), as the
+  // app_connector role, with query caching OFF: a cache keyed on the SQL text
+  // can't see which company app.tenant_id names, so it could hand one company's
+  // rows to another. The Worker holds no connection string of its own.
+  // Locally, `wrangler dev` uses CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
+  // from the git-ignored .env (the dev branch), so no password is in this file.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "89ddaf03155243a78e539b4415b01aee"
+    },
+    // The DEDICATED tier: the enterprise company's own Neon project
+    // (stockroom-enterprise), same connector role, caching off. This is step 10's
+    // config and branch (step-10), shared on purpose: the Workers Free plan allows
+    // 10 Hyperdrive configs per account and steps 6 to 11 use them all. Step 12's
+    // migration only adds tables, so steps 10 and 11 keep working. See NOTES.md.
+    // Only companies whose tenants row names this binding are routed here
+    // (src/db.ts keeps the allow-list). Locally it reads
+    // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE from .env.
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "a793e1e64fb54475902b5c6b35f156ee"
+    }
+  ],
+  // Per-company cache: settings and tier placement, always under "org:<orgId>:..."
+  // keys built by tenantKey() in src/tenant.ts. KV may be up to a minute stale,
+  // which is why it only caches, and Neon stays the source of truth.
+  "kv_namespaces": [
+    {
+      "binding": "TENANT_KV",
+      "id": "d144ea0276eb4520a67343a7d1b4d38f"
+    }
+  ],
+  "vars": {
+    // The public URL of this Worker. It is the OAuth issuer, and BETTER_AUTH_URL + "/mcp"
+    // is the resource every access token is bound to. .dev.vars overrides it for local dev.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-12.osama-minhas333.workers.dev",
+    // Which embedder to use: "bge-m3" (Workers AI, the real one) everywhere except
+    // the tests, which set "test" for a deterministic, offline stand-in (src/embed.ts).
+    "EMBEDDER": "bge-m3"
+  },
+  // Workers AI, for embeddings (@cf/baai/bge-m3, 1,024 numbers per text). The
+  // Worker embeds questions and new policy documents through this binding.
+  "ai": {
+    "binding": "AI"
+  },
+  // Per-user state (step 11): one UserState object per user per company, named
+  // "org:<orgId>:user:<userId>" from the verified tenant context (src/user-state.ts).
+  // It lives in this same Worker as /mcp and is driven only by its tools.
+  "durable_objects": {
+    "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+  },
+  // new_sqlite_classes: the SQLite storage backend, the one the Workers Free plan allows.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Background bulk imports (step 12). This Worker is both the producer
+  // (bulk_import_orders sends batches) and the consumer (queue() in src/index.ts).
+  // The step number in the queue names keeps later steps, which copy this config,
+  // from consuming this step's messages: a queue has exactly one consumer.
+  "queues": {
+    "producers": [{ "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-12-order-imports" }],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-12-order-imports",
+        // Up to 5 messages (5 x 50 rows) per consumer call, or whatever arrived within 2 seconds.
+        "max_batch_size": 5,
+        "max_batch_timeout": 2,
+        // A message that keeps failing (the database is down) is retried 3 times,
+        // with a 10-second delay, then moved to the dead-letter queue.
+        "max_retries": 3,
+        "retry_delay": 10,
+        "dead_letter_queue": "learn-mcp-step-12-order-imports-dlq"
+      },
+      {
+        // Marks every row of a message that ran out of retries as failed, so the
+        // import still finishes. Without a consumer, a DLQ keeps messages 4 days, then deletes them.
+        "queue": "learn-mcp-step-12-order-imports-dlq",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 5
+      }
+    ]
+  },
+  "observability": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,8 @@
+{
+  // Used ONLY by scripts on your machine (npm run embed, npm run eval:retrieval):
+  // a config with nothing but the Workers AI binding, reached through your
+  // existing `wrangler login`, so the scripts need no API token in a file.
+  "name": "learn-mcp-step-12-scripts",
+  "compatibility_date": "2026-12-08",
+  "ai": { "binding": "AI" }
+}
