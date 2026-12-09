@@ -63,6 +63,14 @@ Released by hand, before CI was set up, following RELEASE.md:
    token), and roll forward (10 of 10 on 1.1.0).
 4. Baseline raised to 100 percent (`npm run release:gate -- --accept`).
 
+
+## Release 1.1.1 (2026-12-09): a real incident
+
+During the test plan, production answered "Bad Gateway": the free plan's daily KV write
+limit ran out and the tenant cache write threw on every call. Fixed in 1.1.1 (cache writes
+are best effort and logged), with a regression test, released through staging, the
+isolation check (15/15 with the limit still exhausted) and the gate. Details in RELEASE.md.
+
 ## Resources
 
 | Resource | Staging | Production |
