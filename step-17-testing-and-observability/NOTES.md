@@ -96,5 +96,8 @@ The misses led to six description changes (one commit, tested and deployed): `ge
 Not needed: step 17 is not a milestone (the milestones are steps 4, 8, 10, 15, 18 and 21).
 
 ## Practice
-
+1 B, 2 C, 3 B, 4 D, 5 A, 6 D, 7 C, 8 A, 9 B, 10 D
 ## Reflection
+1- learnt how we test and do evaluation and monitor them.
+2- nothing was quite tough
+3- can do more practice on other projects.
