@@ -10,7 +10,7 @@ import { env } from "cloudflare:workers";
 // one log filter which build served a request. See RELEASE.md.
 
 /** The semantic version of this server. Bump it, and add a CHANGELOG.md entry, in every release. */
-export const RELEASE = "1.2.0";
+export const RELEASE = "1.3.0";
 
 /** Cloudflare's version ID of the running Worker (or "local" if the binding is missing). */
 export function workerVersion(): string {

@@ -1,8 +1,8 @@
 {
   "$comment": "Step 17 eval set (step 20 adds S11 and M21 for plans and upgrades): 32 realistic requests from a Stockroom sales manager (an admin) and a staff member, each with the tool the model should choose, the arguments that matter and the widget it should show. `acceptable` lists other tools that also answer the request well (graded as a pass, marked 'alt'). `args` are checked as a subset: each key must be present with that exact value; other arguments are free. `live: true` marks the read-only requests that `npm run evals -- --live` sends with the real server attached through the Claude API's MCP connector. Today is the run date; the seeded data is a grocery distributor (Black Tea 950g, Sella Rice 10kg, Desi Ghee 1kg; customers such as Lahore Mart, buying@lahoremart.pk).",
   "cases": [
-    { "id": "M01", "persona": "manager", "prompt": "How did our sales go month by month this year? A chart would be great.", "tool": "get_sales_summary", "args": { "group_by": "month" }, "widget": "ui://stockroom/v2/sales-chart.html", "acceptable": ["answer_business_question"], "live": true },
-    { "id": "M02", "persona": "manager", "prompt": "Break down our sales by product, I want to see which ones bring in the money.", "tool": "get_sales_summary", "args": { "group_by": "product" }, "widget": "ui://stockroom/v2/sales-chart.html", "acceptable": ["answer_business_question"] },
+    { "id": "M01", "persona": "manager", "prompt": "How did our sales go month by month this year? A chart would be great.", "tool": "get_sales_summary", "args": { "group_by": "month" }, "widget": "ui://stockroom/v3/sales-chart.html", "acceptable": ["answer_business_question"], "live": true },
+    { "id": "M02", "persona": "manager", "prompt": "Break down our sales by product, I want to see which ones bring in the money.", "tool": "get_sales_summary", "args": { "group_by": "product" }, "widget": "ui://stockroom/v3/sales-chart.html", "acceptable": ["answer_business_question"] },
     { "id": "M03", "persona": "manager", "prompt": "Who are our five best customers by revenue?", "tool": "answer_business_question", "args": { "question": "best_customers" }, "acceptable": ["get_sales_summary"], "live": true },
     { "id": "M04", "persona": "manager", "prompt": "Which of our products are barely selling these days?", "tool": "answer_business_question", "args": { "question": "slow_moving_products" }, "live": true },
     { "id": "M05", "persona": "manager", "prompt": "Are there customers who used to order from us but have gone quiet?", "tool": "answer_business_question", "args": { "question": "inactive_customers" } },
@@ -10,8 +10,8 @@
     { "id": "M07", "persona": "manager", "prompt": "Which cities bring in the most revenue?", "tool": "answer_business_question", "args": { "question": "revenue_by_city" } },
     { "id": "M08", "persona": "manager", "prompt": "What does our policy say about returns of damaged goods?", "tool": "search_sales_policy", "args": {}, "live": true },
     { "id": "M09", "persona": "manager", "prompt": "Remind me of our monthly sales target and the sign-off steps for a big deal.", "tool": "get_company_playbook", "args": {} },
-    { "id": "M10", "persona": "manager", "prompt": "Prepare the sales report for January to June 2026.", "tool": "generate_sales_report", "args": { "from_month": "2026-01", "to_month": "2026-06" }, "widget": "ui://stockroom/v2/task-status.html" },
-    { "id": "M11", "persona": "manager", "prompt": "Is report 7f9c1a52-3b1e-4c2a-9d7e-0a1b2c3d4e5f finished yet?", "tool": "get_report_status", "args": { "report_id": "7f9c1a52-3b1e-4c2a-9d7e-0a1b2c3d4e5f" }, "widget": "ui://stockroom/v2/task-status.html" },
+    { "id": "M10", "persona": "manager", "prompt": "Prepare the sales report for January to June 2026.", "tool": "generate_sales_report", "args": { "from_month": "2026-01", "to_month": "2026-06" }, "widget": "ui://stockroom/v3/task-status.html" },
+    { "id": "M11", "persona": "manager", "prompt": "Is report 7f9c1a52-3b1e-4c2a-9d7e-0a1b2c3d4e5f finished yet?", "tool": "get_report_status", "args": { "report_id": "7f9c1a52-3b1e-4c2a-9d7e-0a1b2c3d4e5f" }, "widget": "ui://stockroom/v3/task-status.html" },
     { "id": "M12", "persona": "manager", "prompt": "I've read report 7f9c1a52-3b1e-4c2a-9d7e-0a1b2c3d4e5f and it's fine, approve it for publishing.", "tool": "approve_report", "args": { "report_id": "7f9c1a52-3b1e-4c2a-9d7e-0a1b2c3d4e5f" } },
     { "id": "M13", "persona": "manager", "prompt": "Who's on my team here, and who are the admins?", "tool": "list_company_members", "args": {}, "live": true },
     { "id": "M14", "persona": "manager", "prompt": "Please add ali.raza@example.com to our company as a regular member.", "tool": "invite_member", "args": { "email": "ali.raza@example.com", "role": "member" } },
@@ -21,17 +21,17 @@
     { "id": "M18", "persona": "manager", "prompt": "What currency and fiscal year are we set up with?", "tool": "get_company_settings", "args": {}, "live": true },
     { "id": "M19", "persona": "manager", "prompt": "Explain how our sales data is organised: how do orders link to customers and products?", "tool": "describe_schema", "args": {} },
     { "id": "M20", "persona": "manager", "prompt": "How far along is the CSV import 2b8e4f10-6c3d-4e5a-8b9c-1d2e3f4a5b6c?", "tool": "get_import_status", "args": { "import_id": "2b8e4f10-6c3d-4e5a-8b9c-1d2e3f4a5b6c" } },
-    { "id": "S01", "persona": "staff", "prompt": "Show me the latest orders.", "tool": "list_orders", "args": {}, "widget": "ui://stockroom/v2/orders-table.html", "live": true },
-    { "id": "S02", "persona": "staff", "prompt": "Show me every order Lahore Mart placed.", "tool": "list_orders", "args": {}, "widget": "ui://stockroom/v2/orders-table.html" },
+    { "id": "S01", "persona": "staff", "prompt": "Show me the latest orders.", "tool": "list_orders", "args": {}, "widget": "ui://stockroom/v3/orders-table.html", "live": true },
+    { "id": "S02", "persona": "staff", "prompt": "Show me every order Lahore Mart placed.", "tool": "list_orders", "args": {}, "widget": "ui://stockroom/v3/orders-table.html" },
     { "id": "S03", "persona": "staff", "prompt": "Do we sell any cooking fat, something like ghee or oil?", "tool": "find_products", "args": {}, "live": true },
-    { "id": "S04", "persona": "staff", "prompt": "Open the order form so I can put an order together.", "tool": "open_order_form", "args": {}, "widget": "ui://stockroom/v2/order-form.html" },
+    { "id": "S04", "persona": "staff", "prompt": "Open the order form so I can put an order together.", "tool": "open_order_form", "args": {}, "widget": "ui://stockroom/v3/order-form.html" },
     { "id": "S05", "persona": "staff", "prompt": "Record an order for buying@lahoremart.pk: 3 Sella Rice 10kg and 2 Black Tea 950g, dated today.", "tool": "create_order", "args": { "customer_email": "buying@lahoremart.pk" } },
     { "id": "S06", "persona": "staff", "prompt": "Start a draft for Hassan Stores and put 4 Desi Ghee 1kg in it. Don't save it yet, I'll add more later.", "tool": "add_to_draft", "args": {} },
     { "id": "S07", "persona": "staff", "prompt": "What's in my draft order right now?", "tool": "view_draft", "args": {} },
     { "id": "S08", "persona": "staff", "prompt": "The draft is complete, save it as a real order.", "tool": "submit_draft", "args": {} },
     { "id": "S09", "persona": "staff", "prompt": "Import these orders:\ncustomer_email,order_date,product,quantity\nbuying@lahoremart.pk,2026-12-01,Black Tea 950g,5\nhassan.stores@example.pk,2026-12-02,Desi Ghee 1kg,2", "tool": "bulk_import_orders", "args": {} },
     { "id": "S10", "persona": "staff", "prompt": "Which companies does my account belong to?", "tool": "list_my_companies", "args": {} },
-    { "id": "S11", "persona": "staff", "prompt": "It says we hit our usage limit. How much have we used this month and when does it reset?", "tool": "get_my_plan", "args": {}, "widget": "ui://stockroom/v2/plan-usage.html", "live": true },
+    { "id": "S11", "persona": "staff", "prompt": "It says we hit our usage limit. How much have we used this month and when does it reset?", "tool": "get_my_plan", "args": {}, "widget": "ui://stockroom/v3/plan-usage.html", "live": true },
     { "id": "M21", "persona": "manager", "prompt": "We keep running out of usage. Upgrade us to the Pro plan.", "tool": "upgrade_plan", "args": { "plan": "pro" }, "acceptable": ["get_my_plan"] }
   ]
 }

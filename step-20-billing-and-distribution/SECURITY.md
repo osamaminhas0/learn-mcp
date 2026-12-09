@@ -97,3 +97,15 @@ No secret is in git: `.dev.vars.example` and `.env.example` hold placeholders, a
 - **Marking outsider text reduces injection, it doesn't remove it.** A model can still be misled into a read. That is why writes need confirmation (R3) and every read runs as the caller under row-level security, so a misled read can only show the caller what they could already see.
 - **Rate limits are per user, not per company or IP.** A company with many users can make more calls; plan limits per company arrive with billing (step 20).
 - **Audit rows are written with `waitUntil` after the response.** If the Worker is killed in between, a row can be missing; the structured log line is still written.
+
+## Step 20 additions: billing
+
+| Risk | Fix | Test |
+| --- | --- | --- |
+| A forged or replayed webhook changes a plan | HMAC signature over the raw body with the endpoint secret, 5-minute tolerance, constant-time compare; live-mode events refused | `test/billing.test.ts` "refuses an unsigned, wrongly signed, replayed-later or live-mode event" |
+| A webhook changes the wrong company (metadata naming another company) | The company comes only from the session or subscription ID we recorded, through one narrow RLS lookup | "a webhook for a Checkout session recorded against company A can't change company B's plan" |
+| A retried or reordered event double-applies or undoes a change | Event ID primary key; Stripe's `created` time decides order | "the same event delivered twice", "an older event arriving after a newer one" |
+| A member upgrades the company | Admin role re-checked before Stripe is called | "a member who isn't an owner or admin tries to upgrade" |
+| Card details in the chat | Payment only on Stripe's pages (URL-mode elicitation or a link); no card field anywhere in the server or widgets | "with URL-mode elicitation, the upgrade is input_required with Stripe's URL, never a form" |
+| Concurrent calls pass the limit | One Durable Object per company handles one request at a time | "twenty tool calls at once can't go past the usage limit" |
+| A live Stripe key used by mistake | `src/stripe.ts` refuses any key not starting `sk_test_`; only that file reads the Stripe secrets (rule R4) | architecture check |

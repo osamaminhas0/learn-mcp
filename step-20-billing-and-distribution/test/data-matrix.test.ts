@@ -94,7 +94,9 @@ describe("data matrix: every table, as another company", () => {
         expect(other.n, `${role} reading ${t.name}`).toBe(0);
       }
     }
-  });
+    // One fresh connection per table and role: with step 20's billing tables this
+    // can pass the 5-second default when the suite runs in parallel.
+  }, 30_000);
 
   it("acting as A, no table accepts a row for B (WITH CHECK)", async () => {
     for (const t of tables) {
@@ -114,7 +116,9 @@ describe("data matrix: every table, as another company", () => {
       const deleted = await sqlAs("owner", a.orgId, `DELETE FROM ${t.name} WHERE org_id = $1 RETURNING 1`, [B], { rollback: true });
       expect([updated.length, deleted.length], t.name).toEqual([0, 0]);
     }
-  });
+    // One fresh connection per table and role: with step 20's billing tables this
+    // can pass the 5-second default when the suite runs in parallel.
+  }, 30_000);
 });
 
 describe("data matrix: every tool, as another company", () => {

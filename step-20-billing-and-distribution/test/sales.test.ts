@@ -86,6 +86,17 @@ describe("the sales tools", () => {
     for (const [name, destructive] of Object.entries(writes)) expect(tools.find((t) => t.name === name)!.annotations.destructiveHint, name).toBe(destructive);
   });
 
+  it("every tool is ready for the directories: a title in its annotations, every hint set, a short snake_case name", async () => {
+    const tools = (await rpc(ali.token, "tools/list")).result.tools as { name: string; title?: string; annotations: Record<string, unknown> }[];
+    for (const t of tools) {
+      expect(t.name, t.name).toMatch(/^[a-z][a-z0-9_]{0,63}$/);
+      expect(t.annotations.title, t.name).toBe(t.title);
+      expect(typeof t.annotations.readOnlyHint, t.name).toBe("boolean");
+      expect(typeof t.annotations.openWorldHint, t.name).toBe("boolean");
+      if (t.annotations.readOnlyHint === false) expect(typeof t.annotations.destructiveHint, t.name).toBe("boolean");
+    }
+  });
+
   it("describe_schema shows keys with the company in them, and this company's row counts", async () => {
     const reply = await callTool(ali.token, "describe_schema", {});
     const tables = reply.result.structuredContent.tables as { name: string; rows: number; primaryKey: string[]; foreignKeys: { columns: string[]; references: string }[] }[];

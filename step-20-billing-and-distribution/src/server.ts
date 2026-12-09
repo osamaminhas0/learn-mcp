@@ -115,7 +115,8 @@ function decodeCursor(text: string): Cursor | null {
 // scripts/build-widgets.ts; the URI is versioned so a host that caches widget
 // pages fetches the new page after a change (bump it when a widget changes).
 // v2 (step 19): every widget restyled on the shared component library.
-const WIDGET_VERSION = "v2";
+// v3 (step 20): the plan-usage widget, and every page declares color-scheme.
+const WIDGET_VERSION = "v3";
 type WidgetName = keyof typeof WIDGET_HTML;
 const widgetUri = (name: WidgetName) => `ui://stockroom/${WIDGET_VERSION}/${name}.html`;
 export const WIDGETS: { name: WidgetName; uri: string; title: string; description: string }[] = [
@@ -138,9 +139,12 @@ const isReadOnly = (config: unknown) => (config as { annotations?: { readOnlyHin
  * database on every request (tenant.ts), inside each admin tool.
  */
 function withScope(config: unknown): unknown {
-  const c = config as { scopeChallenge?: unknown };
-  if (c.scopeChallenge) return config;
-  return { ...c, scopeChallenge: requireScopes(isReadOnly(config) ? READ_SCOPE : WRITE_SCOPE) };
+  const c = config as { scopeChallenge?: unknown; title?: string; annotations?: Record<string, unknown> };
+  // Step 20: the Connectors Directory reads annotations.title, so every tool's
+  // title is copied there too (one source: the tool's own title).
+  const annotations = c.title && c.annotations && !c.annotations.title ? { ...c.annotations, title: c.title } : c.annotations;
+  if (c.scopeChallenge) return { ...c, annotations };
+  return { ...c, annotations, scopeChallenge: requireScopes(isReadOnly(config) ? READ_SCOPE : WRITE_SCOPE) };
 }
 
 /** An output schema for a destructive tool: the result, or (fallback first call) a confirmation request. */

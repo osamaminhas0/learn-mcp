@@ -7,6 +7,29 @@ or a field that clients rely on (and comes after a deprecation period, below); a
 **minor** release adds tools, fields or behaviour; a **patch** fixes behaviour without
 changing any tool's shape.
 
+## 1.3.0 (2026-12-10), step 20
+
+A minor release: two tools added, one optional argument added, nothing removed or renamed.
+
+- **Added:** plans (Free 150, Pro 3,000, Team 15,000 usage units a month) and a usage
+  check on every tool call, counted per company in a Durable Object
+  ([BILLING.md](BILLING.md)). At the limit a call does nothing and says why, when usage
+  starts again and how to upgrade.
+- **Added:** `get_my_plan` (read-only, unmetered, with the new `plan-usage` widget) and
+  `upgrade_plan` (admins only; opens Stripe Checkout or the billing portal through
+  URL-mode elicitation, or returns the link). The plan changes only from Stripe's
+  signed webhook at `/billing/stripe-webhook`.
+- **Added:** `confirmation_token` (optional) on `bulk_import_orders`,
+  `generate_sales_report` and `start_sales_report`: a call that uses a large share of the
+  month's units asks first.
+- **Added:** public `/pricing`, `/privacy` and `/terms` pages, and
+  [DISTRIBUTION.md](DISTRIBUTION.md). `LISTING_MODE=chatgpt-listing` hides plans and
+  upgrades for a ChatGPT directory listing while keeping the limits.
+- **Changed:** widgets moved to `ui://stockroom/v3/...` (a new widget, and every page
+  declares `color-scheme`). Every tool now also carries its title in `annotations.title`.
+- **Changed:** imports and reports re-check the company's plan at run time and stop if
+  the subscription was cancelled while they waited.
+
 ## 1.2.0 (2026-12-09), step 19
 
 A minor release: one tool added, nothing removed or renamed.

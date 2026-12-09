@@ -105,3 +105,14 @@ Run these in Claude (user 1, shared tier) and ChatGPT (user 2, dedicated tier), 
 | D3 | In the dashboard: click another period, click a product | The panels refresh in place (no new chat message); the product opens its orders under its row |
 | D4 | "Chart our revenue month by month, nothing else." | `get_sales_summary` (`month`); the sales chart widget, not the dashboard |
 | D5 | "List every order Hassan Stores placed." | `list_orders`; the orders table widget, which sorts and loads more |
+
+## Step 20 additions: plans, limits and upgrades
+
+Run in each client with only the step 20 connector switched on.
+
+1. "What plan are we on and how much have we used?" → `get_my_plan`, the plan-usage card (Free, 150 units).
+2. Use up the month on Free: ask for six 24-month sales reports (24 units each, 144 in all; each asks first), then a seventh → "Usage limit reached ..." with the reset date and, for an admin, the upgrade advice and the `/pricing` link.
+3. As the admin: "Upgrade us to Pro." → Claude opens Stripe Checkout (URL mode) or shows the link. Pay with test card 4242 4242 4242 4242, any future date, any CVC.
+4. Back in the chat after about a minute: "What plan are we on now?" → Pro, 3,000 units, and calls work again.
+5. As a member: "Upgrade us to Team." → refused, admin only.
+6. "Run a sales report for all of 2025." on Free → asks first, stating 12 of 150 units.

@@ -219,3 +219,11 @@ Proof: the data matrix gives the sample company embedded passages and products a
 - **The widget holds no data.** The page at `ui://stockroom/v2/sales-dashboard.html` is the same bytes for every company; the numbers arrive only in the tool result, and the widget's own refreshes and drill-downs call the server through the host, as the signed-in user.
 - **Names from other companies' data are marked as data** (`⟦...⟧`) in the text the model reads, as in step 16.
 - **Proof:** `test/dashboard.test.ts` (another company sees none of the first company's numbers, draft or names) and the `show_sales_dashboard` row of the data matrix (`test/data-matrix.test.ts`).
+
+## Step 20 additions: plans and usage
+
+- **Usage is counted per company.** Each company has its own `CompanyUsage` Durable Object, named `org:<orgId>` by the tenant helper from the verified company, never from tool input. One company's calls can't spend another's units (`test/billing.test.ts`, "one company's usage never counts against another's").
+- **Plans live in Neon under forced row-level security.** `billing_checkouts`, `billing_plan_changes` and `billing_events` carry `org_id` with the usual `tenant_isolation` policy, and join the data matrix automatically.
+- **The webhook has no signed-in user, so it finds the company from OUR record, never from the event.** One narrow function in `src/db.ts` (`companyForStripeRef`) sets `app.stripe_ref` (not a tenant) in a read-only transaction; a SELECT-only policy shows only the row with that Checkout session or subscription ID. It returns a company only for exactly one match, and the plan is then changed as that company through the normal tenant helper. Event metadata is ignored, so a session recorded for company A can't change company B even when its metadata names B (tested).
+- **Upgrades are per company and admin only.** `upgrade_plan` re-checks the caller's current role; the Checkout session is recorded against the caller's company before the link is returned.
+- **Background work re-checks the plan, as it re-checks membership.** An import batch or a report step started on a paid plan stops if the company is now on a lower plan.
