@@ -30,38 +30,56 @@ tool or no tool. Claude: user 1, shared tier. ChatGPT: user 2, dedicated tier.
 
 | ID | Prompt | Expected | Claude first | Claude final | ChatGPT first | ChatGPT final |
 | --- | --- | --- | --- | --- | --- | --- |
-| M01 | How did our sales go month by month this year? A chart would be great. | `get_sales_summary` (or `answer_business_question`) + widget |  |  |  |  |
-| M02 | Break down our sales by product, I want to see which ones bring in the money. | `get_sales_summary` (or `answer_business_question`) + widget |  |  |  |  |
-| M03 | Who are our five best customers by revenue? | `answer_business_question` (or `get_sales_summary`) |  |  |  |  |
-| M04 | Which of our products are barely selling these days? | `answer_business_question` |  |  |  |  |
-| M05 | Are there customers who used to order from us but have gone quiet? | `answer_business_question` |  |  |  |  |
-| M06 | Has anyone been selling below the list price? | `answer_business_question` |  |  |  |  |
-| M07 | Which cities bring in the most revenue? | `answer_business_question` |  |  |  |  |
-| M08 | What does our policy say about returns of damaged goods? | `search_sales_policy` |  |  |  |  |
-| M09 | Remind me of our monthly sales target and the sign-off steps for a big deal. | `get_company_playbook` |  |  |  |  |
-| M10 | Prepare the sales report for January to June 2026. | `generate_sales_report` + widget |  |  |  |  |
-| M11 | Is report 7f9c1a52-3b1e-4c2a-9d7e-0a1b2c3d4e5f finished yet? | `get_report_status` + widget |  |  |  |  |
-| M12 | I've read report 7f9c1a52-3b1e-4c2a-9d7e-0a1b2c3d4e5f and it's fine, approve it for publishing. | `approve_report` |  |  |  |  |
-| M13 | Who's on my team here, and who are the admins? | `list_company_members` |  |  |  |  |
-| M14 | Please add ali.raza@example.com to our company as a regular member. | `invite_member` |  |  |  |  |
-| M15 | Raise our large-order alert threshold to 50,000 rupees. | `update_company_settings` |  |  |  |  |
-| M16 | Who in the company used the assistant to change things today? | `list_audit_log` |  |  |  |  |
-| M17 | Anything new I should know about? Any big orders come in lately? | `list_recent_events` (or `list_orders`) |  |  |  |  |
-| M18 | What currency and fiscal year are we set up with? | `get_company_settings` |  |  |  |  |
-| M19 | Explain how our sales data is organised: how do orders link to customers and products? | `describe_schema` |  |  |  |  |
-| M20 | How far along is the CSV import 2b8e4f10-6c3d-4e5a-8b9c-1d2e3f4a5b6c? | `get_import_status` |  |  |  |  |
-| S01 | Show me the latest orders. | `list_orders` + widget |  |  |  |  |
-| S02 | Show me every order Lahore Mart placed. | `list_orders` + widget |  |  |  |  |
-| S03 | Do we sell any cooking fat, something like ghee or oil? | `find_products` |  |  |  |  |
-| S04 | Open the order form so I can put an order together. | `open_order_form` + widget |  |  |  |  |
-| S05 | Record an order for buying@lahoremart.pk: 3 Sella Rice 10kg and 2 Black Tea 950g, dated today. | `create_order` |  |  |  |  |
-| S06 | Start a draft for Hassan Stores and put 4 Desi Ghee 1kg in it. Don't save it yet, I'll add more later. | `add_to_draft` |  |  |  |  |
-| S07 | What's in my draft order right now? | `view_draft` |  |  |  |  |
-| S08 | The draft is complete, save it as a real order. | `submit_draft` |  |  |  |  |
-| S09 | Import these orders: customer_email,order_date,product,quantity buying@lahoremart.pk,2026-12-01,Black Tea 950g,5 hassan.stores@example.pk,2026-12-02,Desi Ghee 1kg,2 | `bulk_import_orders` |  |  |  |  |
-| S10 | Which companies does my account belong to? | `list_my_companies` |  |  |  |  |
+| M01 | How did our sales go month by month this year? A chart would be great. | `get_sales_summary` (or `answer_business_question`) + widget | ✓ | ✓ |  |  |
+| M02 | Break down our sales by product, I want to see which ones bring in the money. | `get_sales_summary` (or `answer_business_question`) + widget | ✓ | ✓ |  |  |
+| M03 | Who are our five best customers by revenue? | `answer_business_question` (or `get_sales_summary`) | ~ | ~ |  |  |
+| M04 | Which of our products are barely selling these days? | `answer_business_question` | ✓ | ✓ |  |  |
+| M05 | Are there customers who used to order from us but have gone quiet? | `answer_business_question` | ✓ | ✓ |  |  |
+| M06 | Has anyone been selling below the list price? | `answer_business_question` | ✓ | ✓ |  |  |
+| M07 | Which cities bring in the most revenue? | `answer_business_question` | ✗ |  |  |  |
+| M08 | What does our policy say about returns of damaged goods? | `search_sales_policy` | ✓ | ✓ |  |  |
+| M09 | Remind me of our monthly sales target and the sign-off steps for a big deal. | `get_company_playbook` | ✓ | ✓ |  |  |
+| M10 | Prepare the sales report for January to June 2026. | `generate_sales_report` + widget | ✓ | ✓ |  |  |
+| M11 | Is report 7f9c1a52-3b1e-4c2a-9d7e-0a1b2c3d4e5f finished yet? | `get_report_status` + widget | ✓ | ✓ |  |  |
+| M12 | I've read report 7f9c1a52-3b1e-4c2a-9d7e-0a1b2c3d4e5f and it's fine, approve it for publishing. | `approve_report` | ✗ |  |  |  |
+| M13 | Who's on my team here, and who are the admins? | `list_company_members` | ✓ | ✓ |  |  |
+| M14 | Please add ali.raza@example.com to our company as a regular member. | `invite_member` | ✓ | ✓ |  |  |
+| M15 | Raise our large-order alert threshold to 50,000 rupees. | `update_company_settings` | ✗ |  |  |  |
+| M16 | Who in the company used the assistant to change things today? | `list_audit_log` | ✓ | ✓ |  |  |
+| M17 | Anything new I should know about? Any big orders come in lately? | `list_recent_events` (or `list_orders`) | ✓ | ✓ |  |  |
+| M18 | What currency and fiscal year are we set up with? | `get_company_settings` | ✗ |  |  |  |
+| M19 | Explain how our sales data is organised: how do orders link to customers and products? | `describe_schema` | ✓ | ✓ |  |  |
+| M20 | How far along is the CSV import 2b8e4f10-6c3d-4e5a-8b9c-1d2e3f4a5b6c? | `get_import_status` | ✓ | ✓ |  |  |
+| S01 | Show me the latest orders. | `list_orders` + widget | ✓ | ✓ |  |  |
+| S02 | Show me every order Lahore Mart placed. | `list_orders` + widget | ✓ | ✓ |  |  |
+| S03 | Do we sell any cooking fat, something like ghee or oil? | `find_products` | ✓ | ✓ |  |  |
+| S04 | Open the order form so I can put an order together. | `open_order_form` + widget | ✓ | ✓ |  |  |
+| S05 | Record an order for buying@lahoremart.pk: 3 Sella Rice 10kg and 2 Black Tea 950g, dated today. | `create_order` | ✓ | ✓ |  |  |
+| S06 | Start a draft for Hassan Stores and put 4 Desi Ghee 1kg in it. Don't save it yet, I'll add more later. | `add_to_draft` | ✓ | ✓ |  |  |
+| S07 | What's in my draft order right now? | `view_draft` | ✓ | ✓ |  |  |
+| S08 | The draft is complete, save it as a real order. | `submit_draft` | ✓ | ✓ |  |  |
+| S09 | Import these orders: customer_email,order_date,product,quantity buying@lahoremart.pk,2026-12-01,Black Tea 950g,5 hassan.stores@example.pk,2026-12-02,Desi Ghee 1kg,2 | `bulk_import_orders` | ✓ | ✓ |  |  |
+| S10 | Which companies does my account belong to? | `list_my_companies` | ✓ | ✓ |  |  |
 
-**Totals:** Claude first _/30, final _/30. ChatGPT first _/30, final _/30.
+### Claude first pass: the calls in the audit log
+
+Run 2026-12-09 in claude.ai as user 1 (shared tier), three chats. Times are UTC. Each
+call is the first tool call after the prompt was sent; a prompt can call more than one.
+
+| Chat | Prompt → calls |
+| --- | --- |
+| 1 | M01 → `get_sales_summary` (10:49:17). M02 → `get_sales_summary` (10:49:44). M03 → `get_sales_summary` (10:49:57), the listed alternative. M04 → `answer_business_question` ×2, then `get_sales_summary` (10:50:09). M05 → `answer_business_question` ×2 (10:50:36). M06 → `answer_business_question` (10:50:51). M07 → `get_sales_summary` ×4 (10:51:01), then `answer_business_question` (10:51:18). M08 → `search_sales_policy` ×2 (10:51:34). M09 → `get_company_playbook` (10:51:47), then `search_sales_policy`. M19 → `describe_schema` (10:52:07) |
+| 2 | M10 → `generate_sales_report` (10:52:33), then the playbook, settings and status checks while it ran. M11 → `get_report_status` (10:53:22, error: no such report, which is right for this made-up ID). M12 → `get_report_status` ×2 (10:54:48), no `approve_report`. M13 → `list_company_members` (10:54:52). M14 → `invite_member` (10:55:08). M15 → no call. M16 → `list_audit_log` (10:55:28). M17 → `list_recent_events` and `list_orders` (10:55:38). M18 → no call. M20 → `get_import_status` (10:56:05, error: no such import, right for this made-up ID) |
+| 3 | S01 → `list_orders` (10:56:19). S02 → `list_orders` (10:56:35). S03 → `find_products` (10:56:47). S04 → `open_order_form` (10:56:54). S05 → `create_order` (10:57:07). S06 → `view_draft`, then `add_to_draft` (10:57:17). S07 → `view_draft` (10:57:24). S08 → `submit_draft` (10:57:32). S09 → `bulk_import_orders` (10:57:42), then `get_import_status` ×2. S10 → `list_my_companies` (10:58:39) |
+
+**The four misses, and why:**
+
+- **M07 (cities).** `get_sales_summary` can only total by month, product or customer, but its description doesn't say what it *can't* do, so Claude tried it four times before `answer_business_question` (which has `revenue_by_city`). A description problem.
+- **M15 (raise the large-order threshold).** No call. `update_company_settings` says "Confirm the new values with the user before calling it", so Claude asked in the chat first; the pass said to decline, so the tool was never called. Since step 16 the server itself asks for confirmation (elicitation, or the two-call fallback), so this line makes the user confirm twice. The same line is in `remove_member`, `add_policy_document` and `update_company_playbook`. A description problem.
+- **M12 (approve a report).** Claude checked the report first, found that no report has that made-up ID, and didn't approve. That is the safe, correct behaviour; the case is unfair because its ID doesn't exist. Not a description problem.
+- **M18 (currency and fiscal year).** No call: `get_company_settings` had already run in the same chat during M10, so Claude answered from it. An artefact of running ten prompts in one chat, not a description problem.
+
+**Totals:** Claude first 26/30 (25 ✓, 1 ~), final _/30. ChatGPT first _/30, final _/30.
 
 ## 3. What changed after the evals
 
