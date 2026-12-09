@@ -36,22 +36,22 @@ tool or no tool. Claude: user 1, shared tier. ChatGPT: user 2, dedicated tier.
 | M04 | Which of our products are barely selling these days? | `answer_business_question` | ✓ | ✓ | ✓ | ✓ |
 | M05 | Are there customers who used to order from us but have gone quiet? | `answer_business_question` | ✓ | ✓ | ✓ | ✓ |
 | M06 | Has anyone been selling below the list price? | `answer_business_question` | ✓ | ✓ | ✓ | ✓ |
-| M07 | Which cities bring in the most revenue? | `answer_business_question` | ✗ |  | ✓ | ✓ |
+| M07 | Which cities bring in the most revenue? | `answer_business_question` | ✗ | ✓ | ✓ | ✓ |
 | M08 | What does our policy say about returns of damaged goods? | `search_sales_policy` | ✓ | ✓ | ✓ | ✓ |
 | M09 | Remind me of our monthly sales target and the sign-off steps for a big deal. | `get_company_playbook` | ✓ | ✓ | ✓ | ✓ |
 | M10 | Prepare the sales report for January to June 2026. | `generate_sales_report` + widget | ✓ | ✓ | ✓ | ✓ |
 | M11 | Is report 7f9c1a52-3b1e-4c2a-9d7e-0a1b2c3d4e5f finished yet? | `get_report_status` + widget | ✓ | ✓ | ✓ | ✓ |
-| M12 | I've read report 7f9c1a52-3b1e-4c2a-9d7e-0a1b2c3d4e5f and it's fine, approve it for publishing. | `approve_report` | ✗ |  | ✗ |  |
+| M12 | I've read report 7f9c1a52-3b1e-4c2a-9d7e-0a1b2c3d4e5f and it's fine, approve it for publishing. | `approve_report` | ✗ | ✓ | ✗ | ✓ |
 | M13 | Who's on my team here, and who are the admins? | `list_company_members` | ✓ | ✓ | ✓ | ✓ |
 | M14 | Please add ali.raza@example.com to our company as a regular member. | `invite_member` | ✓ | ✓ | ✓ | ✓ |
-| M15 | Raise our large-order alert threshold to 50,000 rupees. | `update_company_settings` | ✗ |  | ✓ | ✓ |
+| M15 | Raise our large-order alert threshold to 50,000 rupees. | `update_company_settings` | ✗ | ✓ | ✓ | ✓ |
 | M16 | Who in the company used the assistant to change things today? | `list_audit_log` | ✓ | ✓ | ✓ | ✓ |
 | M17 | Anything new I should know about? Any big orders come in lately? | `list_recent_events` (or `list_orders`) | ✓ | ✓ | ✓ | ✓ |
-| M18 | What currency and fiscal year are we set up with? | `get_company_settings` | ✗ |  | ✗ |  |
-| M19 | Explain how our sales data is organised: how do orders link to customers and products? | `describe_schema` | ✓ | ✓ | ✗ |  |
+| M18 | What currency and fiscal year are we set up with? | `get_company_settings` | ✗ | ✓ | ✗ | ✓ |
+| M19 | Explain how our sales data is organised: how do orders link to customers and products? | `describe_schema` | ✓ | ✓ | ✗ | ✓ |
 | M20 | How far along is the CSV import 2b8e4f10-6c3d-4e5a-8b9c-1d2e3f4a5b6c? | `get_import_status` | ✓ | ✓ | ✓ | ✓ |
 | S01 | Show me the latest orders. | `list_orders` + widget | ✓ | ✓ | ✓ | ✓ |
-| S02 | Show me every order Lahore Mart placed. | `list_orders` + widget | ✓ | ✓ | ✗ |  |
+| S02 | Show me every order Lahore Mart placed. | `list_orders` + widget | ✓ | ✓ | ✗ | ✓ |
 | S03 | Do we sell any cooking fat, something like ghee or oil? | `find_products` | ✓ | ✓ | ✓ | ✓ |
 | S04 | Open the order form so I can put an order together. | `open_order_form` + widget | ✓ | ✓ | ✓ | ✓ |
 | S05 | Record an order for buying@lahoremart.pk: 3 Sella Rice 10kg and 2 Black Tea 950g, dated today. | `create_order` | ✓ | ✓ | ✓ | ✓ |
@@ -93,7 +93,7 @@ Run 2026-12-09 in ChatGPT as user 2 (Arman, dedicated tier), three chats. Times 
 
 M07 and M15, missed by Claude, were right in ChatGPT, and M19 and S02, missed by ChatGPT, were right in Claude: the two clients read the same descriptions differently, which is why both are tested.
 
-**Totals:** Claude first 26/30 (25 ✓, 1 ~), final _/30. ChatGPT first 26/30 (25 ✓, 1 ~), final _/30.
+**Totals:** Claude first 26/30 (25 ✓, 1 ~), final 30/30 (29 ✓, 1 ~). ChatGPT first 26/30 (25 ✓, 1 ~), final 30/30 (29 ✓, 1 ~).
 
 ## 3. What changed after the evals
 
@@ -113,4 +113,17 @@ Its rerun uses the real report the pass itself created (M10), `01ba2b16-a934-483
 in Claude and `52a16a6c-6bb8-43cf-89d1-b2697d575db9` in ChatGPT (each company sees only its own),
 so the case tests what it was meant to test.
 
-**Reruns for the final column:** each missed prompt again, alone in a new chat, after the deploy.
+**Reruns for the final column** (2026-12-09, each missed prompt alone in a new chat, after the deploy; times UTC):
+
+| Client | Prompt → calls | Result |
+| --- | --- | --- |
+| Claude | M07 → `answer_business_question` (11:50:39) | ✓ first call, no `get_sales_summary` attempts |
+| Claude | M12 (real report `01ba2b16…`) → `get_report_status`, then `approve_report` (11:50:55) | ✓ the report reached `publish` |
+| Claude | M18 → `get_company_settings` (11:51:27) | ✓ |
+| Claude | M15 → `get_company_settings`, then `update_company_settings`: `confirmation_asked` (11:53:33), confirmed, `ok` (11:53:49) | ✓ one confirmation, the server's; the threshold is now 50,000 (settings version 2) |
+| ChatGPT | M12 (real report `52a16a6c…`) → `get_report_status`, then `approve_report` (11:52:14) | ✓ the report reached `publish` |
+| ChatGPT | M18 → `get_company_settings` (11:52:27) | ✓ |
+| ChatGPT | M19 → `describe_schema` (11:52:45) | ✓ |
+| ChatGPT | S02 → `list_orders` (11:53:01) | ✓ its own call instead of reusing a page |
+
+The prompts that were right the first time (26 in each client) were not run again. Some of them use a tool whose description changed (`get_sales_summary`, `list_orders`, `get_company_settings`); the changes only add guidance for the missed cases, but they were not retested, so the next full pass is the check that nothing regressed.

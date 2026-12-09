@@ -72,7 +72,17 @@ Seeding, after both have signed up. Run in `step-17-testing-and-observability` w
 
 **Evals without Claude API credits.** This fork has no Claude API key, so, as the checklist allows and as in the Quratulain Zero-Cost AI Workflow, a complete manual pass replaces the automated run: all 30 prompts in both Claude and ChatGPT, with first-pass and final results in `evals/RESULTS.md`. The `npm run evals` script is still written, and `test/evals-contract.test.ts` checks the eval set against the real tools in CI for free.
 
-_Pending: the automated eval run, the manual pass in both clients (in `evals/RESULTS.md`), CI passing, and a trace and logs in the Cloudflare dashboard._
+
+**Manual eval pass** (details, evidence and changes in `evals/RESULTS.md`), matched from each company's audit log:
+
+| Client | First pass | Final |
+| --- | --- | --- |
+| Claude (user 1, shared tier) | 26/30 | 30/30 |
+| ChatGPT (user 2, dedicated tier) | 26/30 | 30/30 |
+
+The misses led to six description changes (one commit, tested and deployed): `get_sales_summary` says what it can't do, the four destructive tools no longer ask for a chat confirmation on top of the server's, `get_company_settings` and `list_orders` say not to reuse an earlier answer, and `describe_schema` says always call it. M12's made-up report ID was replaced in the rerun by each company's real report, which both clients then approved and published.
+
+**Observability:** Workers Logs and traces arrive in the dashboard; the custom spans (`mcp.tool`, `neon.connect`, `neon.transaction`) were checked through the Workers observability API. _Still to capture: the trace screenshot, and CI passing after the push._
 
 ## Defence video
 
