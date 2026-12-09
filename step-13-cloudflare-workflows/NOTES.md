@@ -97,8 +97,9 @@ After seeding, each company has the 141 sample orders, all in 2026. The 2026 rep
 
 ## Results
 
-- Claude: _(to fill after screenshots)_
-- ChatGPT: _(to fill after screenshots)_
+- **Claude** (user 1, shared tier), `claude.png` to `claude-6.png`, every answer through the step 13 tools: `start_sales_report` returned report `c13ab5fa-fc9f-47c7-bbb1-e07c7a7af0b2` while it was still running (1 of 15 steps done). `get_report_status` then showed it waiting for an admin's approval with **141 orders, 2,094 units, 4,337,000 PKR**, best month September (487,120), top product Sella Rice 10kg (815,900) and top customer Lahore Mart (715,460), all as expected. `approve_report` re-checked that the user is an admin, and the last status check says **published**. The database records the decision `published` at 2026-12-09 08:00:51 UTC.
+- **ChatGPT** (user 2, Arman, dedicated tier), `chatgpt.png` to `chatgpt-9.png`, every answer through the step 13 tools: its own report `6f2822a9-1c18-4668-8f58-e879ace3a197`, a different ID from user 1's. The status went from 0 to 5 of 15 steps, then to waiting for admin approval, with the same sample totals (141 orders, 4,337,000 PKR, 2,094 units, best month September; same top 10). "Approval submitted", then the check about 15 seconds later caught it at **publishing** (14 of 15, re-checking admin rights before it publishes). The dedicated database records the decision `published` at 2026-12-09 08:04:47 UTC, so the run finished. ChatGPT's screenshot only stops one check before the final state.
+- **Tenant isolation:** each company's report has its own ID, and they live in different databases (shared and dedicated). Each client only ever saw its own report.
 
 ## Practice
 
