@@ -260,7 +260,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Describe the sales database",
       description:
-        "Describes the company's sales database: each table's purpose, its columns and types, its primary key, its foreign keys (which table it points to) and how many rows the company has in it. Use it when the user asks how the data is organised, what a table holds, or how tables relate, or before explaining a business answer. It returns the design only, never the data rows.",
+        "Describes the company's sales database: each table's purpose, its columns and types, its primary key, its foreign keys (which table it points to) and how many rows the company has in it. Use it when the user asks how the data is organised, what a table holds, or how tables relate, or before explaining a business answer. It returns the design only, never the data rows. Always call it instead of describing a typical sales database from general knowledge: this company's tables are specific.",
       inputSchema: z.object({}),
       outputSchema: z.object({
         tables: z.array(
@@ -368,7 +368,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "List orders",
       description:
-        "Lists the company's orders, newest first, one page at a time, with each order's customer, number of lines, units and total. Use it when the user wants to see, find or page through orders. Narrow it with a date range, part of a customer's name or email, or part of a product name. Every page also gives the number and total value of ALL orders that match, so for 'how many' or 'how much' questions you don't need to page. If nextCursor is not null there are more orders: pass it back as cursor, with the SAME filters, to get the next page. For totals by month, product or customer, use get_sales_summary instead. In hosts that support MCP Apps the result also appears as an interactive table the user can page through themselves.",
+        "Lists the company's orders, newest first, one page at a time, with each order's customer, number of lines, units and total. Use it when the user wants to see, find or page through orders. Narrow it with a date range, part of a customer's name or email, or part of a product name. For one customer's orders, call it again with customer rather than picking them out of a page you already have: a page shows at most 20 orders. Every page also gives the number and total value of ALL orders that match, so for 'how many' or 'how much' questions you don't need to page. If nextCursor is not null there are more orders: pass it back as cursor, with the SAME filters, to get the next page. For totals by month, product or customer, use get_sales_summary instead. In hosts that support MCP Apps the result also appears as an interactive table the user can page through themselves.",
       inputSchema: z.object({
         from: isoDate.optional().describe("First order date to include, YYYY-MM-DD. Leave out for no start limit."),
         to: isoDate.optional().describe("Day AFTER the last order date to include, YYYY-MM-DD (2026-04-01 ends with March). Leave out for no end limit."),
@@ -419,7 +419,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Summarize sales",
       description:
-        "Totals the company's sales, grouped by month, product or customer: orders, units and revenue for each group, the biggest first (months in date order), plus the grand total. Use it for questions like 'sales by month this year', 'which products sell most' or 'who are our biggest customers', and to look up exact product or customer names before create_order. Revenue is quantity times the price each line was sold at, in Pakistani rupees. In hosts that support MCP Apps the result also appears as a bar chart.",
+        "Totals the company's sales, grouped by month, product or customer: orders, units and revenue for each group, the biggest first (months in date order), plus the grand total. Use it for questions like 'sales by month this year', 'which products sell most' or 'who are our biggest customers', and to look up exact product or customer names before create_order. Revenue is quantity times the price each line was sold at, in Pakistani rupees. It can't total by city, and it doesn't find slow sellers, customers who stopped ordering or sales below list price: use answer_business_question for those. In hosts that support MCP Apps the result also appears as a bar chart.",
       inputSchema: z.object({
         group_by: z.enum(GROUPS).describe("What to total by: month, product or customer."),
         from: isoDate.optional().describe("First day to include, YYYY-MM-DD. Leave out for no start limit."),
@@ -625,7 +625,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Get company settings",
       description:
-        "Gets the company's settings: its currency, the month its fiscal year starts and the order value at or above which an order counts as large. Use it before reporting money in the company's currency, working out fiscal years, or flagging large orders. saved is false while the company is still on the defaults.",
+        "Gets the company's settings: its currency, the month its fiscal year starts and the order value at or above which an order counts as large. Use it before reporting money in the company's currency, working out fiscal years, or flagging large orders. saved is false while the company is still on the defaults. Settings can change at any time, so call it whenever the user asks about them, even if an earlier answer in the chat showed them.",
       inputSchema: z.object({}),
       outputSchema: companySettingsSchema,
       annotations: { readOnlyHint: true, openWorldHint: false },
@@ -646,7 +646,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Update company settings (admins only)",
       description:
-        "Changes one or more of the company's settings: currency, fiscal year start month, large-order threshold. Only company admins may use it; for anyone else it returns a permission error. Give only the fields to change. Confirm the new values with the user before calling it. Each change is kept as a new version.",
+        "Changes one or more of the company's settings: currency, fiscal year start month, large-order threshold. Only company admins may use it; for anyone else it returns a permission error. Give only the fields to change. Give only the new values the user asked for; the server itself asks the user to confirm before anything changes, so call it as soon as the user asks and don't ask for a separate confirmation in chat first. Each change is kept as a new version.",
       inputSchema: settingsSchema
         .partial()
         .extend({ confirmation_token: confirmationTokenArg })
@@ -706,7 +706,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Remove someone from the company (admins only)",
       description:
-        "Removes a person, by email, from the company. They lose access on their very next call, and their saved sign-ins for this company are revoked. It can't remove the caller themselves, so a company always keeps an admin. Only company admins may use it. Confirm with the user before calling it.",
+        "Removes a person, by email, from the company. They lose access on their very next call, and their saved sign-ins for this company are revoked. It can't remove the caller themselves, so a company always keeps an admin. Only company admins may use it. The server itself asks the user to confirm before anything changes, so call it as soon as the user asks and don't ask for a separate confirmation in chat first.",
       inputSchema: z.object({ email: z.email().max(200).describe("The email of the member to remove."), confirmation_token: confirmationTokenArg }),
       outputSchema: orConfirmation(z.object({ email: z.string() })),
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
@@ -796,7 +796,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Add or replace a sales policy (admins only)",
       description:
-        "Adds a sales policy document for the company, or replaces one with the same document id, so search_sales_policy can find it. Write the policy as numbered rules, one per line ('1. ...', '2. ...'); each rule becomes one searchable passage. Replacing keeps the old version but searches use only the newest. Only company admins may use it. Show the user the exact rules and confirm before calling it.",
+        "Adds a sales policy document for the company, or replaces one with the same document id, so search_sales_policy can find it. Write the policy as numbered rules, one per line ('1. ...', '2. ...'); each rule becomes one searchable passage. Replacing keeps the old version but searches use only the newest. Only company admins may use it. Tell the user the exact rules you are saving; the server itself asks the user to confirm before anything changes, so call it as soon as the user asks and don't ask for a separate confirmation in chat first.",
       inputSchema: z.object({
         document_id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/).describe("A short id in lower-case letters, digits and dashes, e.g. 'delivery'. The same id replaces that document."),
         title: z.string().trim().min(1).max(200).describe("The document's title, e.g. 'Delivery policy'."),
@@ -854,7 +854,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Update the company's sales playbook (admins only)",
       description:
-        "Changes the company's sales playbook: the monthly sales target, the product terms and the sign-off steps. Only company admins may use it; for anyone else it returns a permission error. Give only the fields to change; a list you give replaces the whole list. Each term or step is one line of plain text (3 to 200 characters, no line breaks, backticks or angle brackets), at most 10 of each. Show the user the exact new playbook and confirm before calling it. Each change is kept as a new version, and the company-playbook skill changes with it.",
+        "Changes the company's sales playbook: the monthly sales target, the product terms and the sign-off steps. Only company admins may use it; for anyone else it returns a permission error. Give only the fields to change; a list you give replaces the whole list. Each term or step is one line of plain text (3 to 200 characters, no line breaks, backticks or angle brackets), at most 10 of each. Tell the user the exact new playbook you are saving; the server itself asks the user to confirm before anything changes, so call it as soon as the user asks and don't ask for a separate confirmation in chat first. Each change is kept as a new version, and the company-playbook skill changes with it.",
       inputSchema: playbookSchema
         .partial()
         .extend({ confirmation_token: confirmationTokenArg })
