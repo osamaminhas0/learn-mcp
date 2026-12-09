@@ -183,7 +183,7 @@ The order total and the December total above assume nothing else was ordered in 
 ## Users and data
 
 - User 1 `osama.minhas333@gmail.com`: shared tier, used in Claude. Seeded 2026-12-09 (141 orders, policies embedded).
-- User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier, used in ChatGPT. _(seed after sign-up)_
+- User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier, used in ChatGPT. Seeded 2026-12-09 (141 orders on the dedicated database, policies embedded).
 
 Seeding, after both have signed up. Run in `step-15-events` with `../.env.account2` loaded:
 
