@@ -1,6 +1,6 @@
 # learn-mcp (my fork of the CCDV-F Bootcamp Part I)
 
-Last updated: 2026-12-09, steps 13 to 16 built, tested, deployed and committed
+Last updated: 2026-12-09, steps 13 to 16 seeded, screenshots checked, tagged and pushed
 
 ## What this project is
 
@@ -8,14 +8,24 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 
 ## Standing rules
 
-- Goal: finish steps 7 to 20 fast, at maximum-marks quality. Claude builds, tests, deploys after the tests pass, and commits each step itself (`step-NN: ...`, with the trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`). The user tags `step-NN-done` and pushes in GitHub Desktop. Claude pushes only when explicitly asked, and only to the fork's origin.
-- **Division of work (user, 2026-12-09):** the user does only the screenshots, Practice and Reflection; Claude does everything else in a step. After building, Claude gives the user the Claude and ChatGPT screenshot prompts. Defence videos are recorded at the end, so leave them marked pending.
-- Never open PRs to `panaversity/learn-mcp`. Never edit any bootcamp `README.md` (exclude it from bulk sed or copies).
-- Secrets never go in chat. Tokens go only in the git-ignored `.env`, `.dev.vars` or `.env.account2` (load it with `set -a; . ../.env.account2; set +a` before wrangler for steps 14+). Mask connection strings and never print them. Never commit `.env`, `.dev.vars` or `dist/`.
-- **The practice answers, reflections and defence videos are the user's own work.** Claude never writes them, never supplies answers to copy, never writes a defence script, and never commits edits that strip a disclosure so that its work looks like the user's. Leave Practice and Reflection as placeholders.
+- **Goal:** finish steps 7 to 20 fast, at maximum-marks quality.
+- **Claude's part:** build, test, deploy after the tests pass, and commit each step (`step-NN: ...`, with the trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`). Push and tag (`step-NN-done`) only when the user asks in words, and push only to the fork's origin.
+- **The user's part (2026-12-09):** only the screenshots, Practice and Reflection. Claude does everything else in a step. After building, Claude gives the user the Claude and ChatGPT screenshot prompts. Defence videos are recorded at the end, so leave them marked pending.
+- **Never** open PRs to `panaversity/learn-mcp`. Never edit any bootcamp `README.md` (exclude it from bulk sed or copies).
+- **Secrets never go in chat.**
+  - Tokens go only in the git-ignored `.env`, `.dev.vars` or `.env.account2`.
+  - For steps 14 and later, load account 2 with `set -a; . ../.env.account2; set +a` before wrangler or the scripts.
+  - Mask connection strings and never print them (pipe script output through `grep -viE "postgres(ql)?://"`).
+  - Never commit `.env`, `.dev.vars` or `dist/`.
+- **The practice answers, reflections and defence videos are the user's own work.** Claude never writes them, never supplies answers to copy, and never writes a defence script. If the user has already written them, commit them unchanged and say so in the commit message.
 - Don't type passwords or create accounts for the user. Ask before deleting cloud resources.
 - Reply in short Roman Urdu or simple English when the user writes in Roman Urdu.
-- **When the user sends screenshots, check them before writing NOTES results:** the right step's tool must be called (not an answer from chat history), and the right user.
+- **Before seeding:** check D1 (`SELECT email FROM user`) that both users really signed up. On 2026-12-09 ChatGPT's sign-up had silently not happened.
+- **When screenshots arrive:**
+  - Check each one: the right step's tool was called (not an answer from chat history), and the right user.
+  - Then confirm the claim in the database (report decisions, cancellations, the event outbox, the audit log) before writing Results.
+  - Ask for a retake only when the evidence is not on screen.
+  - Remind the user to switch on only that step's connector.
 
 ## Key decisions
 
@@ -41,44 +51,57 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 | 2026-12-09 | Step 16: confirmations with the SDK's `createRequestStateCodec` (bind org+user, tool + args hash, 5 min), one sealed value for elicitation and the two-call fallback | One verifier, no data in the token |
 | 2026-12-09 | Step 16: outsider text in ⟦ ⟧ + note; append-only `audit_log` (no arguments); 120 reads/min separate from 20 writes | Injection, audit, confirmations double writes |
 | 2026-12-09 | Write code with backslashes via the Write/Edit tools, never bash heredoc or sed | The shell mangled double backslashes and backslash-b in regexes |
+| 2026-12-09 | Temporary DB check scripts go in the step's `scripts/_tmp-*.ts` (to import `pg`) and are deleted right after | The scratchpad has no `node_modules` (Claude) |
+| 2026-12-09 | Step 16's wrong-token proof is a `curl.exe` 401 recorded in NOTES, not a screenshot | The checklist needs wrong token **or** another user's data; ChatGPT's screenshot covers the latter (Claude) |
 
 ## Current state
 
-- **Live Workers:** steps 1 to 13 at `https://learn-mcp-step-NN.osama-minhas333.workers.dev/mcp` (account 1); steps 14 to 16 at `https://learn-mcp-step-NN.osama-minhas-2.workers.dev/mcp` (account 2). All answer 401 without a token.
-- **Steps 1 to 12:** complete (screenshots, NOTES, Practice and Reflection). Tags `step-01-done` to `step-12-done` exist and are pushed (checked 2026-12-09). Stray typo tags: `step-08-donee` (also on origin) and `step-11-done,` (local only).
-- **Steps 13 to 16:** code, tests, deploy, NOTES, TENANCY and CI done and committed: 13 ebe1d76 (194 tests), 14 2b731d2 (210), 15 7d6793b (236), 16 3ce7be8 (283, plus SECURITY.md). **No users or seeding yet**; Results, Practice and Reflection are placeholders.
-- **Git:** main is ahead of origin (steps 13 to 16, MY-TODO, session close). Not pushed.
+- **Live Workers:**
+  - Steps 1 to 13 (account 1): `https://learn-mcp-step-NN.osama-minhas333.workers.dev/mcp`
+  - Steps 14 to 16 (account 2): `https://learn-mcp-step-NN.osama-minhas-2.workers.dev/mcp`
+  - All answer 401 without a token.
+- **Steps 1 to 16 are complete:** code, deploy, both users seeded, screenshots, NOTES Results, Practice and Reflection. Tags `step-01-done` to `step-16-done` exist and are pushed.
+  - Step 13: `136365a`, 194 tests
+  - Step 14: `9559b27`, 210 tests
+  - Step 15: `20e1ff6`, 236 tests
+  - Step 16: `6ccf29a`, 283 tests, plus SECURITY.md
+- **Stray tags:** `step-08-donee` (also on origin) and `step-11-done,` (local only).
+- **Git:** main is in sync with origin (as of 6ccf29a, plus this session-close commit).
+- **Seeded data, steps 13 to 16 (both companies):** 141 orders and the policies.
+  - Step 15: target 330,000 PKR, already crossed. Each company placed one 28,700 PKR order and received `order.created` and `sales.threshold_reached`.
+  - Step 16: injection order `SO-20261209-INJECT` in each company.
 - **Cloud usage, free plans:**
   - Account 1: Hyperdrive 10 of 10, D1 10 of 10.
   - Account 2: D1 `learn-mcp-step-14/15/16-auth`, Hyperdrive `learn-mcp-step-14` and `-14-enterprise` (shared by 14 to 16), queues and Workflows per step.
-  - Neon `learn-mcp`: branches up to `step-14` (15 and 16 use `step-14`). Neon `stockroom-enterprise`: 10 of 10 branches, `step-14` used by 14 to 16.
-  - Migrations up to 0014 are applied to both `step-14` branches.
+  - Neon `learn-mcp`: branches up to `step-14` (15 and 16 use `step-14`). Neon `stockroom-enterprise`: 10 of 10 branches, `step-14` used by 14 to 16. Migrations up to 0014 are applied to both `step-14` branches.
 
 ## Live / urgent items
 
 - **Roll the account 2 Cloudflare API token** (it was shared in chat with consent) once steps 14 to 16 are graded.
-- Step 17 needs a resource plan: account 2 still has free D1 and Hyperdrive, but the Neon enterprise project is full (share `step-14` again, or delete an old graded branch only with the user's OK).
+- **Update the submission form:** last step 16, `https://learn-mcp-step-16.osama-minhas-2.workers.dev/mcp`.
+- **Step 17 needs a resource plan:** account 2 still has free D1 and Hyperdrive, but the Neon enterprise project is full. Share `step-14` again, or delete an old graded branch only with the user's OK.
 
 ## Waiting on (the user)
 
-- Sign up on steps 13 to 16 (Claude: user 1; ChatGPT: user 2), then say so, so Claude can seed.
-- Screenshots for steps 13 to 16 (prompts in `MY-TODO.md`), then Practice and Reflection.
-- Tags 13 to 16 (only after each step's screenshots, Practice and Reflection are committed), and Push origin.
 - Defence videos for steps 4, 8, 10 and 15, at the end.
-- Later: `ANTHROPIC_API_KEY` (steps 17 and 18), a custom domain (step 18), Actions secrets (step 18), Stripe test keys (step 20).
+- The submission form update (above).
+- Later:
+  - `ANTHROPIC_API_KEY` in `.env` (steps 17 and 18)
+  - a custom domain decision (step 18)
+  - GitHub Actions secrets (step 18)
+  - Stripe test keys (step 20)
 
 ## Next session starts at
 
-1. Read `journal/2026-12-09-steps-13-to-16.md` and `MY-TODO.md`. Check `git status`.
-2. When the user says a step is signed up, run that step's seeding block from its NOTES (`db:seed` both emails, `db:make-dedicated` for user 2, `embed --production`; step 15 adds `db:seed-event-target`, step 16 `db:seed-injection`). Load `../.env.account2` first for steps 14 to 16.
-3. As screenshots arrive, check each one (right step, tool actually called, right user), fill that step's Results lines in NOTES and commit.
-4. Step 17 (testing and observability): settle the resource plan and the `ANTHROPIC_API_KEY` with the user, then copy step 16 by following "Copying a step" in `AGENTS.md`.
+1. Read `journal/2026-12-09-steps-13-to-16-seeding-and-screenshots.md` and `MY-TODO.md`. Check `git status`.
+2. Step 17 (testing and observability): settle the resource plan and the `ANTHROPIC_API_KEY` with the user, then copy step 16 by following "Copying a step" in `AGENTS.md` (on account 2: load `.env.account2`).
+3. After building: give the screenshot prompts, and remind the user to sign up as both users and to switch on only that step's connector.
 
 ## Where to look
 
-- `journal/`: session journals (latest: `2026-12-09-steps-13-to-16.md`; earlier: `2026-12-09-steps-10-to-12.md`)
-- `MY-TODO.md`: the user's live checklist, with the screenshot prompts for steps 10 to 16 and how to connect ChatGPT
-- `step-NN-*/NOTES.md`: per-step results, resources and prompts to try
-- `step-16-security-hardening/SECURITY.md`: threat model, risks R1 to R8 and their tests
-- `step-NN-*/TENANCY.md`: the tenancy design, accumulated per step
-- `AGENTS.md`: the bootcamp rules, step list and "Copying a step"
+- `journal/`: session journals. Latest: `2026-12-09-steps-13-to-16-seeding-and-screenshots.md`. Before that: `2026-12-09-steps-13-to-16.md` (the build) and `2026-12-09-steps-10-to-12.md`.
+- `MY-TODO.md`: the user's live checklist (what is left only for the user) and how to connect ChatGPT.
+- `step-NN-*/NOTES.md`: per-step results, resources, the seeding block and the prompts to try.
+- `step-16-security-hardening/SECURITY.md`: threat model, risks R1 to R8 and their tests.
+- `step-NN-*/TENANCY.md`: the tenancy design, accumulated per step.
+- `AGENTS.md`: the bootcamp rules, step list and "Copying a step".
