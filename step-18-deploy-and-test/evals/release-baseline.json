@@ -1,0 +1,6 @@
+{
+  "$comment": "The tool-choice pass rate a release must not drop below, as a fraction (0.9 = 27 of 30). It started at the 90% floor and is raised to the pass rate of each accepted release (npm run release:gate -- --accept). The release gate (scripts/release-gate.ts) checks it for the automated run and for the manual pass in each client.",
+  "passRate": 1,
+  "acceptedAt": "2026-12-09",
+  "note": "Raised to 100% at release 1.1.0 (step 18) from the recorded manual pass in evals/staging-pass.json, which is step 17's final 30/30 in each client carried over because the tools did not change."
+}

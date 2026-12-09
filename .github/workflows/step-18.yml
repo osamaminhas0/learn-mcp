@@ -1,0 +1,156 @@
+# Step 18 CI/CD. Every push and pull request that touches this step runs the checks;
+# a push to main then walks the release path, one gate after another:
+#
+#   test ──► deploy-staging ──► check-staging ──► release-gate ──► deploy-production
+#   (all)    (main only)        (live cross-      (step 17 evals    (waits for a person
+#                                tenant check      against staging:  to approve in the
+#                                on staging)       automated, or     "production"
+#                                                  the recorded      environment)
+#                                                  manual pass)
+#
+# Nothing reaches production unless the tests passed, staging took the same build,
+# the cross-tenant check passed ON STAGING, the eval gate passed and someone approved.
+#
+# One-time setup in the GitHub repo (Settings), done by the repo owner:
+#   - Secrets: CLOUDFLARE_API_TOKEN (a token scoped to "Edit Cloudflare Workers" on the
+#     account that hosts steps 14 to 20, nothing else) and CLOUDFLARE_ACCOUNT_ID.
+#     Optional: ANTHROPIC_API_KEY (a key from an eval-only workspace) for the
+#     automated eval gate; without it the gate uses the recorded manual pass.
+#   - Environments: "staging", and "production" with yourself as a required reviewer:
+#     that is the manual approval before every production deploy.
+#   - Variable: DEPLOY_ENABLED = true. Until it is set, the deploy jobs are skipped
+#     (not failed), so a fork without Cloudflare secrets still gets a green test run.
+name: step-18
+
+on:
+  push:
+    paths: ["step-18-deploy-and-test/**", ".github/workflows/step-18.yml"]
+  pull_request:
+    paths: ["step-18-deploy-and-test/**", ".github/workflows/step-18.yml"]
+
+permissions:
+  contents: read
+
+# One release at a time: a second push to main waits instead of racing the first.
+concurrency:
+  group: step-18-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: step-18-deploy-and-test
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["54329:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Architecture check (ARCHITECTURE.md rules R1 to R7)
+        run: npm run check:architecture
+      # CI has no .dev.vars, so `wrangler types` would leave the secrets out of Env.
+      # The example file holds placeholders only.
+      - run: cp .dev.vars.example .dev.vars
+      - run: npm run typecheck
+      # The whole suite, INCLUDING the cross-tenant suite (test/tenancy, data matrix).
+      - run: npm test
+      - name: Retrieval question set (test embedder)
+        run: npm run eval:retrieval -- --test
+
+  deploy-staging:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://learn-mcp-step-18-staging.osama-minhas-2.workers.dev/mcp
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      # Sign-in schema first, so the new code never meets an old table.
+      - run: npm run db:d1:staging
+      # The version message names the commit, so a rollback can find it in
+      # `wrangler deployments list --env staging`.
+      - run: npm run predeploy && npx wrangler deploy --env staging --message "ci ${GITHUB_SHA::7}"
+
+  check-staging:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Cross-tenant check against the deployed staging Worker
+        run: npm run check:staging
+
+  release-gate:
+    needs: check-staging
+    runs-on: ubuntu-latest
+    env:
+      # Empty when the secret isn't set: the gate then checks the recorded manual pass.
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Eval gate (blocks the release if the tool-choice pass rate dropped)
+        run: npm run release:gate
+
+  deploy-production:
+    needs: release-gate
+    runs-on: ubuntu-latest
+    # The required reviewer on this environment is the manual approval.
+    environment:
+      name: production
+      url: https://learn-mcp-step-18.osama-minhas-2.workers.dev/mcp
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run db:d1:production
+      - run: npm run predeploy && npx wrangler deploy --message "ci ${GITHUB_SHA::7}"
+      # A cheap smoke test: the new version answers, and refuses a request without a token.
+      - name: Smoke test
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST https://learn-mcp-step-18.osama-minhas-2.workers.dev/mcp)
+          echo "unauthenticated /mcp -> $code"
+          test "$code" = "401"
