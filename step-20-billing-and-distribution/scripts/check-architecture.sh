@@ -82,6 +82,38 @@ search '\.(idFromName|getByName|newUniqueId)\(' src | code_only | report "R3 onl
 # R4. Each secret is read in one file, and no connection string is ever in the code.
 search 'env\.BETTER_AUTH_SECRET' src widgets | code_only | report "R4 BETTER_AUTH_SECRET only in auth.ts" '^src/auth\.ts$'
 search 'env\.CONFIRM_SECRET' src widgets | code_only | report "R4 CONFIRM_SECRET only in server.ts" '^src/server\.ts$'
+search 'env.STRIPE_(SECRET_KEY|WEBHOOK_SECRET)' src widgets | code_only | report "R4 Stripe secrets only in stripe.ts" '^src/stripe.ts
+
+# R5. No tool input names a company or a user: the company comes only from the token.
+#     Scans each `inputSchema:` block (up to its outputSchema/annotations/_meta) for the IDs.
+while IFS= read -r file; do
+  awk -v f="$file" '
+    /inputSchema:/ { inside = 1 }
+    inside && /(outputSchema|annotations|_meta)[[:space:]]*:/ && !/inputSchema:/ { inside = 0 }
+    inside && /(^|[^A-Za-z_])(orgId|userId|org_id|user_id|companyId|company_id|organizationId)[[:space:]]*:/ { print f ":" NR ":" $0 }
+  ' "$file"
+done < <(grep -rlE --include='*.ts' 'inputSchema' src) | code_only | report "R5 no tool input takes a company or user ID" ''
+
+# R6. Widgets are browser code, outside the server: they import only React, the
+#     MCP Apps SDK and their own shared folder. Never src/, pg or cloudflare:workers.
+search '^[[:space:]]*import[[:space:]].*["'"'"'][^"'"'"']+["'"'"']' widgets \
+  | grep -vE "from ['\"](react|react-dom|react-dom/client|@modelcontextprotocol/ext-apps|@modelcontextprotocol/ext-apps/[a-z]+|\./[^'\"]+|\.\./shared/[^'\"]+)['\"]" \
+  | grep -vE "^[^:]+:[0-9]+:[[:space:]]*import[[:space:]]+['\"](\./|\.\./shared/)[^'\"]+['\"]" \
+  | grep -vE "^[^:]+:[0-9]+:[[:space:]]*import[[:space:]]+type[[:space:]].*from[[:space:]]+['\"](react|@modelcontextprotocol/ext-apps)" \
+  | report "R6 widgets import only React, the MCP Apps SDK and widgets/shared" ''
+
+# R7. Logs are structured: every console call in src/ logs JSON.stringify({...}),
+#     so Workers Logs can filter on its fields. (What goes IN them is R4 and the tests.)
+search 'console\.(log|error|warn|info|debug)\(' src | code_only | grep -vE 'console\.(log|error|warn|info|debug)\(JSON\.stringify\(' | report "R7 logs are structured JSON" ''
+
+failures=$(wc -l < "$FAILS" | tr -d ' ')
+if [ "$failures" -gt 0 ]; then
+  echo "" >&2
+  echo "Architecture check FAILED: $failures crossing(s). See ARCHITECTURE.md. Fix the code, or change the rule in its own reviewed commit." >&2
+  exit 1
+fi
+echo "Architecture check passed: rules R1 to R7 hold in src/ and widgets/."
+
 search 'postgres(ql)?://' src widgets | report "R4 no connection string in the code" ''
 
 # R5. No tool input names a company or a user: the company comes only from the token.

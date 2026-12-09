@@ -27,14 +27,15 @@ npm run check:architecture
 ## The rules
 
 Each rule was proposed from what the code already did and decided by the owner of
-this fork on 2026-12-09.
+this fork on 2026-12-09. Step 20 (2026-12-10) widened R4 to the two Stripe secrets,
+in its own commit before the billing code.
 
 | Rule | The boundary | Allowed only in | Checked by |
 | --- | --- | --- | --- |
 | **R1** | Only the database module imports the database driver (`pg`) as a value or creates a `Client`. Type-only imports are fine, they vanish at build time | `src/db.ts` | the check |
 | **R2** | Only the database module starts a transaction or sets the tenant (`set_config`, `BEGIN`) | `src/db.ts` | the check |
 | **R3** | Only the tenant module builds `org:...` names (KV keys, Durable Object names, log and cache keys), and only the per-user state module turns a name into a Durable Object ID (`idFromName`, `getByName`, `newUniqueId`) | `src/tenant.ts`, `src/user-state.ts` | the check |
-| **R4** | Each secret is read in one file: `BETTER_AUTH_SECRET` in `src/auth.ts`, `CONFIRM_SECRET` in `src/server.ts`. No connection string (`postgres://`) appears anywhere in the code; the Worker reaches Neon only through Hyperdrive | those two files | the check |
+| **R4** | Each secret is read in one file: `BETTER_AUTH_SECRET` in `src/auth.ts`, `CONFIRM_SECRET` in `src/server.ts`, and (step 20) both Stripe secrets, `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`, in `src/stripe.ts`, the one file that talks to Stripe. No connection string (`postgres://`) appears anywhere in the code; the Worker reaches Neon only through Hyperdrive | those three files | the check |
 | **R5** | No tool input has a company or user ID field (`orgId`, `userId`, `companyId`, ...). The company and user come only from the verified token | nowhere | the check (source) and `test/architecture.test.ts` (the real `tools/list` schemas, at any depth) |
 | **R6** | Widgets are browser code outside the server: they import only React, the MCP Apps SDK and `widgets/shared/`. Never `src/`, `pg` or `cloudflare:workers` | `widgets/` | the check |
 | **R7** | Logs are structured: every `console` call in `src/` logs `JSON.stringify({...})`, so Workers Logs can filter on its fields | everywhere in `src/` | the check; what goes *in* a log (no arguments, emails or tokens) is tested in `test/observability.test.ts` and `test/security.test.ts` |
