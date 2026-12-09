@@ -92,7 +92,7 @@ two users, one company each), then seeded on 2026-12-10:
 
 | Client | User | Company | Tier | Data |
 | --- | --- | --- | --- | --- |
-| Claude | `osama.minhas333@gmail.com` | Osama Minhas's company | shared (`HYPERDRIVE`) | 141 orders (2026-01-01 to 2026-12-28; 13 in December, 12 in November), 3 policy documents, 12 products embedded |
+| Claude | `osama.minhas333@gmail.com` | Osama Minhas's company | shared (`HYPERDRIVE`) | 141 orders (2026-01-01 to 2026-12-28, so a few sample orders are dated later this month; 5 orders up to 2026-12-09), 3 policy documents, 12 products embedded |
 | ChatGPT | `armanbusinesses9@gmail.com` | Arman Businesses's company | dedicated (`HYPERDRIVE_ENTERPRISE`) | the same sample set, in its own database |
 
 Neither company has a playbook yet, so the target panel says no target is set until an
@@ -135,13 +135,75 @@ citation; a dashboard would hide it.
 
 ## Results
 
-_To be filled after the screenshots: Claude (user 1) and ChatGPT (user 2), two different
-intents producing two different dashboards, checked against the audit log._
+Two different intents produced two different dashboards, one in each client, each as its
+own user. Every number on screen was checked against the production database, and each
+call against the audit log, on 2026-12-10.
+
+### Claude (claude.ai, user 1, shared tier), 2026-12-09
+
+`claude.png`, `claude-2.png`, `claude-3.png`
+
+- **Ask:** "Show me how last quarter went: totals, the trend, and our best products and
+  customers. Use the Stockroom sales dashboard."
+- **Tool:** `step 19 · show_sales_dashboard`, period `last_quarter`, titled "Last quarter
+  sales review".
+- **Dashboard:** Q3 2026 compared with April to June 2026.
+  - KPI cards: revenue PKR 1.16M (+11.8%), 36 orders (+5.9%), 576 units (+20.0%),
+    average order PKR 32K (+5.6%)
+  - a monthly trend with the previous quarter dashed
+  - top 8 products (Black Tea 950g first, PKR 180K) and top 8 customers (Sialkot
+    Supplies first, PKR 258K, 22%)
+  - the "Your company only" footer
+- **Checked in the database:**
+  - Q3: 36 orders, 576 units, PKR 1,164,410
+  - Q2: 34 orders, 480 units, PKR 1,041,720
+  - So +11.8%, +5.9% and +20.0% are right.
+  - Audit log of user 1's company (shared project): one `show_sales_dashboard` call,
+    `ok`, 1,415 ms, at 19:04:01 UTC.
+- Claude's summary used only the tool's numbers (revenue up 12%, orders up 6%, Sialkot
+  Supplies about a fifth of revenue).
+
+### ChatGPT (user 2, dedicated tier), 2026-12-09
+
+`chatgpt.png` to `chatgpt-6.png`
+
+- **Ask:** "Give me a dashboard of this month so far: the latest orders, sales by city,
+  and my draft order. Use the Stockroom sales dashboard."
+- **Tool:** "Opened Show a sales dashboard", period `this_month`, titled "December so far".
+- **Dashboard:** December 2026 up to the 9th, compared with 1 to 9 November.
+  - recent orders: 5 orders, PKR 134K
+  - sales by city: Islamabad PKR 62K, Quetta PKR 61K, Peshawar PKR 11K
+  - my draft order: empty, with "Start a draft"
+  - So a **different set of panels** from Claude's dashboard, chosen from the request.
+- **Checked in the database:**
+  - December 1 to 9: 5 orders, 79 units, PKR 133,850, matching ChatGPT's "PKR 133,850,
+    5 orders"
+  - Audit log of user 2's company (dedicated project, its own database): one
+    `show_sales_dashboard` call, `ok`, 1,355 ms, at 19:05:26 UTC.
+- ChatGPT also repeated the numbers in its own text and chart under the widget. They
+  match the tool's.
+
+### Tenant isolation
+
+Each company's audit log holds only its own user's one call, in its own database: the
+shared project for user 1, the dedicated project for user 2. Neither dashboard shows the
+other company's data. Both companies hold the same sample set, so the proof is the
+audit log and the tier each call ran on, plus `test/dashboard.test.ts` and the data
+matrix row in CI.
+
+### Claude and ChatGPT compared
+
+Both clients rendered the same widget, in its dark theme. Claude showed it with no
+extra text beyond a short summary. ChatGPT added its own written copy of the dashboard
+under the widget. Neither needed a hint beyond "Use the Stockroom sales dashboard" to
+pick `show_sales_dashboard`.
 
 ## Practice
 
-_The learner's own answers go here._
+1 C, 2 D, 3 A, 4 D, 5 C, 6 B, 7 A, 8 B, 9 D, 10 A
 
 ## Reflection
 
-_The learner's own three lines go here._
+1- i learn to make functional and appealing UI , and how UI can be made.
+2- claude misses one tool and then i fix it.
+3- n/a
