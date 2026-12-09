@@ -1,6 +1,6 @@
 # My to-do list (things only I can do)
 
-Claude builds, tests, deploys and commits each step (and tags and pushes when I ask). These are the parts left for me. Updated 2026-12-09, after steps 13 to 16. Step-by-step help: `GUIDE-steps-01-09-remaining.md`.
+Claude builds, tests, deploys and commits each step (and tags and pushes when I ask). These are the parts left for me. Updated 2026-12-09, at the handoff after steps 1 to 16. **Changing Claude account? Read `HANDOFF.md` first.** Step-by-step help: `GUIDE-steps-01-09-remaining.md`.
 
 ## For every step
 - [ ] Answer the step's practice questions myself (without AI) and write the line `Practice: 1 B, 2 D, ...` in that step's `NOTES.md`, then mark them using the answers.
@@ -38,6 +38,10 @@ Claude builds, tests, deploys and commits each step (and tags and pushes when I 
 ## Do now
 - [ ] **Update the submission form** (https://forms.gle/u1m8F7UjDJxk3J9M6): last step **16**, live URL `https://learn-mcp-step-16.osama-minhas-2.workers.dev/mcp`.
 - [ ] **Security:** the Cloudflare API token for the second account was shared with Claude. When steps 14 to 16 are graded (or sooner), **roll it** in the Cloudflare dashboard (My Profile → API Tokens → Roll) and put the new one in `.env.account2`.
+
+## Next: step 17 (in the new Claude account)
+- [ ] Paste the first prompt from `HANDOFF.md`.
+- [ ] When asked: put `ANTHROPIC_API_KEY` into `step-17-testing-and-observability/.env` myself (never in chat), and answer the Neon question (share `step-14`, or name a graded branch to delete).
 
 ## Later
 - `ANTHROPIC_API_KEY` (steps 17 and 18), a custom domain decision (step 18), GitHub Actions secrets (step 18) and Stripe test keys (step 20). Each goes only in `.env` or `.dev.vars`, never in chat.

@@ -1,5 +1,7 @@
 # Steps 1 to 9: kya baqi hai aur kaise karna hai
 
+> **Purana snapshot (2026-12-08).** Neeche wali status table ab sahi nahi: steps 1 se 16 complete aur tagged hain (sirf defence videos baqi). Live list `MY-TODO.md` mein hai, naye account ke liye `HANDOFF.md`. How-to sections ab bhi kaam ke hain.
+
 Snapshot taken on the morning of 2026-12-08 (for current status see `MY-TODO.md`; steps 1–3 ChatGPT are done and step 7 users are ready). Checked from `PROJECT_MEMORY.md`, `MY-TODO.md`, the journal, git tags and every step's `NOTES.md`.
 
 Code, tests, deploy and commits for steps 1 to 9 are **done** (Claude). Sab Workers live hain. Baqi sirf woh kaam hai jo sirf aap kar sakte ho.

@@ -1,6 +1,8 @@
 # learn-mcp (my fork of the CCDV-F Bootcamp Part I)
 
-Last updated: 2026-12-09, steps 13 to 16 seeded, screenshots checked, tagged and pushed
+Last updated: 2026-12-09, handoff after steps 1 to 16 (the user is switching Claude accounts; next session continues at step 17)
+
+**Start here in a new account:** `HANDOFF.md` (what the user does), then this file, then `journal/2026-12-09-handoff-steps-01-to-16.md`.
 
 ## What this project is
 
@@ -53,6 +55,8 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 | 2026-12-09 | Write code with backslashes via the Write/Edit tools, never bash heredoc or sed | The shell mangled double backslashes and backslash-b in regexes |
 | 2026-12-09 | Temporary DB check scripts go in the step's `scripts/_tmp-*.ts` (to import `pg`) and are deleted right after | The scratchpad has no `node_modules` (Claude) |
 | 2026-12-09 | Step 16's wrong-token proof is a `curl.exe` 401 recorded in NOTES, not a screenshot | The checklist needs wrong token **or** another user's data; ChatGPT's screenshot covers the latter (Claude) |
+| 2026-12-09 | `HANDOFF.md` is the human entry point; it points here for state rather than repeating it | The user switched Claude accounts; one source of state can't drift (Claude) |
+| 2026-12-09 | `GUIDE-steps-01-09-remaining.md` is a historical snapshot; `MY-TODO.md` is the live list | Its status table is from 2026-12-08 and is stale (Claude) |
 
 ## Current state
 
@@ -60,13 +64,15 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
   - Steps 1 to 13 (account 1): `https://learn-mcp-step-NN.osama-minhas333.workers.dev/mcp`
   - Steps 14 to 16 (account 2): `https://learn-mcp-step-NN.osama-minhas-2.workers.dev/mcp`
   - All answer 401 without a token.
-- **Steps 1 to 16 are complete:** code, deploy, both users seeded, screenshots, NOTES Results, Practice and Reflection. Tags `step-01-done` to `step-16-done` exist and are pushed.
-  - Step 13: `136365a`, 194 tests
-  - Step 14: `9559b27`, 210 tests
-  - Step 15: `20e1ff6`, 236 tests
-  - Step 16: `6ccf29a`, 283 tests, plus SECURITY.md
+- **Steps 1 to 16 are complete:** code, deploy, both users seeded, screenshots, NOTES Results, Practice and Reflection. Tags `step-01-done` to `step-16-done` exist and are pushed. Tag commits and test counts:
+  - Steps 1 to 5: `8651958` (3: 10, 4: 32, 5: 35 tests); step 6: `deef0c2`, 77
+  - Step 7: `864745b`, 116; step 8: `a73e34d`, 132; step 9: `0eb9cbe`, 141
+  - Step 10: `a987c9a`, 151; step 11: `ec92e36`, 166; step 12: `6ebeccb`, 179
+  - Step 13: `136365a`, 194; step 14: `9559b27`, 210; step 15: `20e1ff6`, 236; step 16: `6ccf29a`, 283, plus SECURITY.md
 - **Stray tags:** `step-08-donee` (also on origin) and `step-11-done,` (local only).
-- **Git:** main is in sync with origin (as of 6ccf29a, plus this session-close commit).
+- **Git:** main is in sync with origin as of the handoff commit (2026-12-09); push that commit too if it shows as unpushed.
+- **Secrets on this computer (git-ignored, not on GitHub):** `.env.account2` at the root; `.dev.vars` in steps 4 to 16; `.env` in steps 6 to 16. A new computer needs them copied by the user.
+- **Local test database:** Docker container `learn-mcp-test-pg` (`npm run test:db`, port 54329).
 - **Seeded data, steps 13 to 16 (both companies):** 141 orders and the policies.
   - Step 15: target 330,000 PKR, already crossed. Each company placed one 28,700 PKR order and received `order.created` and `sales.threshold_reached`.
   - Step 16: injection order `SO-20261209-INJECT` in each company.
@@ -93,13 +99,16 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 
 ## Next session starts at
 
-1. Read `journal/2026-12-09-steps-13-to-16-seeding-and-screenshots.md` and `MY-TODO.md`. Check `git status`.
-2. Step 17 (testing and observability): settle the resource plan and the `ANTHROPIC_API_KEY` with the user, then copy step 16 by following "Copying a step" in `AGENTS.md` (on account 2: load `.env.account2`).
-3. After building: give the screenshot prompts, and remind the user to sign up as both users and to switch on only that step's connector.
+1. Read `HANDOFF.md`, `journal/2026-12-09-handoff-steps-01-to-16.md` and `MY-TODO.md`. Check `git status` and that main is pushed.
+2. Step 17 (testing and observability), on Cloudflare account 2: settle the resource plan (Neon enterprise is full: share `step-14` or delete a graded branch with the user's OK) and have the user put `ANTHROPIC_API_KEY` into `step-17-testing-and-observability/.env` themselves.
+3. Copy step 16 by "Copying a step" in `AGENTS.md` (load `.env.account2` first). Step 17 also needs `ARCHITECTURE.md`, `scripts/check-architecture.sh` in CI, the eval script and OpenTelemetry logs.
+4. After building: give the screenshot prompts, and remind the user to sign up as both users and to switch on only that step's connector. Check D1 for both users before seeding.
 
 ## Where to look
 
-- `journal/`: session journals. Latest: `2026-12-09-steps-13-to-16-seeding-and-screenshots.md`. Before that: `2026-12-09-steps-13-to-16.md` (the build) and `2026-12-09-steps-10-to-12.md`.
+- `HANDOFF.md`: what the user does to resume in a new Claude account or on a new computer.
+- `journal/`: session journals. Latest: `2026-12-09-handoff-steps-01-to-16.md` (all 16 steps in one table). Before that: `2026-12-09-steps-13-to-16-seeding-and-screenshots.md`, `2026-12-09-steps-13-to-16.md`, `2026-12-09-steps-10-to-12.md`, `2026-12-08-steps-07-to-09.md`, `2026-12-08-chatgpt-steps-01-03-and-step-07-users.md`. Steps 1 to 6 predate the journals: see git history and their NOTES.
+- `GUIDE-steps-01-09-remaining.md`: Roman Urdu how-to for connecting and screenshots (its status table is a stale 2026-12-08 snapshot).
 - `MY-TODO.md`: the user's live checklist (what is left only for the user) and how to connect ChatGPT.
 - `step-NN-*/NOTES.md`: per-step results, resources, the seeding block and the prompts to try.
 - `step-16-security-hardening/SECURITY.md`: threat model, risks R1 to R8 and their tests.
