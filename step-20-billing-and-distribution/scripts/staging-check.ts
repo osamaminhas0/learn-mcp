@@ -56,7 +56,9 @@ check("A can change its own settings", !settingsA.isError && settingsA.structure
 const invitee = `invitee-${run}@stockroom-checks.example`;
 const invite = await a.callTool(tokenA, "invite_member", { email: invitee });
 check("A can invite someone to its own company", !invite.isError, replyText(invite));
-const report = await a.callTool(tokenA, "start_sales_report", {});
+// Step 20: a year-long report uses 12 of a new (Free) company's 150 units, so it
+// asks for the cost first; A agrees, as a user would.
+const report = await a.callToolConfirmed(tokenA, "start_sales_report", {});
 const reportId = report.structuredContent?.report_id as string | undefined;
 check("A can start a report", !report.isError && typeof reportId === "string", replyText(report));
 const pending = await a.callTool(tokenA, "update_company_settings", { currency: "USD" });

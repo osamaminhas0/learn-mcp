@@ -33,6 +33,7 @@
     "db:seed-injection": "node scripts/seed-injection.ts",
     "evals": "node scripts/evals.ts",
     "check:architecture": "bash scripts/check-architecture.sh",
+    "stripe:setup": "node scripts/stripe-setup.ts",
     "check:staging": "node scripts/staging-check.ts",
     "release:gate": "node scripts/release-gate.ts"
   },

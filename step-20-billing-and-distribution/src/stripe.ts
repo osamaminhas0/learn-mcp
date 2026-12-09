@@ -86,7 +86,11 @@ export async function createCheckoutSession(plan: PaidPlanId, returnBase: string
 
 /** A customer-portal link, where a paying company changes or cancels its plan on Stripe's page. */
 export async function createPortalSession(customer: string, returnBase: string): Promise<{ url: string }> {
-  const portal = await stripePost<{ url: string }>("/billing_portal/sessions", { customer, return_url: `${returnBase}/billing/done` });
+  const form: Record<string, string> = { customer, return_url: `${returnBase}/billing/done` };
+  // The portal configuration npm run stripe:setup made (Pro <-> Team, cancel).
+  const configuration = env.STRIPE_PORTAL_CONFIG as string | undefined;
+  if (configuration && /^bpc_[A-Za-z0-9]+$/.test(configuration)) form.configuration = configuration;
+  const portal = await stripePost<{ url: string }>("/billing_portal/sessions", form);
   return { url: portal.url };
 }
 

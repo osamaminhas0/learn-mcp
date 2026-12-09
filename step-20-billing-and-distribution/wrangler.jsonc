@@ -84,6 +84,7 @@
     // npm run stripe:setup; not secrets). The Stripe keys are Wrangler secrets.
     "STRIPE_PRICE_PRO": "price_set_by_stripe_setup",
     "STRIPE_PRICE_TEAM": "price_set_by_stripe_setup",
+    "STRIPE_PORTAL_CONFIG": "bpc_set_by_stripe_setup",
     // "default" shows plans and upgrade links; "chatgpt-listing" keeps every limit but
     // never mentions plans, prices or upgrades (OpenAI's plugin guidelines, 5.1).
     "LISTING_MODE": "default"
@@ -226,6 +227,7 @@
         "EVENTS_POLL_MS": "30000",
         "STRIPE_PRICE_PRO": "price_set_by_stripe_setup",
         "STRIPE_PRICE_TEAM": "price_set_by_stripe_setup",
+        "STRIPE_PORTAL_CONFIG": "bpc_set_by_stripe_setup",
         "LISTING_MODE": "default"
       },
       "ai": { "binding": "AI" },
