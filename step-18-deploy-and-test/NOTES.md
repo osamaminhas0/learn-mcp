@@ -80,7 +80,20 @@ All on Cloudflare account 2. Account 2's Hyperdrive use is now 8 of 10.
 
 ## Users and data
 
-_To do: both users sign up on **production**, then the seed (see below)._
+Both signed up on **production** (checked in D1 `learn-mcp-step-18-auth`), then seeded:
+
+| Client | User | Company | Tier | Data |
+| --- | --- | --- | --- | --- |
+| Claude | `osama.minhas333@gmail.com` | Osama Minhas's company | shared (`HYPERDRIVE`) | 141 orders, 3 policy documents, 12 products embedded |
+| ChatGPT | `armanbusinesses9@gmail.com` | Arman Businesses's company | dedicated (`HYPERDRIVE_ENTERPRISE`) | 141 orders, 3 policy documents, 12 products embedded |
+
+Run in `step-18-deploy-and-test` with `../.env.account2` loaded:
+
+1. `npm run db:seed -- osama.minhas333@gmail.com --production`
+2. `npm run db:make-dedicated -- armanbusinesses9@gmail.com "Arman Businesses's company" --production`
+3. `npm run embed -- --production`
+
+CI: the D1 migration steps of the pipeline were checked with the CI credentials against both environments ("No migrations to apply").
 
 ## Results
 
