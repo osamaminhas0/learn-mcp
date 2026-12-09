@@ -78,6 +78,8 @@ for (const plan of PLANS) {
 const portalForm: Record<string, string> = {
   "business_profile[headline]": "Stockroom sales assistant: change or cancel your plan",
   "features[invoice_history][enabled]": "true",
+  // Stripe requires this whenever subscription updates are on.
+  "features[payment_method_update][enabled]": "true",
   "features[subscription_cancel][enabled]": "true",
   "features[subscription_cancel][mode]": "immediately",
   "features[subscription_update][enabled]": "true",

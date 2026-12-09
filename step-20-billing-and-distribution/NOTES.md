@@ -47,8 +47,12 @@ Staging: `https://learn-mcp-step-20-staging.osama-minhas-3.workers.dev/mcp`
   per environment; 8 queues; the Workflow; four Hyperdrive configs (caching off).
 - Neon: branch `step-20` and `step-20-staging` in both projects (from step 18's
   branches), migrations up to 0015 applied to all four.
-- Stripe: test mode only. Status: **waiting for the test secret key** (`npm run
-  stripe:setup` then sets everything).
+- Stripe (test mode, a bootcamp-only account): products Stockroom Pro and Team with
+  monthly prices `price_1UkrIA8EgiqyMOdyuA5c5riF` (Pro) and
+  `price_1UkrIB8EgiqyMOdyZ7ejJl7M` (Team), portal configuration
+  `bpc_1UkrIN8EgiqyMOdyZ05FyUOh`, and one webhook endpoint per environment (three
+  events). Keys and webhook secrets are Wrangler secrets only. Checked 2026-12-10: a
+  Checkout session for the Pro price is created, and an unsigned webhook gets 400.
 
 ## Results
 

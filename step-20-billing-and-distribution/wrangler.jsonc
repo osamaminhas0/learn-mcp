@@ -82,9 +82,9 @@
     "EVENTS_POLL_MS": "30000",
     // Step 20: the Stripe TEST-mode prices for the paid plans (made by
     // npm run stripe:setup; not secrets). The Stripe keys are Wrangler secrets.
-    "STRIPE_PRICE_PRO": "price_set_by_stripe_setup",
-    "STRIPE_PRICE_TEAM": "price_set_by_stripe_setup",
-    "STRIPE_PORTAL_CONFIG": "bpc_set_by_stripe_setup",
+    "STRIPE_PRICE_PRO": "price_1UkrIA8EgiqyMOdyuA5c5riF",
+    "STRIPE_PRICE_TEAM": "price_1UkrIB8EgiqyMOdyZ7ejJl7M",
+    "STRIPE_PORTAL_CONFIG": "bpc_1UkrIN8EgiqyMOdyZ05FyUOh",
     // "default" shows plans and upgrade links; "chatgpt-listing" keeps every limit but
     // never mentions plans, prices or upgrades (OpenAI's plugin guidelines, 5.1).
     "LISTING_MODE": "default"
@@ -225,9 +225,9 @@
         "EMBEDDER": "bge-m3",
         "REPORT_PUBLISH_DELAY": "15 seconds",
         "EVENTS_POLL_MS": "30000",
-        "STRIPE_PRICE_PRO": "price_set_by_stripe_setup",
-        "STRIPE_PRICE_TEAM": "price_set_by_stripe_setup",
-        "STRIPE_PORTAL_CONFIG": "bpc_set_by_stripe_setup",
+        "STRIPE_PRICE_PRO": "price_1UkrIA8EgiqyMOdyuA5c5riF",
+        "STRIPE_PRICE_TEAM": "price_1UkrIB8EgiqyMOdyZ7ejJl7M",
+        "STRIPE_PORTAL_CONFIG": "bpc_1UkrIN8EgiqyMOdyZ05FyUOh",
         "LISTING_MODE": "default"
       },
       "ai": { "binding": "AI" },
