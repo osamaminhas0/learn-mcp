@@ -87,10 +87,22 @@ Staging: `https://learn-mcp-step-19-staging.osama-minhas-2.workers.dev/mcp`
 
 ## Users and data
 
-- On 2026-12-09, D1 has no users yet for step 19 (both new Workers start empty).
-- To do after signing up as both users on step 19, as in step 18:
-  - user 1: `osama.minhas333@gmail.com`, shared tier, Claude
-  - user 2: `armanbusinesses9@gmail.com`, dedicated tier, ChatGPT
+Both signed up on **production** on 2026-12-09 (checked in D1 `learn-mcp-step-19-auth`:
+two users, one company each), then seeded on 2026-12-10:
+
+| Client | User | Company | Tier | Data |
+| --- | --- | --- | --- | --- |
+| Claude | `osama.minhas333@gmail.com` | Osama Minhas's company | shared (`HYPERDRIVE`) | 141 orders (2026-01-01 to 2026-12-28; 13 in December, 12 in November), 3 policy documents, 12 products embedded |
+| ChatGPT | `armanbusinesses9@gmail.com` | Arman Businesses's company | dedicated (`HYPERDRIVE_ENTERPRISE`) | the same sample set, in its own database |
+
+Neither company has a playbook yet, so the target panel says no target is set until an
+admin sets one (`update_company_playbook`).
+
+Run in `step-19-generative-ui-dashboard` with `../.env.account2` loaded:
+
+1. `npm run db:seed -- osama.minhas333@gmail.com --production`
+2. `npm run db:make-dedicated -- armanbusinesses9@gmail.com "Arman Businesses's company" --production`
+3. `npm run embed -- --production`
 
 ## Retrospective: where generative UI helps, and where a fixed UI is better
 
