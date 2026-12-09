@@ -6,7 +6,7 @@ Updated 2026-12-09, after steps 1 to 16 were finished, tagged and pushed. Curren
 
 Nothing is lost when you change Claude accounts on this computer: the repo, the secret files, `wrangler login` and Claude's memory files all stay. Just check:
 
-- [ ] GitHub Desktop shows `learn-mcp` on `main`, with nothing to commit, in sync with origin.
+- [ ] GitHub Desktop shows `learn-mcp` on `main`, with nothing to commit. It will show the handoff commits as not pushed: that is on purpose, they stay on this computer only.
 - [ ] Docker Desktop is running (local tests use the container `learn-mcp-test-pg`).
 - [ ] Open Claude Desktop with the new account, **Code** tab, folder `Documents\GitHub\learn-mcp`.
 

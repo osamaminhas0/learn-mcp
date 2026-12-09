@@ -70,7 +70,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
   - Step 10: `a987c9a`, 151; step 11: `ec92e36`, 166; step 12: `6ebeccb`, 179
   - Step 13: `136365a`, 194; step 14: `9559b27`, 210; step 15: `20e1ff6`, 236; step 16: `6ccf29a`, 283, plus SECURITY.md
 - **Stray tags:** `step-08-donee` (also on origin) and `step-11-done,` (local only).
-- **Git:** main is in sync with origin as of the handoff commit (2026-12-09); push that commit too if it shows as unpushed.
+- **Git:** origin has everything up to `66e5c0b`. The handoff commits (2026-12-09) stay **local only**: the user said not to push them. Don't push them unless the user asks.
 - **Secrets on this computer (git-ignored, not on GitHub):** `.env.account2` at the root; `.dev.vars` in steps 4 to 16; `.env` in steps 6 to 16. A new computer needs them copied by the user.
 - **Local test database:** Docker container `learn-mcp-test-pg` (`npm run test:db`, port 54329).
 - **Seeded data, steps 13 to 16 (both companies):** 141 orders and the policies.
@@ -99,7 +99,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 
 ## Next session starts at
 
-1. Read `HANDOFF.md`, `journal/2026-12-09-handoff-steps-01-to-16.md` and `MY-TODO.md`. Check `git status` and that main is pushed.
+1. Read `HANDOFF.md`, `journal/2026-12-09-handoff-steps-01-to-16.md` and `MY-TODO.md`. Check `git status` (main is ahead of origin by the local-only handoff commits; that is expected).
 2. Step 17 (testing and observability), on Cloudflare account 2: settle the resource plan (Neon enterprise is full: share `step-14` or delete a graded branch with the user's OK) and have the user put `ANTHROPIC_API_KEY` into `step-17-testing-and-observability/.env` themselves.
 3. Copy step 16 by "Copying a step" in `AGENTS.md` (load `.env.account2` first). Step 17 also needs `ARCHITECTURE.md`, `scripts/check-architecture.sh` in CI, the eval script and OpenTelemetry logs.
 4. After building: give the screenshot prompts, and remind the user to sign up as both users and to switch on only that step's connector. Check D1 for both users before seeding.
