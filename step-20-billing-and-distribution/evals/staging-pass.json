@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-09",
+  "server": "https://learn-mcp-step-18-staging.osama-minhas-2.workers.dev",
+  "toolsFingerprint": "6a46bb0ca005ad4ff7d6b0f2c6be66316ba3b2d0893addff2d9d62042d0ec6c4",
+  "tools": 32,
+  "clients": {
+    "claude": {
+      "passed": 30,
+      "total": 30
+    },
+    "chatgpt": {
+      "passed": 30,
+      "total": 30
+    }
+  },
+  "note": "Carried over from step 17's manual pass (final column, evals/RESULTS.md): step 18 changed no tool, description, schema, widget or skill (diff of src/, widgets/, skills/ and the eval cases against step 17), so staging's tools/list is the one that pass measured."
+}
