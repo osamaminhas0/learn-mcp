@@ -395,8 +395,13 @@ describe("data matrix: every tool, as another company", () => {
     remove_member: async () => {
       // Someone in ANOTHER company must look exactly like someone who doesn't exist.
       const other = await connect({ email: uniqueEmail("other"), name: "Other", signUp: true });
-      const viaOther = await call("remove_member", { email: other.email });
-      const unknown = await call("remove_member", { email: "nobody-at-all@example.pk" });
+      // Called as A's second admin (a3), who has made no writes: A's own earlier write
+      // calls (doubled by confirmations) can fill the 20-per-minute window on a fast CI
+      // runner, and two rate-limit replies a second apart differ only in "Wait 59/60 seconds".
+      const viaOther = await call("remove_member", { email: other.email }, a3);
+      const unknown = await call("remove_member", { email: "nobody-at-all@example.pk" }, a3);
+      // A rate-limit refusal would make the two replies match for the wrong reason.
+      expect(unknown.result.content[0].text).not.toMatch(/Rate limit/);
       expect(viaOther.result.isError).toBe(true);
       expect(viaOther.result.content[0].text.replace(other.email, "X")).toBe(unknown.result.content[0].text.replace("nobody-at-all@example.pk", "X"));
       // ...and they are still in their own company.
