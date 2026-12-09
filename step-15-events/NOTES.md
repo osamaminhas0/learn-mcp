@@ -195,8 +195,9 @@ Seeding, after both have signed up. Run in `step-15-events` with `../.env.accoun
 
 ## Results
 
-- Claude: _(to fill after screenshots)_
-- ChatGPT: _(to fill after screenshots)_
+- **Claude** (user 1, shared tier), `claude.png` to `claude-6.png`: `create_order` on step 15 placed `SO-20261209-NBPZRJ` for Hassan Stores (7 × Sella Rice 10kg at 4,100 = 28,700 PKR). `list_recent_events` (step 15) then showed both events, received at 2:12 PM: **sales.threshold_reached** (December at 333,840 PKR, past the 330,000 target, "the Hassan Stores order is what took you over") and **order.created** for `SO-20261209-NBPZRJ`. Asked to build the report for that month, Claude ran `generate_sales_report` for 2026-12 (report `2d594145-c387-46c5-adbe-6d2e0f95e746`). The TaskStatus card showed it finished, waiting for approval: 333,840 PKR from 14 orders (206 units). The shared database's outbox holds both events for this company at 09:12:07 UTC. (The step 9 connector was also switched on in that chat, so Claude called step 9's `list_my_companies` and `find_products` too. It placed the order only through step 15, and the events and report are step 15's alone.)
+- **ChatGPT** (user 2, Arman, dedicated tier), `chatgpt.png` to `chatgpt-5.png`, every answer through the step 15 tools: ChatGPT checked the events before placing the order, so the first `list_recent_events` correctly showed 0. After the user confirmed, `create_order` saved `SO-20261209-QCGPX7` (7 × Sella Rice 10kg = 28,700 PKR). Then "Show my recent events" (`chatgpt-5.png`) showed Arman's own 2 events: **Monthly sales target reached** (December 2026, 333,840 PKR against 330,000, 3,840 above) and **New order created** `SO-20261209-QCGPX7`. The dedicated database's outbox holds both at 09:14:40 UTC.
+- **Tenant isolation:** each client saw only its own company's order and events, never the other's. The two companies' events are in different databases (shared and dedicated) under their own org IDs. The cross-tenant event and subscription tests are listed above.
 
 ## Defence video
 
