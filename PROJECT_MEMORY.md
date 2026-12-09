@@ -45,7 +45,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 ## Current state
 
 - **Live Workers:** steps 1 to 13 at `https://learn-mcp-step-NN.osama-minhas333.workers.dev/mcp` (account 1); steps 14 to 16 at `https://learn-mcp-step-NN.osama-minhas-2.workers.dev/mcp` (account 2). All answer 401 without a token.
-- **Steps 1 to 12:** complete (screenshots, NOTES, Practice and Reflection). Tags exist for 01 to 03 and 05 to 09; `step-04-done` and `step-10/11/12-done` are missing; a stray tag `step-08-donee` exists.
+- **Steps 1 to 12:** complete (screenshots, NOTES, Practice and Reflection). Tags `step-01-done` to `step-12-done` exist and are pushed (checked 2026-12-09). Stray typo tags: `step-08-donee` (also on origin) and `step-11-done,` (local only).
 - **Steps 13 to 16:** code, tests, deploy, NOTES, TENANCY and CI done and committed: 13 ebe1d76 (194 tests), 14 2b731d2 (210), 15 7d6793b (236), 16 3ce7be8 (283, plus SECURITY.md). **No users or seeding yet**; Results, Practice and Reflection are placeholders.
 - **Git:** main is ahead of origin (steps 13 to 16, MY-TODO, session close). Not pushed.
 - **Cloud usage, free plans:**
@@ -63,7 +63,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 
 - Sign up on steps 13 to 16 (Claude: user 1; ChatGPT: user 2), then say so, so Claude can seed.
 - Screenshots for steps 13 to 16 (prompts in `MY-TODO.md`), then Practice and Reflection.
-- Tags 04 and 10 to 16, and Push origin.
+- Tags 13 to 16 (only after each step's screenshots, Practice and Reflection are committed), and Push origin.
 - Defence videos for steps 4, 8, 10 and 15, at the end.
 - Later: `ANTHROPIC_API_KEY` (steps 17 and 18), a custom domain (step 18), Actions secrets (step 18), Stripe test keys (step 20).
 

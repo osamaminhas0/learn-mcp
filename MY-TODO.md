@@ -25,7 +25,7 @@ Claude builds, tests, deploys and commits each step. These are the parts left fo
 
 ## Steps 4 to 9: DONE except the videos (as of 2026-12-09)
 - [x] Screenshots, NOTES results, Practice and Reflection for steps 4 to 9. Tags exist for 05 to 09.
-- [ ] Tag `step-04-done` (it is missing), then **Push origin**.
+- [x] Tag `step-04-done`: it exists and is pushed (checked 2026-12-09).
 - [ ] A stray tag `step-08-donee` (typo) exists. Delete it in GitHub Desktop if it was pushed by mistake.
 - [ ] **Defence videos, recorded at the end** (milestones, pass or fail): step 4 (one tool end to end and one tenant-isolation decision) and step 8 (`search_sales_policy` end to end, and why search stays inside one company). Each is up to 5 minutes, in my own words, uploaded unlisted, with its link in that step's `NOTES.md`.
 
