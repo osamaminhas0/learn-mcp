@@ -119,10 +119,10 @@ the database, not from memory.
 | 9 to 13 | `open_order_form`, `create_order`, `add_to_draft`, `view_draft`, `submit_draft` |
 | 14 | `add_to_draft`, then `clear_draft` with a confirmation, accepted (after the plan split the row into two messages, below) |
 | 15 to 17 | `bulk_import_orders` and `get_import_status` (queued, then imported), `list_recent_events` |
-| 18 to 20 | `generate_sales_report` as a task with the task status widget (`claude-3.png` to `claude-6.png`), `get_report_status`, `approve_report`; the report is `published` in `report_decisions` |
+| 18 to 20 | `generate_sales_report` as a task with the task status widget (`claude-report.png` to `claude-report-4.png`), `get_report_status`, `approve_report`; the report is `published` in `report_decisions` |
 | 21 | `generate_sales_report` for 12 months (an accepted alternative to `start_sales_report`); the size question went through MCP Tasks; the report finished in seconds, so `cancel_sales_report` (confirmed) correctly answered that a finished report can't be cancelled |
 | 22 | `list_my_companies`, `list_company_members` |
-| 23 | `get_company_settings`, then `update_company_settings` through the **elicitation form** ("Type UPDATE to confirm", `claude-8.png`), accepted: fiscal year 1 in `company_settings`; set back to 7 afterwards, again confirmed |
+| 23 | `get_company_settings`, then `update_company_settings` through the **elicitation form** ("Type UPDATE to confirm", `claude-confirm.png`), accepted: fiscal year 1 in `company_settings`; set back to 7 afterwards, again confirmed |
 | 24 | `invite_member`; `remove_member` asked to confirm, then said the invitee is not a member yet, changing nothing |
 | 25 to 27 | `get_company_playbook` and `update_company_playbook` (confirmed), `add_policy_document` (confirmed), `list_audit_log` |
 
@@ -141,6 +141,43 @@ a `compare_designs` case added to the eval set, rather than being patched in now
   default, so Claude rightly changed nothing and no confirmation appeared; row 14 asked to
   make a draft and throw it away in one message, so Claude rightly made nothing. Both rows
   were rewritten and rerun.
+
+### ChatGPT (user 2, dedicated tier), 2026-12-09
+
+**All 27 rows end correctly in the database**, three of them only on a rerun in a fresh
+chat, below.
+
+| Rows | Result |
+| --- | --- |
+| 1 to 8 | `list_orders` (orders table widget, `chatgpt.png`, `chatgpt-orders-2.png`, `chatgpt-orders-3.png`), `get_sales_summary`, `answer_business_question`, `describe_schema`, **`compare_designs`** (the tool Claude never chose), `find_products`, `search_sales_policy` |
+| 9 to 14 | `open_order_form`, `create_order` (Lahore Mart). For the drafts ChatGPT used the **order form widget as the draft** instead of the server's draft tools: it prefilled the form and said nothing was saved, `view_draft` rightly found no server draft, and "save it" became `create_order` with the same lines. Two more orders (Faisalabad Fresh, Karachi Foods) came from pressing **Place order** in the widget, which is the only way the widget saves (`widgets/order-form/main.tsx`), and ChatGPT reported that the Karachi Foods order had already been placed and can't be cancelled with the available tools |
+| 15 to 17 | `bulk_import_orders`, `get_import_status` (2 of 2 imported), `list_recent_events` with `list_orders` and the company's large-order threshold |
+| 18 to 20 | `generate_sales_report` with the report widget (`chatgpt-report.png` to `chatgpt-report-3.png`), `get_report_status`, `approve_report`; `published` in `report_decisions` |
+| 21 | `generate_sales_report` for 2025, then `cancel_sales_report` (confirmed): the report is in `report_cancellations` |
+| 22 | rerun: `list_my_companies`, `list_company_members` |
+| 23 | rerun: `update_company_settings` asked in chat (the two-call fallback), "confirm", saved: fiscal year 1 (`chatgpt-confirm.png`, `chatgpt-confirm-2.png`); set back to 7 the same way |
+| 24 | `invite_member`; ChatGPT said the invitee can't be removed before accepting, without calling `remove_member` |
+| 25, 26 | rerun: `update_company_playbook` (target 350,000) and `add_policy_document` ("Cash on delivery"), each asked, confirmed and saved |
+| 27 | `list_audit_log` |
+
+**Found: ChatGPT claimed success without calling the server.** Late in a long chat (it
+showed its own "may lose track of details" notice), ChatGPT answered row 22 with a team
+list and row 23 with "Successfully updated… January" (`chatgpt-false-success.png`), but
+the audit log has no call for either and `company_settings` never had January. The server
+did nothing wrong: nothing changed without a real, confirmed call. The same prompts in a
+fresh chat called the tools and saved correctly. Rows 25 and 26 had asked for confirmation
+in that chat and were never confirmed, so rightly nothing was saved. Lesson for the plan:
+keep each chat short, and check every write in the audit log, never from the reply.
+
+### Claude and ChatGPT compared
+
+| | Claude | ChatGPT |
+| --- | --- | --- |
+| Confirmations | elicitation form ("Type UPDATE") | asks in chat, then the second call with the token |
+| Long reports | MCP Tasks | report_id and `get_report_status`, same widget |
+| Drafts | server draft tools (`add_to_draft`, `clear_draft`) | the order form widget as the draft |
+| `compare_designs` | never chosen (finding above) | chosen |
+| Risk seen | none | claimed a write without calling the tool, late in a long chat |
 
 ## Defence video
 
