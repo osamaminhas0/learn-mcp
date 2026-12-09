@@ -188,5 +188,5 @@ Pending: step 18 is a milestone. Recorded at the end, with its link added here.
 
 ## Reflection
 1- always test and then deploy for assurance.
-2- nothing
+2- production got down suddenly, ChatGPT lie as "success", also claude didn't choose one tool.
 3- use testing and deploy mentod always for all projects .
