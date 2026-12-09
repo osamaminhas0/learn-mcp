@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { matchesArgs, type DeliveryError, type DeliveryResult, type EventArgs, type EventName, type EventOccurrence } from "./events";
 import { tenantObjectName, type TenantContext } from "./tenant";
+import { needsCostConfirmation, PLANS, type PlanId } from "./plans";
 
 // UserState (step 11): ONE Durable Object per signed-in user per company, named
 // "org:<orgId>:user:<userId>" by the step 7 helper from the VERIFIED tenant
@@ -290,4 +291,86 @@ export class UserState extends DurableObject<Env> {
 /** The caller's own object. The name comes only from the verified tenant context. */
 export function userStateFor(namespace: DurableObjectNamespace<UserState>, ctx: Pick<TenantContext, "orgId" | "userId">): DurableObjectStub<UserState> {
   return namespace.get(namespace.idFromName(tenantObjectName(ctx)));
+}
+
+// ---------------------------------------------------------------------------
+// Step 20: CompanyUsage, ONE Durable Object per COMPANY, named "org:<orgId>" by
+// the step 7 helper (tenantObjectName with scope "company") from the verified
+// tenant context, never from tool input. It holds the company's plan (a copy;
+// Neon's billing_plan_changes is the source of truth) and this month's usage
+// units, so every tool call is checked against both in ONE call to the object.
+//
+// Why a Durable Object: it runs one request at a time (its input gate), so
+// spend() reads and writes the count atomically. Twenty calls at the same moment
+// are counted one after another, and the 21st unit never fits into a limit of 20.
+// KV could be a minute stale and a SELECT count(*) in Neon could race (book
+// lesson 18.11). One company's usage lives only in that company's object, so it
+// can never count against another company.
+
+export interface UsageState {
+  /** null until the Worker has loaded the plan from Neon once. */
+  plan: PlanId | null;
+  /** Stripe's time (ms) of the change that set this plan: an older change never overwrites it. */
+  planAt: number;
+  month: string;
+  used: number;
+}
+
+export type SpendResult =
+  | { status: "ok" | "over" | "confirm"; plan: PlanId; used: number; limit: number; month: string }
+  | { status: "need_plan" };
+
+export class CompanyUsage extends DurableObject<Env> {
+  private async load(month: string): Promise<UsageState> {
+    const state = (await this.ctx.storage.get<UsageState>("usage")) ?? { plan: null, planAt: 0, month, used: 0 };
+    // A new calendar month starts from zero.
+    if (state.month !== month) return { ...state, month, used: 0 };
+    return state;
+  }
+
+  /**
+   * Spends `units` if they fit. Nothing is spent when the answer is "over" (the
+   * limit is reached) or "confirm" (a call this large needs the user's OK first;
+   * call again with confirmed true once they gave it).
+   */
+  async spend(units: number, month: string, confirmed = false): Promise<SpendResult> {
+    const state = await this.load(month);
+    if (!state.plan) return { status: "need_plan" };
+    const limit = PLANS[state.plan].monthlyUnits;
+    const answer = (status: "ok" | "over" | "confirm", used: number) => ({ status, plan: state.plan as PlanId, used, limit, month });
+    if (units > 0 && !confirmed && needsCostConfirmation(units, state.plan)) return answer("confirm", state.used);
+    if (state.used + units > limit) {
+      await this.ctx.storage.put("usage", state);
+      return answer("over", state.used);
+    }
+    state.used += units;
+    await this.ctx.storage.put("usage", state);
+    return answer("ok", state.used);
+  }
+
+  /** Gives units back for a call that failed before doing its work (a validation error). */
+  async refund(units: number, month: string): Promise<void> {
+    const state = await this.load(month);
+    if (state.month !== month || units <= 0) return;
+    state.used = Math.max(0, state.used - units);
+    await this.ctx.storage.put("usage", state);
+  }
+
+  /** Sets the plan copy, unless a NEWER change is already here (events can arrive out of order). */
+  async setPlan(plan: PlanId, at: number, month: string): Promise<boolean> {
+    const state = await this.load(month);
+    if (state.plan && at < state.planAt) return false;
+    await this.ctx.storage.put("usage", { ...state, plan, planAt: at });
+    return true;
+  }
+
+  /** The plan and this month's usage, without spending. */
+  async usage(month: string): Promise<UsageState> {
+    return this.load(month);
+  }
+}
+
+/** The caller's COMPANY object ("org:<orgId>"). The name comes only from the verified context or a verified envelope. */
+export function companyUsageFor(namespace: DurableObjectNamespace<CompanyUsage>, ctx: Pick<TenantContext, "orgId">): DurableObjectStub<CompanyUsage> {
+  return namespace.get(namespace.idFromName(tenantObjectName({ orgId: ctx.orgId, userId: "" }, { scope: "company" })));
 }

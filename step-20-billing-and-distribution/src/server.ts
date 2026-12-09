@@ -48,6 +48,11 @@ import { isPeopleText, noteUntrusted, untrusted } from "./untrusted";
 import { answerSize, attachTasks, cancelProblem, cancelSalesReport, clientSupportsTasks, loadReport, reportText, taskView } from "./tasks";
 import { RELEASE } from "./release";
 import { buildDashboard, dashboardSchema, dashboardText, MAX_PANELS, PANEL_NAMES, PANELS, PERIOD_PRESETS } from "./dashboard";
+import { inputRequired, inputResponse, type ServerContext } from "@modelcontextprotocol/server";
+import { PAID_PLANS, PLANS, PLAN_IDS, resetDate, unitsFor, type PaidPlanId, type PlanId } from "./plans";
+import { planAndUsage, refundUnits, spendUnits, upgradeLink } from "./billing";
+import { StripeProblem } from "./stripe";
+import { argsDigest, clientSupportsUrlElicitation } from "./confirm";
 
 /** The embedder for this Worker: bge-m3 on Workers AI, or the offline one in tests. */
 function embedder(): Embedder {
@@ -119,6 +124,7 @@ export const WIDGETS: { name: WidgetName; uri: string; title: string; descriptio
   { name: "sales-chart", uri: widgetUri("sales-chart"), title: "Sales chart", description: "get_sales_summary totals as a chart: a trend for months, ranked bars with shares for products and customers, with a switch between the three and the exact numbers in a table." },
   { name: "order-form", uri: widgetUri("order-form"), title: "Order form", description: "A form to place an order for one of the company's customers, which calls create_order." },
   { name: "task-status", uri: widgetUri("task-status"), title: "Report task status", description: "Live progress of a sales report task, then the finished report, for generate_sales_report and get_report_status." },
+  { name: "plan-usage", uri: widgetUri("plan-usage"), title: "Plan and usage", description: "The company's plan and this month's usage from get_my_plan. For admins, an Upgrade button that opens Stripe's own page in the browser; no checkout or card field is ever inside the widget." },
 ];
 
 const isReadOnly = (config: unknown) => (config as { annotations?: { readOnlyHint?: boolean } }).annotations?.readOnlyHint === true;
@@ -165,6 +171,34 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     { name: "learn-mcp-step-20", version: RELEASE },
     { requestState: { verify: (state, sctx) => codec.verify(state, sctx) } },
   );
+
+  // Step 20: the plan THIS call was allowed on, set by the wrapper below before the
+  // handler runs. It lives only as long as this request's server, and background
+  // work (imports, reports) records it, so a later cancellation can stop that work.
+  let callPlan: PlanId = "free";
+
+  // Step 20: a ChatGPT directory listing may not show plans, prices or upgrades
+  // (OpenAI's plugin guidelines, 5.1). Then the limits stay, the links go.
+  const listing = (env.LISTING_MODE as string) === "chatgpt-listing";
+
+  /** The recoverable "limit reached" answer: nothing was done, and what to do next. */
+  const overLimit = (tool: string, units: number, plan: PlanId, used: number, limit: number, month: string) => {
+    const reset = resetDate(month);
+    const next = listing
+      ? "Ask your company admin about your account."
+      : ctx.role === "admin"
+        ? `You are a company admin: call upgrade_plan to open Stripe's payment page in your browser (outside this chat) and move to ${PLANS.pro.name} (${PLANS.pro.monthlyUnits.toLocaleString("en-US")} units) or ${PLANS.team.name} (${PLANS.team.monthlyUnits.toLocaleString("en-US")} units).`
+        : "Ask a company admin to upgrade the plan (an admin can ask me to run upgrade_plan).";
+    const planText = listing ? "your company's monthly usage limit" : `your company's ${PLANS[plan].name} plan (${limit} usage units a month)`;
+    return {
+      ...toolError(
+        `Usage limit reached: ${tool} needs ${units} unit(s), and ${used} of ${limit} units of ${planText} are already used this month. Nothing was done. Usage starts again on ${reset}. ${next}` +
+          (listing ? "" : ` Plans and prices (opens in the browser): ${env.BETTER_AUTH_URL}/pricing.`) +
+          " Call get_my_plan to see the usage.",
+      ),
+      _meta: { "stockroom/usage": { used, limit, resets_on: reset, ...(listing ? {} : { plans_url: `${env.BETTER_AUTH_URL}/pricing` }) } },
+    };
+  };
 
   // Skills over MCP (step 10): the shared monthly-sales-review skill plus THIS
   // caller's company-playbook, answered with cacheScope "private" (src/skills.ts).
@@ -213,7 +247,43 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
             _meta: { retryAfterSeconds: rate.retryAfterSeconds },
           };
         }
-        const result = await handler(...args);
+        // Step 20: the plan check, on EVERY call, on the server (book lesson 17.9).
+        // The company's usage object counts this call's units against its plan,
+        // atomically; the model, the widget and the tool description decide nothing.
+        const toolArgs = (args[0] ?? {}) as Record<string, unknown>;
+        const units = unitsFor(name, toolArgs);
+        if (units > 0) {
+          let spend = await spendUnits(ctx, units);
+          if (spend.status === "confirm") {
+            // A call this large asks first: a form that says how much of the month
+            // it uses (sealed requestState, or the two-call confirmation_token).
+            const share = Math.round((units / spend.limit) * 100);
+            const gate = await confirm(name, toolArgs, args[1], {
+              summary: `This ${name.replaceAll("_", " ")} uses ${units} of your company's ${spend.limit} monthly usage units (${share}% of the ${PLANS[spend.plan].name} plan); ${Math.max(0, spend.limit - spend.used)} are left this month.`,
+              word: "USE",
+            });
+            if (!gate.proceed) {
+              const asked = (gate.result as { resultType?: string }).resultType === "input_required" || (gate.result as { structuredContent?: { confirmation_required?: boolean } }).structuredContent?.confirmation_required;
+              finish(asked ? "confirmation_asked" : "error");
+              return gate.result;
+            }
+            spend = await spendUnits(ctx, units, true);
+          }
+          if (spend.status === "over") {
+            finish("over_limit");
+            return overLimit(name, units, spend.plan, spend.used, spend.limit, spend.month);
+          }
+          callPlan = spend.plan;
+        }
+        let result;
+        try {
+          result = await handler(...args);
+        } catch (error) {
+          await refundUnits(ctx, units);
+          throw error;
+        }
+        // A call that did nothing (a bad argument, a refusal) gives its units back.
+        if (units > 0 && result?.isError) await refundUnits(ctx, units);
         const outcome: Outcome =
           result?.resultType === "input_required" || result?.structuredContent?.confirmation_required
             ? "confirmation_asked"
@@ -1101,8 +1171,10 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
         `Imports many orders at once from CSV text, in the background. The first line must be exactly '${IMPORT_HEADER.join(",")}', then one order per row: an existing customer's email, the order date (YYYY-MM-DD, not in the future), a product's exact catalog name and a quantity from 1 to 1000. At most ${MAX_IMPORT_ROWS} rows and ${MAX_CSV_CHARS} characters. It returns an import_id at once, before any order is saved; then call get_import_status with it until state is 'finished'. Rows that fail (an unknown customer or product, a bad date) are reported there with the reason, and the others still go in. Each row becomes a new order, so importing the same CSV twice creates the orders twice: confirm with the user before calling it.`,
       inputSchema: z.object({
         csv: z.string().min(1).max(MAX_CSV_CHARS).describe(`The CSV text, header first: ${IMPORT_HEADER.join(",")}`),
+        // Step 20: a large import uses a large share of the monthly plan, and asks first.
+        confirmation_token: confirmationTokenArg,
       }),
-      outputSchema: z.object({ import_id: z.string(), rows: z.number().int(), batches: z.number().int() }),
+      outputSchema: orConfirmation(z.object({ import_id: z.string(), rows: z.number().int(), batches: z.number().int() })),
       // It adds orders (not read-only, not destructive); the same CSV twice adds them twice (not idempotent).
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
@@ -1112,7 +1184,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
         const importId = crypto.randomUUID();
         // Record first, then send: a consumer never sees a message for an import that doesn't exist.
         await recordImport(ctx, importId, rows);
-        const messages = messagesFor(envelopeFor(ctx), importId, rows);
+        const messages = messagesFor(envelopeFor(ctx), importId, rows, callPlan);
         await traced("queue.send", { "queue.binding": "ORDER_IMPORTS", "queue.messages": messages.length }, () => env.ORDER_IMPORTS.sendBatch(messages.map((body) => ({ body }))));
         const text = `Import ${importId} started: ${rows.length} rows in ${messages.length} batch(es) of up to ${BATCH_SIZE}. Nothing is saved yet. Call get_import_status with import_id "${importId}" to follow it.`;
         return { content: [{ type: "text", text }], structuredContent: { import_id: importId, rows: rows.length, batches: messages.length } };
@@ -1170,7 +1242,8 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
   async function startReport(period: Period): Promise<string> {
     const reportId = crypto.randomUUID();
     await recordReport(ctx, reportId, period);
-    const params: ReportParams = { envelope: envelopeFor(ctx), reportId, period };
+    // Step 20: the plan it starts on, so the run stops if the company is downgraded meanwhile.
+    const params: ReportParams = { envelope: envelopeFor(ctx), reportId, period, plan: callPlan };
     await traced("workflow.create", { "workflow.binding": "SALES_REPORT" }, () => env.SALES_REPORT.create({ id: reportId, params }));
     return reportId;
   }
@@ -1188,6 +1261,8 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
       inputSchema: z.object({
         from_month: monthArg.optional().describe(`First month to include, YYYY-MM. Defaults to 11 months before to_month.`),
         to_month: monthArg.optional().describe(`Last month to include, YYYY-MM, not after ${thisMonth}. Defaults to ${thisMonth}.`),
+        // Step 20: a report uses one usage unit per month, and a large share of the plan asks first.
+        confirmation_token: confirmationTokenArg,
       }),
       // It starts a job and records it (not read-only); a second call starts a second report (not idempotent).
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
@@ -1237,8 +1312,9 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
         `Starts building the company's sales report for one calendar year in the background (the step 13 tool, kept for clients without MCP Tasks): totals, revenue by month, the top 10 products and the top 10 customers. It returns a report_id at once, before any data is read. Then call get_report_status with it (a report usually takes under a minute). Once saved, a company admin can publish it with approve_report. Defaults to the current year (${thisYear}). For any other run of months, use generate_sales_report.`,
       inputSchema: z.object({
         year: z.number().int().min(2000).max(thisYear).optional().describe(`The calendar year to report on, 2000 to ${thisYear}. Defaults to ${thisYear}.`),
+        confirmation_token: confirmationTokenArg,
       }),
-      outputSchema: z.object({ report_id: z.string(), year: z.number().int(), steps_total: z.number().int() }),
+      outputSchema: orConfirmation(z.object({ report_id: z.string(), year: z.number().int(), steps_total: z.number().int() })),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
     async ({ year }: { year?: number }) => {
@@ -1472,6 +1548,123 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
       }
     },
   );
+
+  // -------------------------------------------------------------------------
+  // Billing (step 20): the plan and usage, and upgrades on Stripe's own pages.
+  // Neither tool uses units, so a company that hit its limit can still see why
+  // and upgrade (src/plans.ts UNMETERED_TOOLS).
+  // -------------------------------------------------------------------------
+  const planInfoSchema = z.object({
+    plan: z.enum(PLAN_IDS),
+    plan_name: z.string(),
+    monthly_units: z.number().int(),
+    used: z.number().int(),
+    remaining: z.number().int(),
+    month: z.string(),
+    resets_on: z.string(),
+    can_upgrade: z.boolean().describe("True when this user is a company admin and upgrades are offered here."),
+    plans: z.array(z.object({ id: z.enum(PLAN_IDS), name: z.string(), monthly_units: z.number().int(), price_usd: z.number() })).optional(),
+  });
+
+  registerAppTool(
+    apps,
+    "get_my_plan",
+    {
+      title: "Show the company's plan and usage",
+      description: listing
+        ? "Shows how much of your company's monthly usage limit is used, and when it starts again. Use it when the user asks about their usage or a usage-limit message."
+        : "Shows your company's plan (Free, Pro or Team), how many of this month's usage units are used and left, and when usage starts again. Usage is counted for the whole company: most calls use 1 unit, searches and the dashboard 2, a report 1 per month, an import 1 per 25 rows. Use it when the user asks about their plan, usage, limits or upgrading, or after a 'usage limit reached' message. In hosts that support MCP Apps it shows a usage card; admins also get an Upgrade button that opens Stripe in the browser.",
+      inputSchema: z.object({}),
+      outputSchema: planInfoSchema,
+      annotations: { readOnlyHint: true, openWorldHint: false },
+      _meta: { ui: { resourceUri: widgetUri("plan-usage") } },
+    },
+    async () => {
+      try {
+        const { plan, used, month } = await planAndUsage(ctx);
+        const p = PLANS[plan.plan];
+        const info = {
+          plan: plan.plan,
+          plan_name: listing ? "Your usage" : p.name,
+          monthly_units: p.monthlyUnits,
+          used: Math.min(used, p.monthlyUnits),
+          remaining: Math.max(0, p.monthlyUnits - used),
+          month,
+          resets_on: resetDate(month),
+          can_upgrade: !listing && ctx.role === "admin",
+          ...(listing ? {} : { plans: PLAN_IDS.map((id) => ({ id, name: PLANS[id].name, monthly_units: PLANS[id].monthlyUnits, price_usd: PLANS[id].priceUsd })) }),
+        };
+        const text = listing
+          ? `Your company has used ${info.used} of ${info.monthly_units} usage units this month (${info.remaining} left). Usage starts again on ${info.resets_on}.`
+          : `Your company is on the ${p.name} plan: ${info.used} of ${p.monthlyUnits} usage units used in ${month}, ${info.remaining} left. Usage starts again on ${info.resets_on}.` +
+            (plan.plan === "free" ? ` Paid plans: ${PLANS.pro.name} ${PLANS.pro.monthlyUnits} units for $${PLANS.pro.priceUsd}/month, ${PLANS.team.name} ${PLANS.team.monthlyUnits} units for $${PLANS.team.priceUsd}/month (Stripe test mode).` : "") +
+            (ctx.role === "admin" ? " As an admin you can change the plan with upgrade_plan; payment happens on Stripe's page in the browser." : " Only a company admin can change the plan.");
+        return { content: [{ type: "text", text }], structuredContent: info };
+      } catch (error) {
+        return databaseError(error);
+      }
+    },
+  );
+
+  if (!listing) {
+    registerTool(
+      "upgrade_plan",
+      {
+        title: "Upgrade the company's plan (opens Stripe)",
+        description:
+          "Starts an upgrade of the company's plan to Pro or Team. Only a company admin may. Payment never happens in the chat: this gives the user a link to Stripe's own Checkout page (Stripe test mode) to open in the browser; a company already on a paid plan gets Stripe's billing portal instead, to change or cancel the plan there. The plan changes only once Stripe confirms the payment, usually within a minute: then call get_my_plan to check. Never ask the user for card details.",
+        inputSchema: z.object({ plan: z.enum(PAID_PLANS).describe("The plan to move to: pro or team.") }),
+        outputSchema: z.object({
+          kind: z.enum(["checkout", "portal"]).optional(),
+          url: z.url().optional().describe("Stripe's page for the user to open in the browser."),
+          plan: z.enum(PLAN_IDS).optional(),
+          expires_at: z.string().optional(),
+          status: z.string().optional(),
+        }),
+        // It creates a Checkout session on Stripe (not read-only, reaches an outside service),
+        // changes no plan by itself (not destructive), and a second call makes a second link.
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      },
+      async ({ plan }: { plan: PaidPlanId }, extra: unknown) => {
+        if (ctx.role !== "admin") return forbidden("change the company's plan");
+        const sctx = extra as ServerContext;
+        // A retry after the URL-mode elicitation: the client opened Stripe (or the
+        // user declined). Nothing more to start; the webhook decides the plan.
+        const state = sctx?.mcpReq?.requestState?.<{ v: 1; tool: string; args: string }>();
+        if (state !== undefined && typeof state !== "string" && state.tool === "upgrade_plan") {
+          const answer = inputResponse(sctx.mcpReq.inputResponses, "upgrade");
+          const opened = answer.kind === "elicit" && answer.action === "accept";
+          const text = opened
+            ? "Stripe's payment page was opened in the browser. The plan changes when Stripe confirms the payment (usually within a minute); call get_my_plan to check. Nothing was charged in this chat."
+            : "The user did not open the payment page, so nothing changed.";
+          return { content: [{ type: "text", text }], structuredContent: { status: opened ? "opened" : "declined" } };
+        }
+        try {
+          const link = await upgradeLink(ctx, plan, env.BETTER_AUTH_URL);
+          const what =
+            link.kind === "checkout"
+              ? `Open Stripe Checkout to move to ${PLANS[plan].name} (${PLANS[plan].monthlyUnits.toLocaleString("en-US")} units a month, $${PLANS[plan].priceUsd}/month, Stripe test mode).`
+              : `Your company already pays for ${PLANS[link.current].name}: open Stripe's billing portal to change or cancel the plan.`;
+          if (clientSupportsUrlElicitation(extra)) {
+            // URL mode: the client opens Stripe's page itself, outside the chat.
+            const sealed = await codec.mint({ v: 1, tool: "upgrade_plan", args: await argsDigest({ plan }) }, sctx);
+            return inputRequired({ inputRequests: { upgrade: inputRequired.elicitUrl({ message: what, url: link.url }) }, requestState: sealed }) as unknown as CallToolResult;
+          }
+          // The fallback for every other client: the link, for the user to open.
+          const text =
+            `${what}\nLink (show it to the user as a clickable link; it opens in their browser, outside this chat${link.kind === "checkout" ? ", and expires in 30 minutes" : ""}): ${link.url}\n` +
+            "The plan changes only when Stripe confirms the payment; then call get_my_plan. Never ask the user for card details here.";
+          return {
+            content: [{ type: "text", text }],
+            structuredContent: link.kind === "checkout" ? { kind: link.kind, url: link.url, plan: link.plan, expires_at: link.expiresAt } : { kind: link.kind, url: link.url, plan: link.current },
+          };
+        } catch (error) {
+          if (error instanceof StripeProblem) return toolError(error.message);
+          return databaseError(error);
+        }
+      },
+    );
+  }
 
   return server;
 }

@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { embedForTests, loadFixture, sqlAs } from "./db";
 import { callTool, connect, db, rpc, uniqueEmail, type Connection } from "./helpers";
 
@@ -367,6 +367,30 @@ describe("data matrix: every tool, as another company", () => {
       const ids = (reply.result.structuredContent.events as { eventId: string }[]).map((e) => e.eventId);
       expect(ids).not.toContain("evt_order_DEMO-SECRET-1");
       expect(ids).not.toContain("evt_threshold_2026-03");
+    },
+    // Step 20: billing. A's plan and usage are A's alone; an upgrade link is
+    // recorded against A, and nothing about B ("demo", which has its own checkout
+    // and plan rows) is read or changed.
+    get_my_plan: async () => {
+      const reply = await call("get_my_plan", {});
+      expect(reply.result.structuredContent).toMatchObject({ plan: "team", monthly_units: 15000 });
+      expect(reply.result.structuredContent.used).toBeGreaterThan(0);
+    },
+    upgrade_plan: async () => {
+      const [bBefore] = await superuser<{ n: number }>("SELECT count(*)::int AS n FROM billing_checkouts WHERE org_id = $1", [B]);
+      const stripe = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+        Response.json({ id: "cs_test_matrixA000001", url: "https://checkout.stripe.com/c/pay/cs_test_matrixA000001", expires_at: Math.floor(Date.now() / 1000) + 1800 }),
+      );
+      try {
+        const reply = await call("upgrade_plan", { plan: "pro" }, a3);
+        expect(reply.result.structuredContent).toMatchObject({ kind: "checkout", plan: "pro" });
+      } finally {
+        stripe.mockRestore();
+      }
+      const rows = await superuser<{ org_id: string }>("SELECT org_id FROM billing_checkouts WHERE session_id = 'cs_test_matrixA000001'");
+      expect(rows).toEqual([{ org_id: a.orgId }]);
+      const [bAfter] = await superuser<{ n: number }>("SELECT count(*)::int AS n FROM billing_checkouts WHERE org_id = $1", [B]);
+      expect(bAfter.n).toBe(bBefore.n);
     },
     invite_member: async () => {
       const email = uniqueEmail("invitee");

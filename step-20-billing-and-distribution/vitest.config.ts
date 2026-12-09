@@ -40,6 +40,12 @@ export default defineConfig(async () => {
             EMBEDDER: "test",
             // Step 13: a short cool-off, still long enough for a test to demote the approver in it.
             REPORT_PUBLISH_DELAY: "3 seconds",
+            // Step 20: Stripe test values. The secret key is fake; every call to
+            // api.stripe.com is intercepted by the tests (test/billing.test.ts).
+            STRIPE_SECRET_KEY: "sk_test_only_not_a_real_key_0000000000",
+            STRIPE_WEBHOOK_SECRET: "whsec_test_only_0123456789abcdef",
+            STRIPE_PRICE_PRO: "price_test_pro",
+            STRIPE_PRICE_TEAM: "price_test_team",
             // Test setup only: loading fixtures as the owner (row-level security
             // forced on it), and the query check as a superuser (skips it).
             TEST_OWNER_URL: testOwnerUrl(),

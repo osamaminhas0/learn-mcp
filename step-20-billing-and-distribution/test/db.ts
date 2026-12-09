@@ -72,8 +72,12 @@ export async function withClient<T>(role: Role, work: (client: Client) => Promis
  *   Bina (Lahore):   A-3 on 2026-02-20: 4 Tea at 50                               = 200
  * So January = 230, February = 300, total 530; Asim 330, Bina 200.
  */
-export async function loadFixture(orgId: string) {
+export async function loadFixture(orgId: string, plan: "free" | "pro" | "team" = "team") {
   const owner = (text: string) => sqlAs("owner", orgId, text, [orgId]);
+  // Step 20: fixture companies are on Team, so tests about reports, imports and
+  // tasks aren't stopped by the Free plan's limit or its cost confirmation.
+  // test/billing.test.ts tests the plans themselves, mostly on Free.
+  await setPlanForTests(orgId, plan);
   await owner(
     `WITH c AS (INSERT INTO categories (org_id, name) VALUES ($1, 'Grains'), ($1, 'Drinks') RETURNING category_id, name)
      INSERT INTO products (org_id, category_id, name, list_price)
@@ -96,6 +100,22 @@ export async function loadFixture(orgId: string) {
      VALUES ($1, 'A-1', '2026-01-10', 'Asim', 'asim@example.pk', 'Hyderabad', 'Rice; Tea', 'Grains; Drinks', '90; 50', '2; 1'),
             ($1, 'A-2', '2026-02-05', 'Asim', 'asim@example.pk', 'Karachi', 'Rice', 'Grains', '100', '1'),
             ($1, 'A-3', '2026-02-20', 'Bina', 'bina@example.pk', 'Lahore', 'Tea', 'Drinks', '50', '4')`,
+  );
+}
+
+/**
+ * Puts a company on a plan as if Stripe had confirmed it long ago (event time
+ * 2000-01-01, so any real test event is newer). Must run before the company's
+ * first tool call: the usage object reads the plan from Neon only once.
+ */
+export async function setPlanForTests(orgId: string, plan: "free" | "pro" | "team") {
+  if (plan === "free") return;
+  await sqlAs(
+    "owner",
+    orgId,
+    `INSERT INTO billing_plan_changes (org_id, plan, status, stripe_event_id, event_created)
+     VALUES ($1, $2, 'active', 'evt_testfixture' || substr(md5($1), 1, 12), '2000-01-01T00:00:00Z')`,
+    [orgId, plan],
   );
 }
 

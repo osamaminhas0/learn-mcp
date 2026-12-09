@@ -10,9 +10,12 @@ import { consumeDeadImports, consumeImports } from "./imports";
 import { consumeDeadEvents, consumeEvents, relayOutbox } from "./events";
 import { resolveTenant, tenantFrom, toAuthInfo } from "./tenant";
 import { withRelease } from "./release";
+import { billingCancelledPage, billingDonePage, pricingPage, privacyPage, stripeWebhook, termsPage } from "./billing-http";
 
 // The Durable Object class must be exported from the Worker's main module.
 export { UserState } from "./user-state";
+// Step 20: the per-company usage counter (one object per company, "org:<orgId>").
+export { CompanyUsage } from "./user-state";
 // Step 13: the Workflow class, also exported from the main module (wrangler.jsonc "workflows").
 export { SalesReportWorkflow } from "./report-workflow";
 
@@ -67,12 +70,25 @@ async function route(request: Request): Promise<Response> {
       return auth.handler(request);
     }
 
+    // Step 20: Stripe's webhook. Unauthenticated on purpose (Stripe has no user
+    // token); the signature check in billing-http.ts is its authentication.
+    if (pathname === "/billing/stripe-webhook") {
+      if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
+      return stripeWebhook(request);
+    }
+
     // The pages a person sees while connecting the server.
     if (request.method === "GET") {
       if (pathname === "/sign-in") return signInPage(request);
       if (pathname === "/select-company") return selectCompanyPage(request);
       if (pathname === "/consent") return consentPage(request);
       if (pathname === "/accept-invitation") return acceptInvitationPage(request);
+      // Step 20: Stripe Checkout's return pages and the public listing pages.
+      if (pathname === "/billing/done") return billingDonePage();
+      if (pathname === "/billing/cancelled") return billingCancelledPage();
+      if (pathname === "/pricing") return pricingPage();
+      if (pathname === "/privacy") return privacyPage();
+      if (pathname === "/terms") return termsPage();
     }
 
     return new Response("Not found. The MCP endpoint is /mcp.", { status: 404 });

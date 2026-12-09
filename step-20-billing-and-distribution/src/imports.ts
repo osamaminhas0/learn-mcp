@@ -6,6 +6,8 @@ import { publishAfterCommit } from "./events";
 import { createOrder } from "./orders";
 import { placementOf } from "./placement";
 import { parseEnvelope, roleFrom, type Placement, type TenantContext, type TenantEnvelope } from "./tenant";
+import { planIdSchema, type PlanId } from "./plans";
+import { planStillCovers } from "./billing";
 
 // Background bulk order imports (step 12).
 //
@@ -38,9 +40,12 @@ export interface ImportMessage {
   envelope: TenantEnvelope;
   importId: string;
   rows: CsvRow[];
+  /** Step 20: the plan the import started on. A downgrade since then stops it. */
+  plan?: PlanId;
 }
 
 const messageSchema = z.object({
+  plan: planIdSchema.optional(),
   importId: z.uuid(),
   rows: z.array(z.object({ row: z.number().int().min(1).max(MAX_IMPORT_ROWS), fields: z.array(z.string().max(500)).max(20) })).min(1).max(BATCH_SIZE),
 });
@@ -94,9 +99,9 @@ export function prepareImport(csv: string): CsvRow[] {
 }
 
 /** Splits rows into queue messages of at most BATCH_SIZE rows, each carrying the envelope. */
-export function messagesFor(envelope: TenantEnvelope, importId: string, rows: CsvRow[]): ImportMessage[] {
+export function messagesFor(envelope: TenantEnvelope, importId: string, rows: CsvRow[], plan?: PlanId): ImportMessage[] {
   const messages: ImportMessage[] = [];
-  for (let i = 0; i < rows.length; i += BATCH_SIZE) messages.push({ envelope, importId, rows: rows.slice(i, i + BATCH_SIZE) });
+  for (let i = 0; i < rows.length; i += BATCH_SIZE) messages.push({ envelope, importId, rows: rows.slice(i, i + BATCH_SIZE), ...(plan ? { plan } : {}) });
   return messages;
 }
 
@@ -142,6 +147,8 @@ export interface ImportAuthority {
   placement: Placement;
   /** null when the user is no longer a member of the company. */
   role: "admin" | "member" | null;
+  /** Step 20: why the company's plan no longer covers this import, or null when it does. */
+  planStop?: string | null;
 }
 
 /**
@@ -150,11 +157,13 @@ export interface ImportAuthority {
  * Both roles may create orders (create_order has no admin check), so any current
  * member may import; a removed user may not.
  */
-export async function authorityFor(envelope: TenantEnvelope): Promise<ImportAuthority> {
+export async function authorityFor(envelope: TenantEnvelope, startedOn?: PlanId): Promise<ImportAuthority> {
   const member = await env.AUTH_DB.prepare("SELECT role FROM member WHERE userId = ? AND organizationId = ?")
     .bind(envelope.userId, envelope.orgId)
     .first<{ role: string }>();
-  return { placement: await placementOf(envelope.orgId), role: member ? roleFrom(member.role) : null };
+  // Step 20: and the company's plan RIGHT NOW (Neon), against the one the import started on.
+  const plan = await planStillCovers(envelope.orgId, startedOn);
+  return { placement: await placementOf(envelope.orgId), role: member ? roleFrom(member.role) : null, planStop: plan.ok ? null : plan.reason };
 }
 
 /** What happened to one message's rows. */
@@ -174,7 +183,7 @@ export interface BatchOutcome {
  */
 export async function processImportMessage(message: ImportMessage, authority?: ImportAuthority): Promise<BatchOutcome | "unknown-import"> {
   const { envelope, importId } = message;
-  const { placement, role } = authority ?? (await authorityFor(envelope));
+  const { placement, role, planStop } = authority ?? (await authorityFor(envelope, message.plan));
   const ctx = { orgId: envelope.orgId, ...placement };
   const outcome: BatchOutcome = { done: 0, failed: 0, refused: 0, skipped: 0 };
 
@@ -193,6 +202,11 @@ export async function processImportMessage(message: ImportMessage, authority?: I
       if (recorded.has(row)) { outcome.skipped++; continue; }
       if (!role) {
         await recordRow(db, ctx.orgId, importId, row, "refused", "Import stopped: the user who started it is no longer a member of this company, so no more rows were written.");
+        outcome.refused++;
+        continue;
+      }
+      if (planStop) {
+        await recordRow(db, ctx.orgId, importId, row, "refused", planStop);
         outcome.refused++;
         continue;
       }

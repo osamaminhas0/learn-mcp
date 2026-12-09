@@ -11,7 +11,7 @@ import type { TenantContext } from "./tenant";
 // error can quote a row value). User and company are opaque IDs, not emails.
 // test/observability.test.ts checks this on real calls.
 
-export type Outcome = "ok" | "error" | "forbidden" | "rate_limited" | "threw" | "confirmation_asked";
+export type Outcome = "ok" | "error" | "forbidden" | "rate_limited" | "threw" | "confirmation_asked" | "over_limit";
 
 export interface ToolCallLog {
   event: "tool_call";

@@ -2,6 +2,7 @@ import type { Client } from "pg";
 import { z } from "zod";
 import { forTenant } from "./db";
 import { parseEnvelope, roleFrom, type Placement, type TenantContext, type TenantEnvelope } from "./tenant";
+import { planIdSchema, type PlanId } from "./plans";
 
 // Sales reports (step 13, extended in step 14). The data side: what the
 // Workflow's steps read and write in Neon, and how a tool or a task reads a
@@ -86,9 +87,11 @@ export interface ReportParams {
   envelope: TenantEnvelope;
   reportId: string;
   period: Period;
+  /** Step 20: the plan the report started on. A downgrade since then stops the run. */
+  plan?: PlanId;
 }
 
-const paramsSchema = z.object({ reportId: z.uuid(), period: periodSchema });
+const paramsSchema = z.object({ reportId: z.uuid(), period: periodSchema, plan: planIdSchema.optional() });
 
 export function parseReportParams(value: unknown): ReportParams | null {
   const envelope = parseEnvelope((value as { envelope?: unknown } | null)?.envelope);

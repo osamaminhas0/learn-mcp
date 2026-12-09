@@ -79,7 +79,14 @@
     // the approver's role and publishes. The tests shorten it (vitest.config.ts).
     "REPORT_PUBLISH_DELAY": "15 seconds",
     // Step 15: how often a polling client is told to come back (events/poll nextPollMs).
-    "EVENTS_POLL_MS": "30000"
+    "EVENTS_POLL_MS": "30000",
+    // Step 20: the Stripe TEST-mode prices for the paid plans (made by
+    // npm run stripe:setup; not secrets). The Stripe keys are Wrangler secrets.
+    "STRIPE_PRICE_PRO": "price_set_by_stripe_setup",
+    "STRIPE_PRICE_TEAM": "price_set_by_stripe_setup",
+    // "default" shows plans and upgrade links; "chatgpt-listing" keeps every limit but
+    // never mentions plans, prices or upgrades (OpenAI's plugin guidelines, 5.1).
+    "LISTING_MODE": "default"
   },
   // Workers AI, for embeddings (@cf/baai/bge-m3, 1,024 numbers per text). The
   // Worker embeds questions and new policy documents through this binding.
@@ -92,11 +99,19 @@
   // Per-user state (step 11): one UserState object per user per company, named
   // "org:<orgId>:user:<userId>" from the verified tenant context (src/user-state.ts).
   // It lives in this same Worker as /mcp and is driven only by its tools.
+  // Step 20: COMPANY_USAGE, one object per COMPANY ("org:<orgId>"): its plan and
+  // this month's usage units, checked on every tool call (src/user-state.ts).
   "durable_objects": {
-    "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+    "bindings": [
+      { "name": "USER_STATE", "class_name": "UserState" },
+      { "name": "COMPANY_USAGE", "class_name": "CompanyUsage" }
+    ]
   },
   // new_sqlite_classes: the SQLite storage backend, the one the Workers Free plan allows.
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UserState"] },
+    { "tag": "v2", "new_sqlite_classes": ["CompanyUsage"] }
+  ],
   // Background bulk imports (step 12). This Worker is both the producer
   // (bulk_import_orders sends batches) and the consumer (queue() in src/index.ts).
   // The step number in the queue names keeps later steps, which copy this config,
@@ -208,12 +223,18 @@
         "BETTER_AUTH_URL": "https://learn-mcp-step-20-staging.osama-minhas-3.workers.dev",
         "EMBEDDER": "bge-m3",
         "REPORT_PUBLISH_DELAY": "15 seconds",
-        "EVENTS_POLL_MS": "30000"
+        "EVENTS_POLL_MS": "30000",
+        "STRIPE_PRICE_PRO": "price_set_by_stripe_setup",
+        "STRIPE_PRICE_TEAM": "price_set_by_stripe_setup",
+        "LISTING_MODE": "default"
       },
       "ai": { "binding": "AI" },
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
       "durable_objects": {
-        "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+        "bindings": [
+          { "name": "USER_STATE", "class_name": "UserState" },
+          { "name": "COMPANY_USAGE", "class_name": "CompanyUsage" }
+        ]
       },
       "queues": {
         "producers": [

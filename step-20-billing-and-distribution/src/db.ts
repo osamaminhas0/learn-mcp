@@ -112,6 +112,49 @@ export async function placementFromDatabase(orgId: string): Promise<Placement> {
   return row ? { tier: row.tier, database: row.database_binding } : SHARED;
 }
 
+/** A Stripe object ID we look companies up by: a Checkout session or a subscription. */
+const STRIPE_REF = /^(cs_(test|live)_[A-Za-z0-9]{10,200}|sub_[A-Za-z0-9]{6,200})$/;
+
+/**
+ * Step 20: the ONE way a Stripe webhook finds its company. The webhook has no
+ * signed-in user, so no company is set and forced row-level security hides every
+ * billing row. This sets app.stripe_ref (never app.tenant_id) for one READ-ONLY
+ * transaction in the shared database; migration 0015's stripe_lookup policies
+ * then show only the row with that exact Stripe ID, which we recorded when OUR
+ * server created the Checkout session (or when that session's payment completed).
+ * It returns only that row's company. The caller then changes the plan inside
+ * forTenant, as that company. The ID comes from a signature-verified event; an
+ * ID we never recorded matches nothing and returns null.
+ */
+export async function companyForStripeRef(ref: string): Promise<string | null> {
+  if (!STRIPE_REF.test(ref)) return null;
+  const sql = ref.startsWith("cs_")
+    ? "SELECT org_id FROM billing_checkouts WHERE session_id = $1"
+    : "SELECT DISTINCT org_id FROM billing_plan_changes WHERE stripe_subscription = $1";
+  return traced("neon.stripe_lookup", { "db.system": "postgresql" }, async () => {
+    const client = new Client({ connectionString: connectionStringFor(SHARED) });
+    let ending = false;
+    client.on("error", (error) => {
+      if (!ending) console.error(JSON.stringify({ event: "db_connection_error", org: null, error: errorCode(error) }));
+    });
+    await client.connect();
+    try {
+      await client.query("BEGIN READ ONLY");
+      await client.query("SELECT set_config('app.stripe_ref', $1, true)", [ref]);
+      const { rows } = await client.query<{ org_id: string }>(sql, [ref]);
+      await client.query("COMMIT");
+      // One company or none: two companies for one ID would be a bug, so refuse it.
+      return rows.length === 1 ? rows[0].org_id : null;
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw error;
+    } finally {
+      ending = true;
+      await client.end().catch(() => {});
+    }
+  });
+}
+
 /**
  * What we may log about a database error: its SQLSTATE code and constraint name.
  * Never the message's detail, which can quote row values such as an email

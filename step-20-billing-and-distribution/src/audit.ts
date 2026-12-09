@@ -39,7 +39,7 @@ export const auditEntrySchema = z.object({
   at: z.string().describe("When the call happened, ISO 8601."),
   who: z.string().describe("The member's email, a service identity, or 'former member' for someone no longer in the company."),
   tool: z.string(),
-  outcome: z.enum(["ok", "error", "forbidden", "rate_limited", "threw", "confirmation_asked"]),
+  outcome: z.enum(["ok", "error", "forbidden", "rate_limited", "threw", "confirmation_asked", "over_limit"]),
   duration_ms: z.number().int(),
 });
 export type AuditEntry = z.infer<typeof auditEntrySchema>;

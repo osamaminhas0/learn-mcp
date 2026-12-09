@@ -7,3 +7,7 @@ BETTER_AUTH_SECRET=replace-with-a-random-32-byte-secret
 BETTER_AUTH_URL=http://localhost:8803
 # Step 16: signs the confirmation state (requestState) of destructive tools. At least 32 bytes.
 CONFIRM_SECRET=replace-with-another-random-32-byte-secret
+# Step 20: Stripe, TEST MODE ONLY (the server refuses a key that isn't sk_test_).
+# From the Stripe dashboard (Developers -> API keys) and `npm run stripe:setup`.
+STRIPE_SECRET_KEY=sk_test_replace-me
+STRIPE_WEBHOOK_SECRET=whsec_replace-me

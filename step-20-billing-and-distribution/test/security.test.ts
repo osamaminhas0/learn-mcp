@@ -315,10 +315,13 @@ describe("R3 destructive tools ask first: elicitation (input_required)", () => {
     expect((await currentSettings(admin)).currency).not.toBe("EUR");
   });
 
-  it("every destructive tool asks, and no other tool does", async () => {
+  it("every destructive tool asks, and no other tool does except the step 20 cost confirmations", async () => {
+    // Step 20: these can use a large share of the monthly units, so they also take
+    // a confirmation_token (the cost confirmation's two-call fallback).
+    const COST_CONFIRMED = new Set(["bulk_import_orders", "generate_sales_report", "start_sales_report"]);
     const tools = (await rpc(admin.token, "tools/list")).result.tools as { name: string; annotations: { destructiveHint?: boolean }; inputSchema: { properties?: Record<string, unknown> } }[];
     for (const t of tools) {
-      expect(!!t.inputSchema.properties?.confirmation_token, t.name).toBe(t.annotations.destructiveHint === true);
+      expect(!!t.inputSchema.properties?.confirmation_token, t.name).toBe(t.annotations.destructiveHint === true || COST_CONFIRMED.has(t.name));
     }
   });
 });

@@ -1,6 +1,7 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import { NonRetryableError } from "cloudflare:workflows";
 import { placementOf } from "./placement";
+import { planStillCovers } from "./billing";
 import {
   APPROVAL_EVENT,
   APPROVAL_TIMEOUT,
@@ -59,7 +60,7 @@ export class SalesReportWorkflow extends WorkflowEntrypoint<Env, ReportParams> {
     // The params are input like any other: checked before anything is touched.
     const params = parseReportParams(event.payload);
     if (!params || params.reportId !== event.instanceId) throw new NonRetryableError("Bad report params: no tenant envelope, or the report ID doesn't match the run.");
-    const { envelope, reportId, period } = params;
+    const { envelope, reportId, period, plan } = params;
     const months = monthsOf(period);
 
     // The company's database, through the tenant router (the same one tools use).
@@ -93,6 +94,19 @@ export class SalesReportWorkflow extends WorkflowEntrypoint<Env, ReportParams> {
       if (!check.ok) return { report_id: reportId, decision: "cancelled", reason: check.reason };
     }
 
+    // Step 20: the company's plan, re-checked at run time (Neon, right now). A
+    // report started on a paid plan stops here if the subscription was cancelled
+    // or downgraded while it waited, instead of finishing on a plan it no longer has.
+    const stopIfDowngraded = async (when: string): Promise<ReportOutput | null> => {
+      const check = await step.do(`check the plan ${when}`, DB_STEP, async () => planStillCovers(envelope.orgId, plan));
+      console.log(JSON.stringify({ event: "report_plan_check", org: envelope.orgId, requestId: envelope.requestId, reportId, when, ok: check.ok }));
+      if (check.ok) return null;
+      const ended = await step.do(`stop on the plan change ${when}`, DB_STEP, async () => cancelReport(await where(), reportId, check.reason, null));
+      return { report_id: reportId, decision: "cancelled", reason: ended.reason };
+    };
+    const stoppedBefore = await stopIfDowngraded("before reading");
+    if (stoppedBefore) return stoppedBefore;
+
     const pages: MonthPage[] = [];
     for (let i = 0; i < months.length; i++) {
       // Deterministic names ("read month 2026-03"): the name is how a resumed run finds a saved result.
@@ -101,6 +115,8 @@ export class SalesReportWorkflow extends WorkflowEntrypoint<Env, ReportParams> {
 
     // Pure arithmetic on saved step results, so it gives the same answer on every replay.
     const summary = buildSummary(period, pages);
+    const stoppedBeforeSave = await stopIfDowngraded("before saving");
+    if (stoppedBeforeSave) return stoppedBeforeSave;
     await step.do(SAVE_STEP, DB_STEP, async () => saveReport(await where(), reportId, summary));
 
     // The instance hibernates here: no CPU, no memory, no cost, for up to 7 days.

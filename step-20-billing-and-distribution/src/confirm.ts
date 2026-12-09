@@ -106,6 +106,18 @@ export function clientSupportsElicitation(extra: unknown): boolean {
   return elicitation.form !== undefined || elicitation.url === undefined;
 }
 
+/**
+ * Step 20: did the client declare URL-mode elicitation? Only then may a tool
+ * return input_required with a link (Stripe Checkout) for the client to open
+ * outside the chat; every other client gets the plain link in the result.
+ */
+export function clientSupportsUrlElicitation(extra: unknown): boolean {
+  const req = (extra as { mcpReq?: { envelope?: Record<string, unknown>; _meta?: Record<string, unknown> } } | undefined)?.mcpReq;
+  const key = "io.modelcontextprotocol/clientCapabilities";
+  const declared = (req?.envelope?.[key] ?? req?._meta?.[key]) as { elicitation?: { url?: unknown } } | undefined;
+  return !!declared?.elicitation && typeof declared.elicitation === "object" && declared.elicitation.url !== undefined;
+}
+
 /** What the user is asked to confirm. */
 export interface Confirmation {
   /** One or two sentences saying exactly what will happen. */
