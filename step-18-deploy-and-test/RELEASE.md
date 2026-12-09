@@ -124,3 +124,14 @@ Durable Object migration, so a release that adds one is released with extra care
 | 12:49:02 | roll forward: `292575c7@100%` | 10 of 10 answered by 1.1.0 again |
 
 The rollback took about 6 seconds from the command to the new deployment.
+
+## Incident, 2026-12-09: production 500s (fixed in 1.1.1)
+
+| | |
+| --- | --- |
+| Seen | During the cross-client test plan: Claude showed "Bad Gateway" on `list_orders` (row 2) after row 1 had worked |
+| Cause | `wrangler tail` showed `KV put() limit exceeded for the day` thrown from `placementOf`: the free plan's 1,000 KV writes a day per account were used up (account 2 also serves steps 14 to 17, and the 60-second placement cache wrote on every miss). The cache write threw, so every tool call failed, although the answer had already come from the database |
+| Fix | 1.1.1: cache writes are best effort (`src/cache.ts`), logged as `kv_cache_write_failed`; placement cached five minutes; regression test `test/cache.test.ts` (fails on 1.1.0, passes on 1.1.1) |
+| Release | Tests (336) → staging → `check:staging` 15/15 (with the KV limit still exhausted, so the fix was proven live) → gate PASSED (tools/list unchanged) → production straight to 100%, no canary, because production was fully down and the old version had nothing left to protect |
+| Verified | Live calls of `list_orders` and `get_company_settings` on production succeed; header `1.1.1; version=69c2eea3` |
+| Lesson | A cache must never be on the request's critical path. Watch for `kv_cache_write_failed` in the logs: it now shows the limit before users do |

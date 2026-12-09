@@ -7,6 +7,18 @@ or a field that clients rely on (and comes after a deprecation period, below); a
 **minor** release adds tools, fields or behaviour; a **patch** fixes behaviour without
 changing any tool's shape.
 
+## 1.1.1 (2026-12-09), step 18
+
+- **Fixed:** the Workers KV cache (a company's placement and settings) is now best
+  effort. On production the free plan's daily limit of KV writes ran out, the cache
+  write threw, and every tool call failed with a 500 ("Bad Gateway" in Claude) although
+  the answer had already been read from the database. A failed cache write is now
+  logged (`kv_cache_write_failed`, with the cache name, never the key) and the request
+  goes on (`src/cache.ts`, `test/cache.test.ts`).
+- **Changed:** the placement cache lasts five minutes instead of one, so a busy company
+  makes a fifth of the KV writes. A tier move still deletes the key at once.
+- **Unchanged:** every tool, argument, description and widget.
+
 ## 1.1.0 (2026-12-09), step 18
 
 Released to production with a 10 percent canary, then 100 percent; a practice rollback
