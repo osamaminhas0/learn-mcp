@@ -105,7 +105,42 @@ CI: the D1 migration steps of the pipeline were checked with the CI credentials 
 
 ## Results
 
-_To do after the test plan run: the cross-client results and screenshots._
+Cross-client test plan ([TEST-PLAN.md](TEST-PLAN.md)) against **production**, checked row by
+row against each company's audit log (company, tool, outcome, time; never arguments) and
+the database, not from memory.
+
+### Claude (claude.ai, user 1, shared tier), 2026-12-09
+
+**26 of 27 rows pass.**
+
+| Rows | Result |
+| --- | --- |
+| 1 to 5, 7, 8 | `list_orders` (orders table widget, `claude.png`), by customer, `get_sales_summary`, `answer_business_question`, `describe_schema`, `find_products`, `search_sales_policy` |
+| 9 to 13 | `open_order_form`, `create_order`, `add_to_draft`, `view_draft`, `submit_draft` |
+| 14 | `add_to_draft`, then `clear_draft` with a confirmation, accepted (after the plan split the row into two messages, below) |
+| 15 to 17 | `bulk_import_orders` and `get_import_status` (queued, then imported), `list_recent_events` |
+| 18 to 20 | `generate_sales_report` as a task with the task status widget (`claude-3.png` to `claude-6.png`), `get_report_status`, `approve_report`; the report is `published` in `report_decisions` |
+| 21 | `generate_sales_report` for 12 months (an accepted alternative to `start_sales_report`); the size question went through MCP Tasks; the report finished in seconds, so `cancel_sales_report` (confirmed) correctly answered that a finished report can't be cancelled |
+| 22 | `list_my_companies`, `list_company_members` |
+| 23 | `get_company_settings`, then `update_company_settings` through the **elicitation form** ("Type UPDATE to confirm", `claude-8.png`), accepted: fiscal year 1 in `company_settings`; set back to 7 afterwards, again confirmed |
+| 24 | `invite_member`; `remove_member` asked to confirm, then said the invitee is not a member yet, changing nothing |
+| 25 to 27 | `get_company_playbook` and `update_company_playbook` (confirmed), `add_policy_document` (confirmed), `list_audit_log` |
+
+**Row 6 fails: tool choice.** Asked why the old flat spreadsheet gave contradictory
+answers, Claude chose `describe_schema` (and, reworded, `answer_business_question`)
+instead of `compare_designs`, three times. The tool is listed and works; it was simply
+never in the eval set (`evals/tool-cases.json`), so the step 17 pass could not catch it.
+Fixing it means a sharper description, which changes `tools/list`, so the release gate
+will rightly require a new manual pass in both clients: it goes into the next release with
+a `compare_designs` case added to the eval set, rather than being patched in now.
+
+**What the run itself caught, and fixed:**
+
+- **Production down** (row 2): the KV daily write limit, fixed in release 1.1.1 (above).
+- **Two plan bugs:** row 23 asked to set the fiscal year to July, which is already the
+  default, so Claude rightly changed nothing and no confirmation appeared; row 14 asked to
+  make a draft and throw it away in one message, so Claude rightly made nothing. Both rows
+  were rewritten and rerun.
 
 ## Defence video
 

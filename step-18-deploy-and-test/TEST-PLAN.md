@@ -56,7 +56,7 @@ Everything else runs in full in claude.ai and in ChatGPT.
 | 11 | Start a draft for Hassan Stores and put 3 Desi Ghee 1kg in it. Don't save it yet. | `add_to_draft` | draft kept, nothing saved | | — | | |
 | 12 | What's in my draft order right now? | `view_draft` | the 3 Desi Ghee | | — | | |
 | 13 | The draft is complete, save it as a real order. | `submit_draft` | order number returned | | — | | |
-| 14 | Start another draft for Karachi Foods with 1 Black Tea 950g. Actually, throw that draft away. | `add_to_draft`, then `clear_draft` | draft emptied | | — | | |
+| 14 | Two messages: "Start another draft for Karachi Foods with 1 Black Tea 950g." Then, after the answer: "Actually, throw that draft away." | `add_to_draft`, then `clear_draft` | draft emptied | | — | | |
 | 15 | Import these orders:<br>`customer_email,order_date,product,quantity`<br>`buying@lahoremart.pk,2026-12-01,Black Tea 950g,5`<br>`hassan.stores@example.pk,2026-12-02,Desi Ghee 1kg,2` | `bulk_import_orders` | an import ID, queued | | — | | |
 | 16 | How far along is that import? | `get_import_status` | 2 rows imported | | — | | |
 | 17 | Anything new I should know about? Any big orders come in lately? | `list_recent_events` (or `list_orders`) | the orders from rows 10 to 16 | | — | | |
