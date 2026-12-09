@@ -68,16 +68,18 @@ Everything else runs in full in claude.ai and in ChatGPT.
 | 18 **D** | Prepare the sales report for January to June 2026. | `generate_sales_report` | task status widget; a task in Claude, a report_id in ChatGPT | | | | |
 | 19 | Is that report finished yet? | `get_report_status` | task status widget, totals | | — | | |
 | 20 | I've read the report and it's fine, approve it for publishing. | `approve_report` | approved, publishes after a short wait | | — | | |
-| 21 | Start a sales report for the whole of 2025 in the background. When it asks, say yes. Then cancel it. | `start_sales_report`, `confirm_report_size`, `cancel_sales_report` | asks before 12 months; cancelled | | — | | |
+| 21 | Start a sales report for the whole of 2025 in the background. When it asks, say yes. Then cancel it. | `start_sales_report`, `confirm_report_size`, `cancel_sales_report` | asks before 12 months; cancelled, or, if it already finished (it takes seconds), a clear "already finished, can't cancel" | | — | | |
 | 22 | Which companies does my account belong to, and who's on my team? | `list_my_companies`, `list_company_members` | one company; its members | | — | | |
-| 23 **D** | What currency and fiscal year are we set up with? Then change the fiscal year to start in July. | `get_company_settings`, `update_company_settings` | asks to confirm (a form in Claude, a confirmation step in ChatGPT); accept | | | | |
+| 23 **D** | What currency and fiscal year are we set up with? Then change the fiscal year to start in January. | `get_company_settings`, `update_company_settings` | asks to confirm (a form in Claude, a confirmation step in ChatGPT); accept | | | | |
 | 24 | Please add qa.tester@example.com to our company as a regular member. Then remove them again. | `invite_member`, `remove_member` | an invitation; the removal says they aren't a member yet (they never accepted) and changes nothing | | — | | |
 | 25 | Remind me of our monthly sales target and the sign-off steps for a big deal. Then set the monthly target to 350,000 rupees. | `get_company_playbook`, `update_company_playbook` | asks to confirm; accept | | — | | |
 | 26 | Add this to our sales policy, titled "Cash on delivery": orders over 100,000 rupees need advance payment, not cash on delivery. | `add_policy_document` | asks to confirm; accept | | — | | |
 | 27 | Who in the company used the assistant to change things today? | `list_audit_log` | the changes of rows 23 to 26 | | — | | |
 
-After row 27, set the fiscal year back to January (row 23 changed it) so the next run starts
-from the same settings.
+After row 27, set the fiscal year back to July (the default; row 23 changed it) so the next
+run starts from the same settings. (Row 23 first asked for July, which is already the
+default, so the assistant rightly changed nothing and no confirmation appeared: fixed
+2026-12-09.)
 
 ## Client differences to watch
 
