@@ -70,6 +70,8 @@ Seeding, after both have signed up. Run in `step-17-testing-and-observability` w
 
 ## Results
 
+**Evals without Claude API credits.** This fork has no Claude API key, so, as the checklist allows and as in the Quratulain Zero-Cost AI Workflow, a complete manual pass replaces the automated run: all 30 prompts in both Claude and ChatGPT, with first-pass and final results in `evals/RESULTS.md`. The `npm run evals` script is still written, and `test/evals-contract.test.ts` checks the eval set against the real tools in CI for free.
+
 _Pending: the automated eval run, the manual pass in both clients (in `evals/RESULTS.md`), CI passing, and a trace and logs in the Cloudflare dashboard._
 
 ## Defence video

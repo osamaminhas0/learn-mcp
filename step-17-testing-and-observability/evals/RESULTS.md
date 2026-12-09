@@ -19,11 +19,11 @@ its cost; it fails below 90 percent.
 
 | Run | Model | Choice passed | Live passed | Cost | File |
 | --- | --- | --- | --- | --- | --- |
-| _pending: needs ANTHROPIC_API_KEY in .env_ | | | | | |
+| Not run: no Claude API credits for this fork. The complete manual pass below replaces it; the script is written and its contract test runs in CI | | | | | |
 
 ## 2. Manual pass in each client
 
-Each prompt typed into a new chat with only the step 17 connector on. **First pass** is
+The prompts are in [MANUAL-PASS.md](MANUAL-PASS.md): three new chats per client (manager sales, manager operations, staff), only the step 17 connector on. Each call is matched to its prompt from the server audit log (tool, outcome, time). **First pass** is
 the first try; **Final** is after any fix to a tool description (the fix is named
 below the table). `✓` right tool (and widget), `~` acceptable alternative, `✗` wrong
 tool or no tool. Claude: user 1, shared tier. ChatGPT: user 2, dedicated tier.
