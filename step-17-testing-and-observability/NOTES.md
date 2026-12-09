@@ -58,8 +58,8 @@ Step 17 runs on the **second Cloudflare account** (subdomain `osama-minhas-2`). 
 
 ## Users and data
 
-- User 1 `osama.minhas333@gmail.com`: shared tier, used in Claude. _Not signed up yet._
-- User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier, used in ChatGPT. _Not signed up yet._
+- User 1 `osama.minhas333@gmail.com`: shared tier, used in Claude. Signed up and seeded 2026-12-09: 141 orders, 15 policy passages embedded (bge-m3), checked in Neon.
+- User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier, used in ChatGPT. Signed up and seeded 2026-12-09: moved to the dedicated database with 141 orders, 15 policy passages embedded, checked in Neon.
 - Eval user `eval-bot@stockroom-evals.example`: test-only, created by `npm run evals` on its first run; its password is generated into the git-ignored `.env`.
 
 Seeding, after both have signed up. Run in `step-17-testing-and-observability` with `../.env.account2` loaded:
