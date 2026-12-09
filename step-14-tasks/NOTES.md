@@ -110,8 +110,9 @@ After seeding, each company has the 141 sample orders, all in 2026. Any report t
 
 ## Results
 
-- Claude: _(to fill after screenshots)_
-- ChatGPT: _(to fill after screenshots)_
+- **Claude** (user 1, shared tier), `claude.png` to `claude-7.png`, every answer through the step 14 tools: `generate_sales_report` opened the **TaskStatus card**: "Sales report 2025-07 to 2026-12, 18 months, waiting for confirmation… Nothing has been read yet", with **Run the 18-month report** / **Don't run it**. After the confirmation (`confirm_report_size`, report `238a2190-9245-4b83-b067-10ef08c9eb7a`), `get_report_status` showed the card finished at **waiting for approval**: **4,337,000 PKR from 141 orders (2,094 units), best month 2026-09**, top product Sella Rice 10kg (815,900), top customer Lahore Mart (715,460), with July to December 2025 at zero (the sample data is all in 2026). The shared database holds the saved result.
+- **ChatGPT** (user 2, Arman, dedicated tier), `chatgpt.png` to `chatgpt-10.png`, every answer through the step 14 tools, by the fallback (ChatGPT has no Tasks support, see Client support): its own report `b1d79583-768c-43cf-bb6b-b9abf78c4464`, "Awaiting confirmation" for 18 months. After "Yes", the TaskStatus card showed it **running, 7 of 21 steps (7 of 18 months read, reading January 2026)**, then **finished**: the same sample totals (141 orders, 4,337,000 PKR, 2,094 units, best month September 2026 at 487,120) and the month table. A second report, January 2025 to June 2026 (`72a6d983-acab-4063-b680-c1291b65249a`), waited for confirmation, and "cancel the report" made it **Cancelled**: "No report data was read". The dedicated database records the cancellation, "Cancelled by the user who started it.", with no result saved.
+- **Tenant isolation:** each company's reports have their own IDs and live in different databases (shared and dedicated). Neither client saw the other's report. The cross-tenant `tasks/get`, `tasks/update` and `tasks/cancel` refusals are covered by the tests above.
 
 ## Practice
 
