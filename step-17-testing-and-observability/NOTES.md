@@ -82,7 +82,14 @@ Seeding, after both have signed up. Run in `step-17-testing-and-observability` w
 
 The misses led to six description changes (one commit, tested and deployed): `get_sales_summary` says what it can't do, the four destructive tools no longer ask for a chat confirmation on top of the server's, `get_company_settings` and `list_orders` say not to reuse an earlier answer, and `describe_schema` says always call it. M12's made-up report ID was replaced in the rerun by each company's real report, which both clients then approved and published.
 
-**Observability:** Workers Logs and traces arrive in the dashboard; the custom spans (`mcp.tool`, `neon.connect`, `neon.transaction`) were checked through the Workers observability API. _Still to capture: the trace screenshot, and CI passing after the push._
+**Observability:** Workers Logs and traces arrive in the dashboard; the custom spans were also checked through the Workers observability API.
+
+**Screenshots:**
+
+- `claude.png`: **CI passing**, the step-17 workflow run #1 on commit `02dad23`, status Success (the run after the flaky-test fix, `5d2c26c`, also passed).
+- `claude-2.png` to `claude-4.png`: **the eval results**, the manual-pass table from `evals/RESULTS.md` with all four columns (first and final, Claude and ChatGPT).
+- `claude-5.png` and `claude-6.png`: **a trace of a tool call from Claude**, trace `387ea6e2…`: Claude's `approve_report` (the M12 rerun, 11:50:54 UTC). Under `POST /mcp`: the D1 role check, `mcp.tool approve_report` (977 ms), and inside it the rate-limit Durable Object, `neon.transaction` (520 ms), `workflow.sendEvent` (77 ms) and two more `neon.transaction` spans. One call followed through D1, the Durable Object, Neon and the Workflow.
+- `chatgpt.png`: **ChatGPT** calling step 17's `list_orders` as user 2 (Arman, dedicated tier): 141 orders, the orders widget. The audit log of Arman's company has this call at 10:45:55 UTC.
 
 ## Defence video
 
