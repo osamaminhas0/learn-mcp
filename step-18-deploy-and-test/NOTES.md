@@ -184,5 +184,9 @@ keep each chat short, and check every write in the audit log, never from the rep
 Pending: step 18 is a milestone. Recorded at the end, with its link added here.
 
 ## Practice
+1 C, 2 A, 3 B, 4 C, 5 B, 6 A, 7 D, 8 C, 9 D, 10 A
 
 ## Reflection
+1- always test and then deploy for assurance.
+2- nothing
+3- use testing and deploy mentod always for all projects .
