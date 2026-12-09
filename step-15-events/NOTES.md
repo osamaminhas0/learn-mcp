@@ -182,7 +182,7 @@ The order total and the December total above assume nothing else was ordered in 
 
 ## Users and data
 
-- User 1 `osama.minhas333@gmail.com`: shared tier, used in Claude. _(seed after sign-up)_
+- User 1 `osama.minhas333@gmail.com`: shared tier, used in Claude. Seeded 2026-12-09 (141 orders, policies embedded).
 - User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier, used in ChatGPT. _(seed after sign-up)_
 
 Seeding, after both have signed up. Run in `step-15-events` with `../.env.account2` loaded:
@@ -204,10 +204,10 @@ _Pending: recorded at the end (step 15 is a milestone)._
 
 ## Practice
 
-_(my answers, without AI)_
+1 B, 2 A, 3 D, 4 C, 5 B, 6 A, 7 D, 8 C, 9 B, 10 D
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: how system work when event happen.
+- What was hard and how I got past it: nothing 
+- What I will learn next on my own: try later

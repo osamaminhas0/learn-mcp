@@ -105,7 +105,7 @@ After seeding, each company has the 141 sample orders, all in 2026. Any report t
 
 ## Users and data
 
-- User 1 `osama.minhas333@gmail.com`: shared tier, used in Claude. _(seed after sign-up)_
+- User 1 `osama.minhas333@gmail.com`: shared tier, used in Claude. Seeded 2026-12-09 (141 orders, policies embedded).
 - User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier, used in ChatGPT. _(seed after sign-up)_
 
 ## Results
@@ -115,10 +115,10 @@ After seeding, each company has the 141 sample orders, all in 2026. Any report t
 
 ## Practice
 
-_(my answers, without AI)_
+1 B, 2 D, 3 A, 4 B, 5 C, 6 A, 7 D, 8 C, 9 D, 10 A
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: handling loaded work (request for task and monitor/get later)
+- What was hard and how I got past it: understanding flow of work in a task.
+- What I will learn next on my own: try own later.

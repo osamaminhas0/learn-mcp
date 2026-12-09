@@ -51,7 +51,7 @@ Step 16 runs on the **second Cloudflare account** (subdomain `osama-minhas-2`), 
 
 ## Users and data
 
-- User 1 `osama.minhas333@gmail.com`: shared tier, used in Claude. _(seed after sign-up)_
+- User 1 `osama.minhas333@gmail.com`: shared tier, used in Claude. Seeded 2026-12-09 (141 orders, policies embedded).
 - User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier, used in ChatGPT. _(seed after sign-up)_
 
 Seeding, after both have signed up. Run in `step-16-security-hardening` with `../.env.account2` loaded:
@@ -86,10 +86,10 @@ Not needed: step 16 is not a milestone (the milestones are steps 4, 8, 10, 15, 1
 
 ## Practice
 
-_(my answers, without AI)_
+1 B, 2 C, 3 B, 4 C, 5 A, 6 D, 7 B, 8 A, 9 C, 10 D
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: reviews and hardens the whole server against the threats specific to MCP.
+- What was hard and how I got past it: nothing much
+- What I will learn next on my own: try later.
