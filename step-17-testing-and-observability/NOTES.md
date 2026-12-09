@@ -1,0 +1,81 @@
+# Step 17 notes: Testing, evals and observability
+
+Live server: https://learn-mcp-step-17.osama-minhas-2.workers.dev/mcp
+
+Where to look when something breaks is in **[OBSERVABILITY.md](OBSERVABILITY.md)**. The server's boundaries and the check that enforces them are in **[ARCHITECTURE.md](ARCHITECTURE.md)**. The eval set and its results are in **[evals/](evals/RESULTS.md)**.
+
+## What I built
+
+- **Test plan, in three layers.** Each catches what the others can't:
+  - *Unit tests* (pure functions: the tenant helpers, the log line builder, `traced`, error naming, the CSV parser, the confirmation codec) catch a wrong rule fast and without a database.
+  - *Integration tests over MCP* (the real Worker in the Workers runtime through `@cloudflare/vitest-plugin`, a real Postgres with pgvector, real OAuth tokens, real `tools/list` and `tools/call`) catch what breaks only when the pieces meet: auth, row-level security, the queue consumer, the Workflow, Tasks, Events, widgets, Durable Objects and per-user isolation. The cross-tenant suite (`test/tenancy/`) is part of this layer.
+  - *Evals* (a real model choosing from the real tool descriptions) catch what no test can: a reworded description that makes the model stop choosing a tool.
+- **Eval set** (`evals/tool-cases.json`): 30 prompts, 20 from a manager and 10 from staff, each with the expected tool, the argument values that must be right, the widget its tool shows, and an acceptable second tool where two really overlap. Eight read-only cases are marked `live`.
+- **Automated eval run** (`npm run evals`, `scripts/evals.ts`): signs in to the live server as a test-only eval user, reads its real `tools/list`, asks Claude each prompt with no forced tool choice, and grades the `tool_use` blocks (not the text). `--live` runs the read-only cases end to end through the Claude API's MCP connector, with an allowlist of read-only tools so an eval can never change data. Writes `evals/results/automated-<date>.md` and `.json`, prints the cost, fails below 90 percent.
+- **Eval contract test** (`test/evals-contract.test.ts`): free and in CI. Every case names a real tool, real argument names and enum values, the right widget, and live cases are read-only. A renamed tool fails here instead of in a paid run.
+- **Structured logs** (`src/log.ts`): one JSON line per tool call with company, user, request ID, tier, tool, `read`/`write`, outcome, error type and duration. Never arguments, emails, product text or tokens. Every other `console` call is JSON too (rule R7); one unstructured log in `server.ts` was fixed.
+- **Traces** (`src/trace.ts`, `observability.traces` in `wrangler.jsonc`): Workers traces on at 100 percent, plus custom spans `mcp.tool <name>`, `neon.transaction`, `neon.connect`, `queue.send`, `workflow.create` and `workflow.sendEvent`, each with attributes and an error status on failure.
+- **Architecture** (`ARCHITECTURE.md`, `scripts/check-architecture.sh`, `test/architecture.test.ts`): seven rules I decided (R1 to R7: only `db.ts` touches the driver and transactions, only `tenant.ts` builds `org:` names, one file per secret, no company or user ID in tool inputs, widgets stay outside the server, structured logs). The check fails, naming rule, file and line, and also fails if a folder is missing or a search errors.
+- **CI** (`.github/workflows/step-17.yml`): on every push and pull request touching this step: the architecture check, the widget build, the typecheck, all tests (including the cross-tenant suite) and the retrieval question set.
+
+## Tests (333 passing, 22 files)
+
+Step 16 had 283. New in step 17:
+
+- `test/observability.test.ts`: the exact log fields of a real `list_orders` call; a failing `create_order` logs `kind: "write"`, `outcome: "error"`; no argument, email, token or product name in any log line; `traced` returns the result and rethrows; error naming.
+- `test/evals-contract.test.ts`: the 30 cases against the real `tools/list`.
+- `test/architecture.test.ts`: rule R5 on the real advertised schemas, at any depth, plus a check that the schema walker really finds a planted nested `orgId`.
+
+## The architecture check failing on purpose
+
+On 2026-12-09 I added a direct import of the database driver to the top of `src/orders.ts` (a tool module), ran `npm run check:architecture`, then undid the edit without committing. It printed:
+
+```text
+FAIL [R1 only db.ts imports the database driver] src/orders.ts:1: import { Client } from "pg"; // DELIBERATE VIOLATION for the step 17 demo, undone right after
+FAIL [R1 only db.ts opens a database connection] src/orders.ts:2: export const bypass = () => new Client({});
+
+Architecture check FAILED: 2 crossing(s). See ARCHITECTURE.md. Fix the code, or change the rule in its own reviewed commit.
+exit=1
+```
+
+After the undo it passed again: `Architecture check passed: rules R1 to R7 hold in src/ and widgets/.` The rules and the code are in separate commits.
+
+## Resources
+
+Step 17 runs on the **second Cloudflare account** (subdomain `osama-minhas-2`). The old Neon enterprise project is full (10 of 10 branches), so steps 17 to 20 use **two new Neon projects**, one branch per step, and nothing from steps 1 to 16 was touched.
+
+| Resource | Name |
+| --- | --- |
+| Worker | `learn-mcp-step-17` (account 2) |
+| Secrets | `BETTER_AUTH_SECRET`, `CONFIRM_SECRET` |
+| Queues | `learn-mcp-step-17-order-imports`, `-order-imports-dlq`, `learn-mcp-step-17-events`, `-events-dlq` |
+| Workflow | `learn-mcp-step-17-sales-report` |
+| D1 (sign-in) | `learn-mcp-step-17-auth` |
+| KV | `learn-mcp-step-17-tenant` |
+| Neon | branch `step-17` in the new project `learn-mcp-17-20` (shared tier) and in the new project `stockroom-enterprise-17-20` (dedicated tier), migrations 0001 to 0014 |
+| Hyperdrive | `learn-mcp-step-17` and `learn-mcp-step-17-enterprise` (caching off) |
+| Observability | Workers Logs and traces on, sampling 100 percent |
+
+## Users and data
+
+- User 1 `osama.minhas333@gmail.com`: shared tier, used in Claude. _Not signed up yet._
+- User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier, used in ChatGPT. _Not signed up yet._
+- Eval user `eval-bot@stockroom-evals.example`: test-only, created by `npm run evals` on its first run; its password is generated into the git-ignored `.env`.
+
+Seeding, after both have signed up. Run in `step-17-testing-and-observability` with `../.env.account2` loaded:
+
+1. `npm run db:seed -- osama.minhas333@gmail.com --production`
+2. `npm run db:make-dedicated -- armanbusinesses9@gmail.com "Arman Businesses's company" --production`
+3. `npm run embed -- --production`
+
+## Results
+
+_Pending: the automated eval run, the manual pass in both clients (in `evals/RESULTS.md`), CI passing, and a trace and logs in the Cloudflare dashboard._
+
+## Defence video
+
+Not needed: step 17 is not a milestone (the milestones are steps 4, 8, 10, 15, 18 and 21).
+
+## Practice
+
+## Reflection
