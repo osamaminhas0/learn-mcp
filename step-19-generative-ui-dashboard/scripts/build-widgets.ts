@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 
-export const WIDGETS = ["orders-table", "sales-chart", "order-form", "task-status"] as const;
+export const WIDGETS = ["sales-dashboard", "orders-table", "sales-chart", "order-form", "task-status"] as const;
 
 const root = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url).href);
 const out: Record<string, string> = {};

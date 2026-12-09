@@ -47,6 +47,7 @@ import { auditEntrySchema, listAudit, recordAudit } from "./audit";
 import { isPeopleText, noteUntrusted, untrusted } from "./untrusted";
 import { answerSize, attachTasks, cancelProblem, cancelSalesReport, clientSupportsTasks, loadReport, reportText, taskView } from "./tasks";
 import { RELEASE } from "./release";
+import { buildDashboard, dashboardSchema, dashboardText, MAX_PANELS, PANEL_NAMES, PANELS, PERIOD_PRESETS } from "./dashboard";
 
 /** The embedder for this Worker: bge-m3 on Workers AI, or the offline one in tests. */
 function embedder(): Embedder {
@@ -105,15 +106,17 @@ function decodeCursor(text: string): Cursor | null {
   }
 }
 
-// The three widgets this server serves. Names match widgets/<name>/ and
+// The widgets this server serves. Names match widgets/<name>/ and
 // scripts/build-widgets.ts; the URI is versioned so a host that caches widget
 // pages fetches the new page after a change (bump it when a widget changes).
-const WIDGET_VERSION = "v1";
+// v2 (step 19): every widget restyled on the shared component library.
+const WIDGET_VERSION = "v2";
 type WidgetName = keyof typeof WIDGET_HTML;
 const widgetUri = (name: WidgetName) => `ui://stockroom/${WIDGET_VERSION}/${name}.html`;
 export const WIDGETS: { name: WidgetName; uri: string; title: string; description: string }[] = [
-  { name: "orders-table", uri: widgetUri("orders-table"), title: "Orders table", description: "An interactive table of orders from list_orders, with a Load more button." },
-  { name: "sales-chart", uri: widgetUri("sales-chart"), title: "Sales chart", description: "A bar chart of get_sales_summary totals by month, product or customer." },
+  { name: "sales-dashboard", uri: widgetUri("sales-dashboard"), title: "Sales dashboard", description: "An intent-driven dashboard composed from the panels show_sales_dashboard was asked for: KPI cards, a revenue trend, rankings, recent orders, the monthly target, the user's draft, imports and reports. The user can change the period and panels, and drill into a product or customer." },
+  { name: "orders-table", uri: widgetUri("orders-table"), title: "Orders table", description: "An interactive table of orders from list_orders: sortable columns, large orders flagged, Load more and a CSV download." },
+  { name: "sales-chart", uri: widgetUri("sales-chart"), title: "Sales chart", description: "get_sales_summary totals as a chart: a trend for months, ranked bars with shares for products and customers, with a switch between the three and the exact numbers in a table." },
   { name: "order-form", uri: widgetUri("order-form"), title: "Order form", description: "A form to place an order for one of the company's customers, which calls create_order." },
   { name: "task-status", uri: widgetUri("task-status"), title: "Report task status", description: "Live progress of a sales report task, then the finished report, for generate_sales_report and get_report_status." },
 ];
@@ -445,6 +448,51 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
           ? `Sales by ${group_by}: ${summary.total.orders} orders, ${summary.total.units} units, ${summary.total.revenue} PKR in all.${more}\n${rowsAsText(summary.rows as unknown as Record<string, unknown>[])}`
           : "No sales in this period.";
         return { content: [{ type: "text", text }], structuredContent: { group_by, ...summary } };
+      } catch (error) {
+        return databaseError(error);
+      }
+    },
+  );
+
+  // -------------------------------------------------------------------------
+  // Step 19: the intent-driven dashboard (DASHBOARD.md, src/dashboard.ts). The
+  // model composes the screen from approved panels; the server fills each one for
+  // the caller's company from the store that owns it.
+  // -------------------------------------------------------------------------
+  const panelList = PANEL_NAMES.map((p) => `- ${p}: ${PANELS[p]}`).join("\n");
+  registerAppTool(
+    apps,
+    "show_sales_dashboard",
+    {
+      title: "Show a sales dashboard",
+      description:
+        `Builds an interactive sales dashboard for the user's company from the panels you choose, filled with live data. Use it whenever the user wants to SEE how the business is doing: 'how did we do last quarter', 'are we on track this month', 'biggest customers this year', 'morning overview', 'what is in my draft and did my import finish', or a monthly review. Pick the period that matches their words and only the panels that answer their question (1 to ${MAX_PANELS}, in the order to show them):\n${panelList}\nFor one exact list of orders with filters and paging use list_orders; for a single chart of totals by month, product or customer use get_sales_summary; to place an order use open_order_form; to build a full report use generate_sales_report. Money is in Pakistani rupees. The user can change the period and panels inside the dashboard and click a product or customer to see its orders.`,
+      inputSchema: z.object({
+        period: z.enum(PERIOD_PRESETS).default("this_month").describe("The period to show, in UTC. this_month, this_quarter and year_to_date run up to today. 'custom' needs from and to. Defaults to this_month."),
+        from: isoDate.optional().describe("Only with period 'custom': first day, YYYY-MM-DD."),
+        to: isoDate.optional().describe("Only with period 'custom': the day AFTER the last day, YYYY-MM-DD (2026-12-01 ends with November)."),
+        panels: z.array(z.enum(PANEL_NAMES)).min(1).max(MAX_PANELS).describe(`The panels to show, 1 to ${MAX_PANELS}, no repeats, in display order.`),
+        title: z.string().trim().min(1).max(80).regex(/^[^<>\r\n`]+$/, "Plain text on one line.").optional().describe("A short heading in the user's words, e.g. 'Q3 sales review'. Leave out for 'Sales: <period>'."),
+        compare: z.boolean().default(true).describe("Compare with the previous period (the same days of the previous month, quarter or year). Defaults to true."),
+      }),
+      outputSchema: dashboardSchema,
+      annotations: { readOnlyHint: true, openWorldHint: false },
+      _meta: { ui: { resourceUri: widgetUri("sales-dashboard") } },
+    },
+    async ({ period, from, to, panels, title, compare }) => {
+      if (new Set(panels).size !== panels.length) return toolError("Each panel can appear only once. Remove the repeats and call again.");
+      if (period === "custom") {
+        if (!from || !to) return toolError("A custom period needs both from and to (YYYY-MM-DD, to is the day after the last day).");
+        if (from >= to) return toolError(`'from' (${from}) must be before 'to' (${to}). 'to' is the day after the last day you want.`);
+      } else if (from || to) {
+        return toolError(`from and to are only for period 'custom'. Use period 'custom' with them, or leave them out for ${period}.`);
+      }
+      try {
+        const dashboard = await buildDashboard(ctx, { preset: period, from, to, panels, title, compare }, {
+          today: new Date().toISOString().slice(0, 10),
+          getDraft: () => userState().getDraft(),
+        });
+        return { content: [{ type: "text", text: dashboardText(dashboard, untrusted) }], structuredContent: dashboard };
       } catch (error) {
         return databaseError(error);
       }

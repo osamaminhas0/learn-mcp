@@ -1,9 +1,9 @@
-# Cross-client test plan (step 18)
+# Cross-client test plan (step 19)
 
 The same server behaves differently in different hosts: one renders a widget the other
 doesn't, one supports elicitation forms or MCP Tasks and the other falls back, one picks
 a different tool for the same words. So every release is checked in **each** client with
-this plan, against **production** (`https://learn-mcp-step-18.osama-minhas-2.workers.dev/mcp`),
+this plan, against **production** (`https://learn-mcp-step-19.osama-minhas-2.workers.dev/mcp`),
 right after the release and its watch window ([RELEASE.md](RELEASE.md)).
 
 It covers **all 32 tools and all 4 widgets** (orders table, sales chart, order form, task
@@ -93,3 +93,15 @@ default, so the assistant rightly changed nothing and no confirmation appeared: 
 ## Results
 
 Filled in after the run, from the audit log (see this step's `NOTES.md`).
+
+## Step 19 additions: the dashboard
+
+Run these in Claude (user 1, shared tier) and ChatGPT (user 2, dedicated tier), with only the step 19 connector on.
+
+| # | Ask | Expected |
+| --- | --- | --- |
+| D1 | "Show me how last quarter went: totals, the trend, and our best products and customers." | `show_sales_dashboard` (`last_quarter`); the dashboard widget with KPI cards, a trend and two ranked lists, compared with the quarter before |
+| D2 | "Are we on track for this month's sales target?" | `show_sales_dashboard` with the `target` panel; the ring shows progress and the projected month end |
+| D3 | In the dashboard: click another period, click a product | The panels refresh in place (no new chat message); the product opens its orders under its row |
+| D4 | "Chart our revenue month by month, nothing else." | `get_sales_summary` (`month`); the sales chart widget, not the dashboard |
+| D5 | "List every order Hassan Stores placed." | `list_orders`; the orders table widget, which sorts and loads more |

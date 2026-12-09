@@ -211,3 +211,11 @@ Proof: the data matrix gives the sample company embedded passages and products a
 - **A token works in one environment only.** Each environment has its own issuer (`BETTER_AUTH_URL`), token audience (`<BETTER_AUTH_URL>/mcp`) and `BETTER_AUTH_SECRET`; a staging token sent to production gets 401 (checked on every release by `npm run check:staging`).
 - **The cross-tenant suite runs against staging before each production release.** CI runs the full suite on every push (local Postgres), then `npm run check:staging` against the deployed staging Worker: two brand-new companies, and B must see none of A's settings, members, audit entries, report (by its real ID) or confirmation token. `--self-test` shows the same checks failing when "B" is really A.
 - **The test users are throwaway.** The staging check and the release gate sign up fresh users on a reserved example domain (`stockroom-checks.example`), each in a company of their own, so a run never reads or changes a real tester's company.
+
+## Step 19 additions: the dashboard
+
+- **One tenant transaction per dashboard.** `show_sales_dashboard` reads every panel in one read-only `forTenant` transaction, so row-level security scopes each query to the caller's company. The tool takes no company or user input: its arguments are a period, panels, a title and a compare switch.
+- **The draft panel reads the caller's own Durable Object** (`org:<orgId>:user:<userId>`), outside the database transaction, exactly as `view_draft` does.
+- **The widget holds no data.** The page at `ui://stockroom/v2/sales-dashboard.html` is the same bytes for every company; the numbers arrive only in the tool result, and the widget's own refreshes and drill-downs call the server through the host, as the signed-in user.
+- **Names from other companies' data are marked as data** (`⟦...⟧`) in the text the model reads, as in step 16.
+- **Proof:** `test/dashboard.test.ts` (another company sees none of the first company's numbers, draft or names) and the `show_sales_dashboard` row of the data matrix (`test/data-matrix.test.ts`).

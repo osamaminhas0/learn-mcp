@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build:widgets": "node scripts/build-widgets.ts",
+    "preview": "npm run build:widgets && vite --port 8899 --strictPort",
     "predev": "npm run build:widgets && npm run build:skills",
     "dev": "wrangler dev --port 8803",
     "predeploy": "npm run build:widgets && npm run build:skills",

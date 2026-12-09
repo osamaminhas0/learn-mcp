@@ -49,10 +49,20 @@ export function useStockroomWidget<T>(name: string): WidgetState<T> {
   // user switches between light and dark.
   useHostStyles(app, app?.getHostContext());
 
-  // Keep clear of notches and the chat composer on phones.
+  // Keep clear of notches and the chat composer on phones, and (step 19) tell the
+  // stylesheet whether the host is light or dark, so the Stockroom accents match.
+  // The host may switch theme while the widget is open, so listen for changes.
   useEffect(() => {
-    const insets = app?.getHostContext()?.safeAreaInsets;
-    if (insets) document.body.style.padding = `${insets.top}px ${insets.right}px ${insets.bottom}px ${insets.left}px`;
+    if (!app) return;
+    const apply = () => {
+      const context = app.getHostContext();
+      const insets = context?.safeAreaInsets;
+      if (insets) document.body.style.padding = `${insets.top}px ${insets.right}px ${insets.bottom}px ${insets.left}px`;
+      if (context?.theme) document.documentElement.dataset.theme = context.theme;
+    };
+    apply();
+    app.addEventListener("hostcontextchanged", apply);
+    return () => app.removeEventListener("hostcontextchanged", apply);
   }, [app]);
 
   return { app, data, input, error: error ?? (connectError ? "Couldn't connect to the chat app." : null) };

@@ -2,7 +2,7 @@
 name: monthly-sales-review
 description: Prepares Stockroom's monthly sales review for the signed-in company - pulls the month's totals, top products and customers and the orders behind them, shows them as charts and tables, compares them with the company's own target, and ends with a short written summary and recommendations. Use it when the user asks for a monthly sales review, a month-end report, "how did we do in <month>", or a sales summary to share with their team.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   owner: "Stockroom"
 ---
 
@@ -23,10 +23,9 @@ You are preparing a monthly sales review for ONE company: the company of the sig
 
 ## 3. Pull the numbers (in this order)
 
-1. `get_sales_summary` with `group_by: "month"` for the two months together (`from` = first day of the previous month, `to` = first day of the next month). This gives the month's orders, units and revenue, and last month's for comparison. Hosts that support MCP Apps show it as a bar chart.
-2. `get_sales_summary` with `group_by: "product"`, `limit: 5`, for the month alone: the top products.
-3. `get_sales_summary` with `group_by: "customer"`, `limit: 5`, for the month alone: the top customers.
-4. `list_orders` for the month, `limit: 20`. Its `matching` block already has the count and total of ALL the month's orders, so do not page through every order just to count them. Hosts that support MCP Apps show it as an interactive table.
+1. `show_sales_dashboard` with `period: "custom"`, `from` and `to` for the month, `compare: true`, and the panels `kpis`, `revenue_trend`, `top_products`, `top_customers` and (if the playbook has a target) `target`, with a title such as "November 2026 review". One call gives the month's orders, units and revenue, the change from the month before, the daily trend, and the top five products and customers. Hosts that support MCP Apps show it as one dashboard the user can change and drill into.
+2. `list_orders` for the month, `limit: 20`, only if the user wants to see the orders themselves. Its `matching` block already has the count and total of ALL the month's orders, so do not page through every order just to count them. Hosts that support MCP Apps show it as an interactive table.
+3. Only if `show_sales_dashboard` is not available (an older server): use `get_sales_summary` with `group_by: "month"` for the two months together, then `group_by: "product"` and `group_by: "customer"` with `limit: 5` for the month alone.
 
 Never add the order totals up yourself: every number in the review must come from a tool result. If a number is missing, say so instead of estimating it.
 

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stockroom widget preview</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; background: #f4f5f9; color: #111; }
+      body[data-theme="dark"] { background: #181a20; color: #eee; }
+      header { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 16px; font-size: 13px; border-bottom: 1px solid #8883; }
+      header a { color: inherit; }
+      main { max-width: 980px; margin: 18px auto; padding: 0 12px; }
+      .bubble { border-radius: 18px; overflow: hidden; background: var(--host-bg); }
+      iframe { width: 100%; border: 0; display: block; height: 400px; }
+      #log { font: 12px ui-monospace, monospace; white-space: pre-wrap; opacity: 0.75; margin-top: 12px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>Stockroom widget preview</b> (sample data, not your company's)
+      <span id="links"></span>
+    </header>
+    <main>
+      <div class="bubble"><iframe id="app" title="Widget" sandbox="allow-scripts allow-same-origin"></iframe></div>
+      <div id="log"></div>
+    </main>
+    <script type="module" src="./host.ts"></script>
+  </body>
+</html>

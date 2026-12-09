@@ -1,7 +1,7 @@
-# Release checklist (step 18)
+# Release checklist (step 19)
 
 How a change gets from a branch to Stockroom's paying customers, and how it is taken
-back when something goes wrong. The pipeline in `.github/workflows/step-18.yml` runs
+back when something goes wrong. The pipeline in `.github/workflows/step-19.yml` runs
 steps 2 to 6 by itself on every push to `main`; the same commands work by hand from a
 laptop when CI is not set up (the first release, 1.1.0, was made this way).
 
@@ -31,7 +31,7 @@ cross-tenant suite**, and the retrieval question set. A red job stops here.
 
 ## 3. Staging (CI, push to main)
 
-`deploy-staging` applies the D1 migrations and deploys `learn-mcp-step-18-staging` with
+`deploy-staging` applies the D1 migrations and deploys `learn-mcp-step-19-staging` with
 the commit in the version message. By hand: `npm run db:d1:staging && npm run deploy:staging`.
 
 ## 4. Cross-tenant check on staging (CI)
@@ -76,7 +76,7 @@ any response shows which version answered it.
 
 ## 7. Watch it (the first hour)
 
-In **Workers & Pages → learn-mcp-step-18 → Observability** (see [OBSERVABILITY.md](OBSERVABILITY.md)):
+In **Workers & Pages → learn-mcp-step-19 → Observability** (see [OBSERVABILITY.md](OBSERVABILITY.md)):
 
 | Watch | Where | Roll back when |
 | --- | --- | --- |
@@ -97,7 +97,7 @@ npx wrangler deployments list                     # find the last good version I
 npx wrangler rollback <last-good-version> --message "why" -y
 ```
 
-Then confirm: `curl -si -X POST https://learn-mcp-step-18.osama-minhas-2.workers.dev/mcp`
+Then confirm: `curl -si -X POST https://learn-mcp-step-19.osama-minhas-2.workers.dev/mcp`
 answers 401 and its `X-Stockroom-Release` header names the old version. Fix the bug
 through the pipeline (sections 1 to 6), and say in the changelog what happened.
 

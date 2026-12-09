@@ -1,4 +1,4 @@
-// npm run evals [-- --live] [--staging] [--only M01,S03] [--skip-choice] [--gate]
+// npm run evals [-- --live] [--staging] [--only M01,S03] [--skip-choice] [--gate] [--set dashboard]
 //
 // The step 17 tool-selection eval: does the MODEL pick the right tool, with the
 // right arguments, for 30 realistic requests (evals/tool-cases.json)? Tests can't
@@ -22,7 +22,12 @@
 // Optional: EVAL_SERVER_URL (default: this step's deployed Worker), EVAL_EMAIL,
 // EVAL_MODEL (default claude-opus-5-5), EVAL_EFFORT (default low).
 //
-// Writes evals/results/automated-<date>.json and .md, and prints the table.
+// Step 19: --set dashboard runs the 20 dashboard requests in evals/dashboard-cases.json
+// instead (intent to the right panels, and to the right widget). An `includes` entry
+// checks that an array argument (the dashboard's panels) contains those values, in any
+// order, because the model may add a sensible extra panel.
+//
+// Writes evals/results/automated-<date>[-<set>].json and .md, and prints the table.
 import Anthropic from "@anthropic-ai/sdk";
 import { randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -36,6 +41,7 @@ interface EvalCase {
   prompt: string;
   tool: string;
   args: Record<string, unknown>;
+  includes?: Record<string, unknown[]>;
   widget?: string;
   acceptable?: string[];
   live?: boolean;
@@ -83,7 +89,9 @@ if (!apiKey) {
 }
 const client = new Anthropic({ apiKey });
 
-const { cases: allCases } = JSON.parse(readFileSync(here("../evals/tool-cases.json"), "utf8")) as { cases: EvalCase[] };
+const SET = option("--set") === "dashboard" ? "dashboard" : "tools";
+const SUFFIX = SET === "dashboard" ? "-dashboard" : "";
+const { cases: allCases } = JSON.parse(readFileSync(here(SET === "dashboard" ? "../evals/dashboard-cases.json" : "../evals/tool-cases.json"), "utf8")) as { cases: EvalCase[] };
 const only = option("--only")?.split(",");
 const cases = only ? allCases.filter((c) => only.includes(c.id)) : allCases;
 
@@ -121,6 +129,11 @@ function grade(c: EvalCase, chosen: string | null, args: Record<string, unknown>
   if (chosen !== c.tool && !alt) return { verdict: "wrong_tool", note: `expected ${c.tool}` };
   if (alt) return { verdict: "alt", note: `acceptable alternative to ${c.tool}` };
   const wrong = Object.entries(c.args).filter(([k, v]) => JSON.stringify(args?.[k]) !== JSON.stringify(v));
+  for (const [k, want] of Object.entries(c.includes ?? {})) {
+    const got = Array.isArray(args?.[k]) ? (args[k] as unknown[]) : [];
+    const missing = want.filter((v) => !got.includes(v));
+    if (missing.length) wrong.push([k, `${JSON.stringify(want)} (missing ${missing.join(", ")})`]);
+  }
   if (wrong.length) return { verdict: "wrong_args", note: wrong.map(([k, v]) => `${k}: expected ${JSON.stringify(v)}, got ${JSON.stringify(args?.[k])}`).join("; ") };
   return { verdict: "pass", note: c.widget ? `widget ${c.widget.split("/").pop()} (checked in the manual pass)` : "" };
 }
@@ -237,16 +250,16 @@ const table = [
 ].join("\n");
 const header = `# Automated eval run, ${today}\n\nServer \`${SERVER}\`, model \`${MODEL}\` (effort ${EFFORT}), ${tools.length} tools. ${[summary("choice"), summary("live")].filter(Boolean).join("; ")}. Tokens: ${usage.input} input, ${usage.cacheWrite} cache-write, ${usage.cacheRead} cache-read, ${usage.output} output; about $${dollars().toFixed(2)}.\n\n"alt" means the model chose a tool listed as an acceptable alternative.\n\n`;
 mkdirSync(here("../evals/results"), { recursive: true });
-writeFileSync(here(`../evals/results/automated-${today}.md`), header + table + "\n");
-writeFileSync(here(`../evals/results/automated-${today}.json`), JSON.stringify({ date: today, server: SERVER, model: MODEL, effort: EFFORT, usage, dollars: Number(dollars().toFixed(4)), rows }, null, 2) + "\n");
+writeFileSync(here(`../evals/results/automated-${today}${SUFFIX}.md`), header + table + "\n");
+writeFileSync(here(`../evals/results/automated-${today}${SUFFIX}.json`), JSON.stringify({ set: SET, date: today, server: SERVER, model: MODEL, effort: EFFORT, usage, dollars: Number(dollars().toFixed(4)), rows }, null, 2) + "\n");
 console.log("\n" + table + "\n");
 console.log([summary("choice"), summary("live")].filter(Boolean).join("\n"));
-console.log(`About $${dollars().toFixed(2)} for this run. Written to evals/results/automated-${today}.md and .json.`);
+console.log(`About $${dollars().toFixed(2)} for this run. Written to evals/results/automated-${today}${SUFFIX}.md and .json.`);
 // A release gate (step 18) reads the exit code: fail if fewer than 90% of the choices pass,
 // and with --gate also if the pass rate dropped below the last accepted release's
 // (evals/release-baseline.json, which `npm run release:gate -- --accept` raises).
 const choice = rows.filter((r) => r.part === "choice");
-if (flag("--gate") && choice.length) {
+if (flag("--gate") && choice.length && SET === "tools") {
   const baseline = JSON.parse(readFileSync(here("../evals/release-baseline.json"), "utf8")) as { passRate: number };
   const rate = choice.filter((r) => r.verdict === "pass" || r.verdict === "alt").length / choice.length;
   console.log(`Release gate: ${Math.round(rate * 100)}% now, ${Math.round(baseline.passRate * 100)}% at the last accepted release.`);

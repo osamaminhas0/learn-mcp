@@ -77,7 +77,7 @@ describe("the sales tools", () => {
     expect(tools.map((t) => t.name).sort()).toEqual([
       "add_policy_document", "add_to_draft", "answer_business_question", "approve_report", "bulk_import_orders", "cancel_sales_report", "clear_draft", "compare_designs", "confirm_report_size", "create_order", "describe_schema", "find_products", "generate_sales_report",
       "get_company_playbook", "get_company_settings", "get_import_status", "get_report_status", "get_sales_summary", "invite_member", "list_audit_log", "list_company_members", "list_my_companies", "list_orders", "list_recent_events",
-      "open_order_form", "remove_member", "search_sales_policy", "start_sales_report", "submit_draft", "update_company_playbook", "update_company_settings", "view_draft",
+      "open_order_form", "remove_member", "search_sales_policy", "show_sales_dashboard", "start_sales_report", "submit_draft", "update_company_playbook", "update_company_settings", "view_draft",
     ]);
     // Writes: create_order adds (not destructive); settings and removal replace or delete (destructive).
     // add_policy_document replaces what searches answer, so it is destructive too.

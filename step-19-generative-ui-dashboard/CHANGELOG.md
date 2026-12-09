@@ -7,6 +7,27 @@ or a field that clients rely on (and comes after a deprecation period, below); a
 **minor** release adds tools, fields or behaviour; a **patch** fixes behaviour without
 changing any tool's shape.
 
+## 1.2.0 (2026-12-09), step 19
+
+A minor release: one tool added, nothing removed or renamed.
+
+- **Added:** `show_sales_dashboard`, a read-only tool that composes a dashboard from the
+  panels the request needs (KPI cards, revenue trend, top products, top customers, sales
+  by city, recent orders, the monthly target, the user's draft, bulk imports, sales
+  reports; at most six) for a period preset or a custom range, with the period before
+  for comparison. It shows the new `sales-dashboard` widget (`src/dashboard.ts`,
+  `widgets/sales-dashboard/`, [DASHBOARD.md](DASHBOARD.md)).
+- **Changed:** the widgets moved to `ui://stockroom/v2/...` because their pages changed
+  (hosts cache a widget page by its URI). All five share one design system and
+  component library (`widgets/shared/ui.tsx`, `styles.css`) and follow the host's light
+  or dark theme. The orders table sorts and flags large orders and downloads a CSV; the
+  sales chart switches between month, product and customer by itself; the report
+  widget shows the finished report as a trend and ranked bars.
+- **Changed:** the `monthly-sales-review` skill (1.1.0) builds its numbers with one
+  `show_sales_dashboard` call instead of three `get_sales_summary` calls.
+- **Added:** a dashboard eval of 20 requests (`evals/dashboard-cases.json`,
+  `npm run evals -- --set dashboard`), checked against the real tools in CI.
+
 ## 1.1.1 (2026-12-09), step 18
 
 - **Fixed:** the Workers KV cache (a company's placement and settings) is now best

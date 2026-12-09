@@ -15,6 +15,8 @@ const WIDGET_TOOLS: Record<string, string> = {
   // Step 14: the TaskStatus widget, on the task-based tool and on its fallback status tool.
   generate_sales_report: "task-status",
   get_report_status: "task-status",
+  // Step 19: the intent-driven dashboard.
+  show_sales_dashboard: "sales-dashboard",
 };
 
 describe("the MCP Apps widgets", () => {
@@ -42,7 +44,7 @@ describe("the MCP Apps widgets", () => {
     const list = await rpc(ali.token, "resources/list");
     // Step 10 also lists the skills (skill://); the widget pages are the ui:// ones.
     const resources = (list.result.resources as { uri: string; mimeType: string; name: string }[]).filter((r) => r.uri.startsWith("ui://"));
-    expect(resources).toHaveLength(4);
+    expect(resources).toHaveLength(5);
     for (const resource of resources) {
       expect(resource.mimeType, resource.uri).toBe(MIME);
       const read = await rpc(ali.token, "resources/read", { uri: resource.uri });

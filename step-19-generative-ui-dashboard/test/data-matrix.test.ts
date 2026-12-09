@@ -211,6 +211,15 @@ describe("data matrix: every tool, as another company", () => {
         expect(reply.result.structuredContent.total.revenue, group_by).toBe(530);
       }
     },
+    show_sales_dashboard: async () => {
+      // Step 19: every panel is A's own: A's 530 in revenue, and none of B's customers, cities or orders.
+      const reply = await call("show_sales_dashboard", { period: "all_time", panels: ["kpis", "top_customers", "cities", "recent_orders"] });
+      const d = reply.result.structuredContent as { panels: { kind: string; current?: { revenue: number }; rows?: { name: string }[]; orders?: { customer: string }[] }[] };
+      expect(d.panels.find((p) => p.kind === "kpis")!.current!.revenue).toBe(530);
+      const [bCustomer] = await superuser<{ name: string }>("SELECT name FROM customers WHERE org_id = $1 LIMIT 1", [B]);
+      const shown = JSON.stringify(d.panels);
+      expect(shown).not.toContain(bCustomer.name);
+    },
     create_order: async () => {
       // B's customer and B's product must look exactly like ones that don't exist:
       // a different message would tell A that B's customer exists.

@@ -3,7 +3,7 @@
 Coding agents write most of this server's code, and nobody reads every line. So
 the shape of the server is governed by these rules instead, and
 `scripts/check-architecture.sh` fails any change that crosses one. CI runs the
-check on every push, next to the tests (`.github/workflows/step-18.yml`).
+check on every push, next to the tests (`.github/workflows/step-19.yml`).
 
 Run it locally with:
 

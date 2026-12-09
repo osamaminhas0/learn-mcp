@@ -1,4 +1,6 @@
-# Deployment (step 18)
+# Deployment (step 19)
+
+> **Step 19 shares step 18's Neon branches and Hyperdrive configs** (the learner's choice, to stay inside the free plans' limits: Neon's 10 branches per project, Cloudflare's 10 Hyperdrive configs). Step 19 adds no Neon migration, so both steps read the same schema. Everything else is step 19's own: Worker, D1, KV, queues, Workflow and secrets.
 
 Three environments of one server. Each has its own sign-in database, cache, queues,
 Workflow, Durable Objects, Neon branches and secrets, so nothing (no company, user,
@@ -9,17 +11,17 @@ in [RELEASE.md](RELEASE.md).
 | --- | --- | --- | --- |
 | Where | your machine | Cloudflare account 2 | Cloudflare account 2 |
 | Run or deploy | `npm run dev` (port 8803) | `npm run deploy:staging` | `npm run deploy:production` (CI: after approval) |
-| Worker | local (`wrangler dev`) | `learn-mcp-step-18-staging` | `learn-mcp-step-18` |
-| `/mcp` | `http://localhost:8803/mcp` | `https://learn-mcp-step-18-staging.osama-minhas-2.workers.dev/mcp` | `https://learn-mcp-step-18.osama-minhas-2.workers.dev/mcp` |
+| Worker | local (`wrangler dev`) | `learn-mcp-step-19-staging` | `learn-mcp-step-19` |
+| `/mcp` | `http://localhost:8803/mcp` | `https://learn-mcp-step-19-staging.osama-minhas-2.workers.dev/mcp` | `https://learn-mcp-step-19.osama-minhas-2.workers.dev/mcp` |
 | Config | top level of `wrangler.jsonc` + `.dev.vars` | `env.staging` in `wrangler.jsonc` | top level of `wrangler.jsonc` |
-| D1 (sign-in) | local simulation | `learn-mcp-step-18-staging-auth` | `learn-mcp-step-18-auth` |
-| KV (tenant cache) | local simulation | `learn-mcp-step-18-staging-tenant` | `learn-mcp-step-18-tenant` |
-| Queues | local simulation | `learn-mcp-step-18-staging-order-imports`, `-events` and their `-dlq` | `learn-mcp-step-18-order-imports`, `-events` and their `-dlq` |
-| Workflow | local simulation | `learn-mcp-step-18-staging-sales-report` | `learn-mcp-step-18-sales-report` |
+| D1 (sign-in) | local simulation | `learn-mcp-step-19-staging-auth` | `learn-mcp-step-19-auth` |
+| KV (tenant cache) | local simulation | `learn-mcp-step-19-staging-tenant` | `learn-mcp-step-19-tenant` |
+| Queues | local simulation | `learn-mcp-step-19-staging-order-imports`, `-events` and their `-dlq` | `learn-mcp-step-19-order-imports`, `-events` and their `-dlq` |
+| Workflow | local simulation | `learn-mcp-step-19-staging-sales-report` | `learn-mcp-step-19-sales-report` |
 | Durable Objects | local simulation | `UserState` in the staging Worker | `UserState` in the production Worker |
-| Neon, shared tier | Docker `learn-mcp-test-pg` (tests) | branch `step-18-staging` of `learn-mcp-17-20` | branch `step-18` of `learn-mcp-17-20` |
-| Neon, dedicated tier | Docker (tests) | branch `step-18-staging` of `stockroom-enterprise-17-20` | branch `step-18` of `stockroom-enterprise-17-20` |
-| Hyperdrive | `.env` local strings | `learn-mcp-step-18-staging`, `learn-mcp-step-18-staging-enterprise` | `learn-mcp-step-18`, `learn-mcp-step-18-enterprise` |
+| Neon, shared tier (shared with step 18) | Docker `learn-mcp-test-pg` (tests) | branch `step-18-staging` of `learn-mcp-17-20` | branch `step-18` of `learn-mcp-17-20` |
+| Neon, dedicated tier (shared with step 18) | Docker (tests) | branch `step-18-staging` of `stockroom-enterprise-17-20` | branch `step-18` of `stockroom-enterprise-17-20` |
+| Hyperdrive (step 18's configs, shared) | `.env` local strings | `learn-mcp-step-18-staging`, `learn-mcp-step-18-staging-enterprise` | `learn-mcp-step-18`, `learn-mcp-step-18-enterprise` |
 | Secrets | `.dev.vars` (git-ignored) | Wrangler secrets `--env staging` | Wrangler secrets |
 
 **Why the staging branches start empty.** Production's `step-18` branches were made from
@@ -78,7 +80,7 @@ npm run release:gate                         # the eval gate
 
 ## CI/CD setup (one time, by the repo owner)
 
-`.github/workflows/step-18.yml` runs the tests on every push. The deploy jobs run only on
+`.github/workflows/step-19.yml` runs the tests on every push. The deploy jobs run only on
 `main` and only after this setup:
 
 1. **Secrets** (repo **Settings → Secrets and variables → Actions**):

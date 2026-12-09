@@ -1,7 +1,8 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../shared/styles.css";
-import { money, resultText, useStockroomWidget } from "../shared/useStockroomWidget";
+import { resultText, useStockroomWidget } from "../shared/useStockroomWidget";
+import { BarList, Card, compactMoney, count, Empty, Mini, Skeleton, SvgDefs, TrendChart } from "../shared/ui";
 
 // The TaskStatus widget (step 14), for generate_sales_report and
 // get_report_status. It shows the report's progress while it runs, the size
@@ -82,68 +83,97 @@ function TaskStatus() {
   }
 
   if (error) return <div className="widget"><p className="error" role="alert">{error}</p></div>;
-  if (!status) return <div className="widget"><p className="muted">Starting the report…</p></div>;
+  if (!status) {
+    return (
+      <div className="widget">
+        <Skeleton height={120} />
+        <div style={{ height: 12 }} />
+        <Skeleton height={200} />
+      </div>
+    );
+  }
 
   const monthsRead = Math.min(status.steps_done, status.months);
-  const percent = status.report ? 100 : Math.round((monthsRead / status.months) * 100);
+  const percent = status.report ? 100 : Math.round((monthsRead / Math.max(1, status.months)) * 100);
   const r = status.report;
+  const look = STATE_LOOK[status.state] ?? { pill: "neutral", label: status.state.replaceAll("_", " ") };
 
   return (
     <div className="widget">
-      <h1>Sales report {status.from_month} to {status.to_month}</h1>
-      <p className="sub">
-        {status.months} months · <strong>{status.state.replaceAll("_", " ")}</strong>
-      </p>
-
-      <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label="Months read"
-        style={{ height: 8, borderRadius: 4, background: "var(--color-background-secondary, #8882)", overflow: "hidden", margin: "6px 0" }}>
-        <div style={{ width: `${percent}%`, height: "100%", background: "var(--color-text-info, #2563eb)", transition: "width 0.4s" }} />
-      </div>
-      <p className="sub" aria-live="polite">{status.current_step}{status.reason ? ` ${status.reason}` : ""}</p>
-      {status.error && <p className="error" role="alert">{status.error}</p>}
-
-      {status.state === "waiting_for_confirmation" && (
-        <div className="row">
-          <button className="primary" disabled={busy} onClick={() => act("confirm_report_size", { confirm: true })}>Run the {status.months}-month report</button>
-          <button disabled={busy} onClick={() => act("confirm_report_size", { confirm: false })}>Don't run it</button>
+      <SvgDefs />
+      <header className="hero compact">
+        <div className="head-row">
+          <div>
+            <div className="eyebrow"><span aria-hidden="true">◆</span> Stockroom · sales report {MOVING.has(status.state) && <span className="spinner" aria-label="Working" />}</div>
+            <h1>Sales report {status.from_month} → {status.to_month}</h1>
+            <p className="sub">{status.months} months · report {status.report_id.slice(0, 8)}</p>
+          </div>
+          <span className="spacer" />
+          <span className={`pill ${look.pill}`} style={{ background: "#fff" }}>{look.label}</span>
         </div>
-      )}
-      {status.state === "running" && (
-        <div className="row">
-          <button disabled={busy} onClick={() => act("cancel_sales_report", {})}>Cancel</button>
+        {r && (
+          <div className="minis">
+            <Mini label="Revenue" value={r.totals.revenue} format={compactMoney} />
+            <Mini label="Orders" value={r.totals.orders} format={count} />
+            <Mini label="Units" value={r.totals.units} format={count} />
+            {r.best_month && <div className="mini"><div className="k">Best month</div><div className="v">{r.best_month}</div></div>}
+          </div>
+        )}
+      </header>
+
+      <Card title="Progress" icon="⏱" action={<span className="tiny">{monthsRead} of {status.months} months read</span>}>
+        <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label="Months read">
+          <span style={{ width: `${percent}%`, background: status.state === "failed" || status.state === "cancelled" ? "var(--bad)" : "var(--brand-grad)" }} />
         </div>
-      )}
-      {actionError && <p className="error" role="alert">{actionError}</p>}
+        <p className="sub" aria-live="polite" style={{ marginTop: 8 }}>{status.current_step}{status.reason ? ` ${status.reason}` : ""}</p>
+        {status.error && <p className="error" role="alert">{status.error}</p>}
+
+        {status.state === "waiting_for_confirmation" && (
+          <div className="row">
+            <button type="button" className="primary" disabled={busy} onClick={() => void act("confirm_report_size", { confirm: true })}>Run the {status.months}-month report</button>
+            <button type="button" disabled={busy} onClick={() => void act("confirm_report_size", { confirm: false })}>Don't run it</button>
+          </div>
+        )}
+        {status.state === "running" && (
+          <div className="row">
+            <button type="button" disabled={busy} onClick={() => void act("cancel_sales_report", {})}>Cancel</button>
+          </div>
+        )}
+        {actionError && <p className="error" role="alert">{actionError}</p>}
+      </Card>
 
       {r && (
-        <>
-          <p>
-            <strong>{money(r.totals.revenue)}</strong> from {r.totals.orders} orders ({r.totals.units} units). Best month: {r.best_month ?? "none"}.
-          </p>
-          <table>
-            <caption className="sub">Top products</caption>
-            <thead><tr><th scope="col">Product</th><th scope="col" className="num">Units</th><th scope="col" className="num">Revenue</th></tr></thead>
-            <tbody>
-              {r.top_products.slice(0, 5).map((p) => (
-                <tr key={p.name}><td>{p.name}</td><td className="num">{p.units}</td><td className="num">{money(p.revenue)}</td></tr>
-              ))}
-            </tbody>
-          </table>
-          <table>
-            <caption className="sub">Top customers</caption>
-            <thead><tr><th scope="col">Customer</th><th scope="col" className="num">Orders</th><th scope="col" className="num">Revenue</th></tr></thead>
-            <tbody>
-              {r.top_customers.slice(0, 5).map((c) => (
-                <tr key={c.name}><td>{c.name}</td><td className="num">{c.orders}</td><td className="num">{money(c.revenue)}</td></tr>
-              ))}
-            </tbody>
-          </table>
-          {r.partial && <p className="sub">Some months had over 500 products or customers, so these lists may be incomplete.</p>}
-        </>
+        <div className="grid" style={{ marginTop: 12 }}>
+          {r.by_month.length > 1 && (
+            <Card title="Revenue by month" icon="📈" span={12}>
+              <TrendChart points={r.by_month.map((m) => ({ label: m.month, current: m.revenue, previous: null }))} currentLabel="Revenue" format={compactMoney} />
+            </Card>
+          )}
+          <Card title="Top products" icon="📦" span={6} delay={60}>
+            {r.top_products.length === 0 ? <Empty glyph="📦" title="No products sold" /> : <BarList rows={r.top_products.slice(0, 5).map((p) => ({ name: p.name, value: p.revenue, share: p.revenue / (r.totals.revenue || 1), detail: `${count(p.units)} units` }))} format={compactMoney} />}
+          </Card>
+          <Card title="Top customers" icon="🏪" span={6} delay={120}>
+            {r.top_customers.length === 0 ? <Empty glyph="🏪" title="No customers yet" /> : <BarList rows={r.top_customers.slice(0, 5).map((c) => ({ name: c.name, value: c.revenue, share: c.revenue / (r.totals.revenue || 1), detail: `${count(c.orders)} orders` }))} format={compactMoney} />}
+          </Card>
+          {r.partial && <p className="tiny span-12">Some months had over 500 products or customers, so these lists may be incomplete.</p>}
+        </div>
       )}
     </div>
   );
 }
+
+/** How each report state looks: a coloured pill and a plain label. */
+const STATE_LOOK: Record<string, { pill: string; label: string }> = {
+  waiting_for_confirmation: { pill: "warn", label: "Needs your OK" },
+  running: { pill: "info", label: "Running" },
+  publishing: { pill: "info", label: "Publishing" },
+  waiting_for_approval: { pill: "warn", label: "Waiting for approval" },
+  completed: { pill: "good", label: "✓ Ready" },
+  published: { pill: "good", label: "✓ Published" },
+  cancelled: { pill: "neutral", label: "Cancelled" },
+  declined: { pill: "neutral", label: "Not run" },
+  failed: { pill: "bad", label: "Failed" },
+};
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

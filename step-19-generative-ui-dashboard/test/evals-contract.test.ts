@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import dashboardSet from "../evals/dashboard-cases.json";
 import evalSet from "../evals/tool-cases.json";
 import { connect, rpc, uniqueEmail } from "./helpers";
 
@@ -61,7 +62,8 @@ describe("the eval set matches the server's real tools", () => {
 
   it("every tool with a widget is covered by at least one case", () => {
     const withWidget = [...tools.values()].filter((t) => t._meta?.ui?.resourceUri).map((t) => t.name);
-    const covered = new Set(cases.filter((c) => c.widget).map((c) => c.tool));
+    // Step 19: across both sets, since the dashboard tool is covered by the dashboard set.
+    const covered = new Set([...cases, ...(dashboardSet.cases as EvalCase[])].filter((c) => c.widget).map((c) => c.tool));
     expect(withWidget.filter((name) => !covered.has(name))).toEqual([]);
   });
 
@@ -72,6 +74,44 @@ describe("the eval set matches the server's real tools", () => {
       for (const name of [c.tool, ...(c.acceptable ?? [])]) {
         expect(tools.get(name)?.annotations?.readOnlyHint, `${c.id}: ${name} is not read-only`).toBe(true);
       }
+    }
+  });
+});
+
+// Step 19: the dashboard eval set (evals/dashboard-cases.json, `npm run evals -- --set dashboard`).
+
+const dashboardCases = dashboardSet.cases as (EvalCase & { includes?: Record<string, unknown[]> })[];
+
+describe("the dashboard eval set matches the server's real tools", () => {
+  it("has 20 cases with unique ids, and some that should NOT build a dashboard", () => {
+    expect(dashboardCases).toHaveLength(20);
+    expect(new Set(dashboardCases.map((c) => c.id)).size).toBe(20);
+    expect(dashboardCases.filter((c) => c.tool === "show_sales_dashboard").length).toBeGreaterThanOrEqual(14);
+    expect(dashboardCases.filter((c) => c.tool !== "show_sales_dashboard").length).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(dashboardCases.map((c) => [c.id, c] as const))("%s names a real tool, arguments, enum values and panels", (_id, c) => {
+    const tool = tools.get(c.tool);
+    expect(tool, `${c.id}: no tool named ${c.tool}`).toBeDefined();
+    for (const alt of c.acceptable ?? []) expect(tools.has(alt), `${c.id}: acceptable tool ${alt} does not exist`).toBe(true);
+    const properties = tool!.inputSchema.properties ?? {};
+    for (const [key, value] of Object.entries(c.args)) {
+      expect(Object.keys(properties), `${c.id}: ${c.tool} has no argument ${key}`).toContain(key);
+      const allowed = properties[key].enum;
+      if (allowed) expect(allowed, `${c.id}: ${key}=${String(value)} is not one of ${c.tool}'s values`).toContain(value);
+    }
+    for (const [key, values] of Object.entries(c.includes ?? {})) {
+      const items = (properties[key] as { items?: { enum?: unknown[] } } | undefined)?.items?.enum;
+      expect(items, `${c.id}: ${c.tool}.${key} is not an array of named values`).toBeDefined();
+      for (const v of values) expect(items, `${c.id}: ${String(v)} is not a ${key} value`).toContain(v);
+      expect(values.length).toBeLessThanOrEqual(6);
+    }
+    if (c.widget) expect(tool!._meta?.ui?.resourceUri).toBe(c.widget);
+  });
+
+  it("the live dashboard cases only name read-only tools", () => {
+    for (const c of dashboardCases.filter((c) => c.live)) {
+      for (const name of [c.tool, ...(c.acceptable ?? [])]) expect(tools.get(name)?.annotations?.readOnlyHint, `${c.id}: ${name}`).toBe(true);
     }
   });
 });

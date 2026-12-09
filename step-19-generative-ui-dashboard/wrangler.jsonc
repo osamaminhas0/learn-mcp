@@ -192,6 +192,10 @@
     // order or setting from production is in it. Secrets are set per environment
     // with `wrangler secret put NAME --env staging`.
     "staging": {
+      // No cron on staging: account 2 allows 5 cron triggers on the free plan, and
+      // production needs the outbox sweep more (DEPLOYMENT.md). Staging events are
+      // still sent at once; only the re-send of a lost event does not run here.
+      "triggers": { "crons": [] },
       "d1_databases": [
         {
           "binding": "AUTH_DB",

@@ -4,7 +4,7 @@ Load this only while writing the "What matters" part of a review.
 
 ## Revenue
 
-- [ ] The month's revenue, orders and units, from `get_sales_summary` (group_by month).
+- [ ] The month's revenue, orders and units, from `show_sales_dashboard` (the kpis panel; `get_sales_summary` group_by month on an older server).
 - [ ] The change from last month, as a percentage: (this - last) / last x 100, rounded to a whole number. If last month had no sales, say "no sales last month" instead of a percentage.
 - [ ] Against the playbook's monthly target, if the company has one: "x% of target".
 
@@ -21,7 +21,7 @@ Load this only while writing the "What matters" part of a review.
 
 ## Charts and tables
 
-- Show the month-by-month chart (from `get_sales_summary` group_by month) and the orders table (from `list_orders`). Do not show more than two widgets: the summary text carries the rest.
+- Show ONE dashboard (`show_sales_dashboard`) with the review panels, and the orders table (`list_orders`) only if asked. Do not show more than two widgets: the summary text carries the rest.
 - In hosts without MCP Apps, the tools' text answers are enough; do not draw ASCII charts.
 
 ## Tone
