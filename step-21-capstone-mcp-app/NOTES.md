@@ -233,19 +233,23 @@ All companies share one deployment; a new client is a new company, not a new ser
 
 ## Required reading
 
-_My paragraph: which service I would sell first, to whom, and at what price per result._
+I would first sell an inventory setup service to small retailers. Instead of selling software features, I would offer a clear result: their products and suppliers loaded, staff trained, and five acceptance tests passed. My proposed price is PKR 40,000 per completed setup, with optional ongoing support at PKR 15,000 per month.
 
 ## Demo and defence videos
 
 - Demo video: _pending_
 - Defence video: _pending_
 
-## Reflection
+## What I built
+I built Stockroom Inventory to manage stock, suppliers, and purchase orders through Claude and ChatGPT.
+The app shows stock tables, reorder forms, purchase-order cards, and a dashboard.
+Each company has separate data, with different permissions for staff and managers.
+I also added CSV imports, a purchase-order approval workflow, and supplier-terms search.
 
-_My three lines: what I learned, what was hard and how I got past it, and what I will learn next on my own._
-1- how to add value to my product so it can compete in live market.
-2- deciding which feature add more or not
-3- try to study more so i can make more valuable and competitive products.
+## Reflection
+I learned that a product becomes valuable when it solves a clear customer problem.
+Choosing which features to include was difficult; focusing on the client’s needs helped me decide.
+Next, I want to learn more about pricing and using customer feedback to improve my products.
 
 ## Practice 
 1 B, 2 C, 3 A, 4 D, 5 A, 6 B, 7 C, 8 D, 9 D, 10 A

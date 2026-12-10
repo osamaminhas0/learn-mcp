@@ -83,3 +83,30 @@ Five tests in the shop's words. The wording below is a draft from the discovery 
 | 3 | "When the delivery comes, the stock goes up by itself." | Manager confirms the delivery; the stock table shows the new quantity | _passed / failed_ |
 | 4 | "I can paste my shelf count and it tells me which lines were wrong." | Paste a count with one unknown SKU; the import shows the bad row and its reason | _passed / failed_ |
 | 5 | "It tells me Karachi Grains' return rule, or says it doesn't know." | Ask about returns; the answer cites the rule; an off-topic question gets "couldn't find" | _passed / failed_ |
+
+## Interview — answers
+The shop currently tracks stock in a register and uses WhatsApp for supplier orders. Low-stock items are sometimes noticed too late, which leads to missed sales. The owner approves purchases and follows up on late deliveries.
+
+Stock is counted weekly, and supplier prices and return rules are usually kept in WhatsApp messages. Staff need access to stock information, while purchasing approval should stay with the owner. Their main priority is knowing what needs reordering without checking everything manually.
+
+## Proposal
+Stockroom Inventory will help the shop check stock, prepare purchase orders, record deliveries, import stock counts, and find supplier rules. Accounting, multiple warehouses, and sending real supplier messages are outside the initial scope.
+
+## Price and feedback
+The proposed price is PKR 40,000 for setup and PKR 15,000 per month for support.
+
+Sample client response: “I would try a demo first. The monthly fee would make sense if it reduces stock mistakes and saves time.”
+
+## Demo feedback 
+“The stock table and reorder form are useful. I need a clearer explanation of the order statuses and some help with my first CSV import.”
+
+Suggested follow-up: explain the approval process and provide a small CSV example. The demo must clarify that “sent” records an order internally; it does not send a real supplier message.
+
+## Acceptance test results
+These require the client to try the app.
+
+1. Low-stock results match the shop’s records — Pending.
+2. Staff can draft orders, but only managers can approve — Pending.
+3. Confirming a sent order’s delivery updates stock — Pending.
+4. CSV imports report invalid rows with reasons — Pending.
+5. Supplier answers cite the relevant rule or abstain — Pending.
