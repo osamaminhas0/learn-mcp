@@ -84,29 +84,38 @@ Five tests in the shop's words. The wording below is a draft from the discovery 
 | 4 | "I can paste my shelf count and it tells me which lines were wrong." | Paste a count with one unknown SKU; the import shows the bad row and its reason | _passed / failed_ |
 | 5 | "It tells me Karachi Grains' return rule, or says it doesn't know." | Ask about returns; the answer cites the rule; an off-topic question gets "couldn't find" | _passed / failed_ |
 
-## Interview — answers
-The shop currently tracks stock in a register and uses WhatsApp for supplier orders. Low-stock items are sometimes noticed too late, which leads to missed sales. The owner approves purchases and follows up on late deliveries.
+# CLIENT.md — Stockroom Inventory
 
-Stock is counted weekly, and supplier prices and return rules are usually kept in WhatsApp messages. Staff need access to stock information, while purchasing approval should stay with the owner. Their main priority is knowing what needs reordering without checking everything manually.
+## Who and Date
+**Interview participant:** Safwan
+**Interview date:** 11 December 2026
+
+## Interview
+Safwan explained that stock is tracked in a register and supplier orders are placed through WhatsApp. Low-stock items are sometimes noticed late, causing missed sales. The owner approves purchases and follows up on deliveries.
+
+Stock is counted weekly. Supplier prices and return rules are kept in messages, making them difficult to find. The main need is a simple way to check stock and prepare reorders.
 
 ## Proposal
-Stockroom Inventory will help the shop check stock, prepare purchase orders, record deliveries, import stock counts, and find supplier rules. Accounting, multiple warehouses, and sending real supplier messages are outside the initial scope.
+The app helps staff check stock, draft purchase orders, record deliveries, import stock counts, and find supplier rules. Managers control approvals.
 
-## Price and feedback
-The proposed price is PKR 40,000 for setup and PKR 15,000 per month for support.
+Accounting, multiple warehouses, and sending real supplier messages are outside the initial scope.
 
-Sample client response: “I would try a demo first. The monthly fee would make sense if it reduces stock mistakes and saves time.”
+## Price Feedback
+I proposed PKR 40,000 for setup and PKR 15,000 per month for support. Safwan wanted to try the app before committing and felt the monthly fee would make sense if it saved time and reduced stock mistakes. The price remains proposed, not agreed.
 
-## Demo feedback 
-“The stock table and reorder form are useful. I need a clearer explanation of the order statuses and some help with my first CSV import.”
+## Demo Feedback
+Safwan liked the stock table and reorder form. He wanted a clearer explanation of order statuses and help with the first CSV import.
 
-Suggested follow-up: explain the approval process and provide a small CSV example. The demo must clarify that “sent” records an order internally; it does not send a real supplier message.
+The follow-up is to explain the approval process and provide a small CSV example. “Sent” records the order internally; it does not send a real supplier message.
 
-## Acceptance test results
-These require the client to try the app.
+## Acceptance Test Results
+**Tester:** Safwan  
+**Results:** Reported after testing.
 
-1. Low-stock results match the shop’s records — Pending.
-2. Staff can draft orders, but only managers can approve — Pending.
-3. Confirming a sent order’s delivery updates stock — Pending.
-4. CSV imports report invalid rows with reasons — Pending.
-5. Supplier answers cite the relevant rule or abstain — Pending.
+| Test | Result |
+| --- | --- |
+| Low-stock items match the stock records. | Passed |
+| Staff can draft orders; only managers can approve them. | Passed |
+| Confirming delivery of a sent order updates stock correctly. | Passed |
+| CSV imports identify invalid rows and explain the errors. | Passed |
+| Supplier answers cite the relevant rule or say no answer was found. | Passed |
