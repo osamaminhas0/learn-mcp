@@ -1,0 +1,30 @@
+{
+  "about": "The 25 eval prompts for Stockroom Inventory: what a stockroom worker (S) and a manager (M) actually ask. Each names the tool a good assistant calls first; 'also' lists acceptable alternatives. The manual pass (evals/MANUAL-PASS.md) is graded from the audit log against this file; test/evals-contract.test.ts fails if a prompt is missing from the sheet or names a tool the server doesn't have.",
+  "cases": [
+    { "id": "S01", "role": "staff", "prompt": "What do we have in stock right now?", "expect": "show_stock" },
+    { "id": "S02", "role": "staff", "prompt": "Which items are running low?", "expect": "show_stock", "also": ["show_inventory_dashboard"] },
+    { "id": "S03", "role": "staff", "prompt": "Who do we buy cooking oil from, and at what price?", "expect": "list_suppliers" },
+    { "id": "S04", "role": "staff", "prompt": "I just counted the rice shelf: there are 9 bags.", "expect": "record_stock_movement" },
+    { "id": "S05", "role": "staff", "prompt": "Two bottles of oil broke while unloading, take them off the stock.", "expect": "record_stock_movement" },
+    { "id": "S06", "role": "staff", "prompt": "Let's reorder the low items.", "expect": "open_reorder_form" },
+    { "id": "S07", "role": "staff", "prompt": "Order 40 bags of rice from Karachi Grains.", "expect": "create_purchase_order" },
+    { "id": "S08", "role": "staff", "prompt": "What's happening with our purchase orders?", "expect": "list_purchase_orders" },
+    { "id": "S09", "role": "staff", "prompt": "Please load this week's shelf count:\nsku,counted\nRICE-5KG,9\nTEA-500,58\nOIL-1L,10", "expect": "import_csv" },
+    { "id": "S10", "role": "staff", "prompt": "How did that import go? Did any rows fail?", "expect": "get_import_status" },
+    { "id": "S11", "role": "staff", "prompt": "If we order only 10 bags of rice from Karachi Grains, do they charge extra?", "expect": "search_supplier_terms" },
+    { "id": "S12", "role": "staff", "prompt": "Can we send back tea cartons we already opened?", "expect": "search_supplier_terms" },
+    { "id": "M01", "role": "manager", "prompt": "Give me an overview of the stockroom.", "expect": "show_inventory_dashboard" },
+    { "id": "M02", "role": "manager", "prompt": "Which purchase orders are waiting for my approval?", "expect": "list_purchase_orders", "also": ["show_inventory_dashboard"] },
+    { "id": "M03", "role": "manager", "prompt": "Approve the rice order that's waiting.", "expect": "approve_purchase_order", "also": ["list_purchase_orders"] },
+    { "id": "M04", "role": "manager", "prompt": "Show me that order in full.", "expect": "get_purchase_order" },
+    { "id": "M05", "role": "manager", "prompt": "The rice delivery for that order just arrived, all of it.", "expect": "confirm_delivery" },
+    { "id": "M06", "role": "manager", "prompt": "Cancel the oil order, the supplier is closed for Eid.", "expect": "cancel_purchase_order", "also": ["list_purchase_orders"] },
+    { "id": "M07", "role": "manager", "prompt": "Karachi Grains sent a new price list, please load it:\nsku,unit_price\nRICE-5KG,1180\nOIL-1L,595", "expect": "import_csv" },
+    { "id": "M08", "role": "manager", "prompt": "Save these terms for Lahore Tea House:\n1. Orders above 20 cartons get free delivery.\n2. Payment within 15 days of the invoice.", "expect": "add_supplier_document" },
+    { "id": "M09", "role": "manager", "prompt": "Which deliveries are late?", "expect": "show_inventory_dashboard", "also": ["list_purchase_orders"] },
+    { "id": "M10", "role": "manager", "prompt": "Remind me about a late delivery after 5 days instead of 3.", "expect": "update_company_settings" },
+    { "id": "M11", "role": "manager", "prompt": "Who has access to our stockroom app?", "expect": "list_company_members" },
+    { "id": "M12", "role": "manager", "prompt": "Add ayesha@example.com to the team as staff.", "expect": "invite_member" },
+    { "id": "M13", "role": "manager", "prompt": "Who changed things in the system today?", "expect": "list_audit_log" }
+  ]
+}

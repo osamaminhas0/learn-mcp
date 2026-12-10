@@ -1,0 +1,22 @@
+{
+  "about": "The retrieval question set for search_supplier_terms (book lesson 19.16). Each question is asked against one company's supplier terms (terms/*.md) and must return its expected rule in the top three, or abstain when expect is \"abstain\". Questions use a shopkeeper's own words, not the terms' words, so they measure meaning rather than word overlap. npm run eval:retrieval runs it with bge-m3; CI runs it with the offline test embedder and fails if a number drops below evals/baseline.json.",
+  "documentsDir": "terms",
+  "questions": [
+    { "id": "t-1", "question": "If I only need 10 bags of rice from Karachi Grains, will they charge extra?", "expect": { "document": "karachi-grains-terms", "line": 1 } },
+    { "id": "t-2", "question": "How long does the rice supplier take to deliver after I order?", "expect": { "document": "karachi-grains-terms", "line": 2 } },
+    { "id": "t-3", "question": "Do we pay for transport on a small grain order?", "expect": { "document": "karachi-grains-terms", "line": 3 } },
+    { "id": "t-4", "question": "How many days do we have to pay the grain supplier's bill?", "expect": { "document": "karachi-grains-terms", "line": 4 } },
+    { "id": "t-5", "question": "Some rice sacks came in soaked. What do we have to do to get them replaced?", "expect": { "document": "karachi-grains-terms", "line": 5 } },
+    { "id": "t-6", "question": "Can we send back rice we haven't opened?", "expect": { "document": "karachi-grains-terms", "line": 6 } },
+    { "id": "t-7", "question": "Can I still stop an order of oil after it has left their warehouse?", "expect": { "document": "karachi-grains-terms", "line": 8 } },
+    { "id": "t-8", "question": "Can I order just 5 packs of tea?", "expect": { "document": "lahore-tea-terms", "line": 1 } },
+    { "id": "t-9", "question": "Which days of the week does the tea supplier ship?", "expect": { "document": "lahore-tea-terms", "line": 2 } },
+    { "id": "t-10", "question": "We are new with the tea company. Can we get credit straight away?", "expect": { "document": "lahore-tea-terms", "line": 3 } },
+    { "id": "t-11", "question": "Is there any discount if we buy a lot of tea at once?", "expect": { "document": "lahore-tea-terms", "line": 4 } },
+    { "id": "t-12", "question": "The tea arrived already expired. What can we do?", "expect": { "document": "lahore-tea-terms", "line": 5 } },
+    { "id": "off-1", "question": "What is the weather forecast for Karachi tomorrow?", "expect": "abstain" },
+    { "id": "off-2", "question": "How do I reset my email password?", "expect": "abstain" },
+    { "id": "off-3", "question": "Who won the cricket match last night?", "expect": "abstain" },
+    { "id": "off-4", "question": "What salary should I pay a new shop assistant?", "expect": "abstain" }
+  ]
+}

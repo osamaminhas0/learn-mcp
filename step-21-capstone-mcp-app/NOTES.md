@@ -1,0 +1,210 @@
+# Step 21: Stockroom Inventory (capstone)
+
+**Live `/mcp` URL:** _not deployed yet_ (will be `https://learn-mcp-step-21.osama-minhas-3.workers.dev/mcp`)
+**Staging:** _not deployed yet_ (will be `learn-mcp-step-21-staging`)
+
+Stockroom Inventory is Stockroom's next product: an inventory and purchasing app for small distributors and retailers. Staff run the stockroom by asking Claude or ChatGPT, and the right screen appears in the chat. It is a new product, not the sales assistant from steps 1 to 20: it starts from a copy of step 20 (with the 2026-12-10 audit fixes merged in) for the auth, tenant, widget-build, security and test plumbing, and replaces all the sales code.
+
+## Agreed design (2026-12-10)
+
+### Tenants and roles
+
+- **Companies (tenants):** Better Auth organizations, as in step 4. The company comes only from the verified token; no tool takes a company or user ID.
+- **Roles:** `staff` and `manager` (plus the organization `owner`, who counts as a manager).
+  - Staff: look up stock, record stock movements, draft purchase orders, start imports, search supplier terms.
+  - Manager: everything staff can do, plus approve and cancel purchase orders, confirm deliveries against a PO, add supplier documents, manage members and read the audit log.
+- **Tier:** shared tables with row-level security only. The enterprise tier is left out (see below).
+- **Authority:** membership and role are re-checked in the database on every request, and again before each consequential step of background work (each imported row, each Workflow step that writes or sends).
+
+### Data model (Neon, 3NF, every table has `org_id` and forced RLS)
+
+| Table | Holds | Notes |
+| --- | --- | --- |
+| `products` | SKU, name, unit, reorder point, reorder quantity, unit cost | SKU unique per company |
+| `suppliers` | name, email, lead time in days | |
+| `supplier_prices` | which supplier sells which product, at what price | append-only; the current price is the newest row |
+| `stock_movements` | every change in stock: receipt, sale, adjustment, count | append-only; quantity signed |
+| `stock_on_hand` (view) | current stock per product | the sum of movements, so stock is never stored twice |
+| `purchase_orders` + `purchase_order_events` | supplier, reference, requested by, note; each status change (`pending_approval`, `approved`, `sent`, `received`, `cancelled`) is a new event row | the reference is fixed by what is ordered, for idempotent retries; the status is the newest event (`purchase_order_status` view), so the connector needs no UPDATE right |
+| `purchase_order_lines` | product, quantity, unit price | |
+| `supplier_documents` + `supplier_passages` | supplier terms, return rules, catalog text, and their bge-m3 embeddings | pgvector, same RLS |
+| `imports` + `import_rows` | CSV import runs and each row's outcome | `done`, `failed` (with a reason) or `refused` |
+| `po_reminders` | reminders the PO Workflow sent | |
+| `supplier_outbox` | the "sent to supplier" record of an approved PO | no real email is sent |
+| `audit_log` | who did what, append-only, no arguments stored | from step 16 |
+
+### Tools (annotations in brackets)
+
+| Tool | Who | What | Screen |
+| --- | --- | --- | --- |
+| `show_stock` | staff | stock on hand, filter by low stock or search | stock table |
+| `open_reorder_form` | staff | the reorder form for low-stock products, suggested quantities filled in | reorder form |
+| `create_purchase_order` | staff | a PO from the form or chat, status `pending_approval` | PO card |
+| `get_purchase_order` | staff [read-only] | one PO with its lines, status and history | PO card |
+| `list_purchase_orders` | staff [read-only] | POs by status | |
+| `approve_purchase_order` | manager | approves and starts the approval Workflow | PO card |
+| `cancel_purchase_order` | manager [destructive, confirmed by elicitation] | cancels, decided in the database under an advisory lock | PO card |
+| `confirm_delivery` | manager | records the receipt as stock movements and wakes the Workflow | PO card |
+| `record_stock_movement` | staff | an adjustment or count, with a reason | |
+| `list_suppliers` | staff [read-only] | suppliers and what they sell | |
+| `show_inventory_dashboard` | manager [read-only] | KPIs: stock value, items below reorder point, open POs, late deliveries | KPI dashboard |
+| `import_csv` | staff (stock count), manager (price list) | queues a stock count or a supplier's price list; prices are money, so a price list is a manager's import | |
+| `get_import_status` | staff [read-only] | progress and each failed row's reason | |
+| `search_supplier_terms` | staff [read-only] | search by meaning, cites document and line or abstains | |
+| `add_supplier_document` | manager | stores and embeds a supplier document | |
+| `list_company_members`, `invite_member`, `remove_member` | manager | members, from step 4 | |
+| `list_audit_log` | manager [read-only] | the audit log, from step 16 | |
+| `list_my_companies`, `get_company_settings`, `update_company_settings` | staff / manager [settings change destructive, confirmed] | the caller's company, currency and late-delivery reminder days | |
+
+Every list result is paginated and summarized. Every row shown to the model carries its ID, so two products or suppliers with the same name are never merged (the lesson of audit finding F).
+
+### Screens (MCP Apps widgets, React)
+
+- **Stock table:** stock on hand, low-stock rows highlighted, a "reorder" action.
+- **Reorder form:** low-stock products with suggested quantities and suppliers; submit calls `create_purchase_order`.
+- **PO card:** one purchase order, its status timeline and the actions the caller's role allows.
+- **KPI dashboard:** stock value, items below reorder point, open and late POs.
+
+The pages hold no data and use versioned `ui://stockroom-inventory/v1/...` URIs, as in steps 9 and 19.
+
+### Extras chosen
+
+| Extra | The client's need | Why something simpler isn't enough | Running cost |
+| --- | --- | --- | --- |
+| **Workflows: PO approval** | A manager approves a PO, it is sent to the supplier, then the shop waits days for the delivery and needs reminders when it is late. | A tool call can't wait days, and a cron job would have to rebuild each PO's state. A Workflow keeps each PO's steps, retries and waits (`waitForEvent` for the delivery, `step.sleep` between reminders), and re-checks the approver's authority before sending. | Included in Workers Free at demo scale; on Workers Paid it is part of the $5 a month base plan at a shop's volume (a few POs a day). |
+| **Queues: CSV import** | Staff upload a stock count or a supplier's price list with hundreds of rows. | One tool call would time out and lose everything on one bad row. A queue processes rows in batches, retries only unexpected errors, reports each bad row's reason and sends repeated failures to a dead-letter queue. | Included in Workers Free at demo scale; a weekly count is a few thousand operations a month. |
+| **Search by meaning (pgvector)** | Staff ask "can we return damaged cartons to this supplier?" and need the answer from the supplier's terms, with the line it comes from. | Keyword search misses paraphrases ("broken boxes"). pgvector in the same Neon tables keeps the same RLS, and the search cites or abstains, measured by a retrieval question set in CI. | Workers AI `bge-m3` embeddings are within the free daily allowance at this volume; storage is a few MB in Neon. |
+
+### Extras left out
+
+- **Reference data and starter prompts:** supplier terms are searched by meaning instead; prompts are rarely used by clients now.
+- **Company sign-in (SSO):** small shops sign in with email; none of them has an identity provider.
+- **Enterprise tier:** no customer requires a dedicated database; shared tables with RLS meet the need.
+- **Fast, slightly stale data (KV):** used only for per-company settings already in the base; no extra catalog cache is needed at this size.
+- **Know-how (Skills):** the reorder logic lives in `open_reorder_form`'s suggestions; a skill adds nothing a small shop needs yet.
+- **Consistent per-user state (Durable Objects):** a PO is created in one call from the reorder form, so no draft spans messages. The step 11 rate limiter stays, as a security control, not as this extra.
+- **Long-running work (Tasks):** no report runs long enough to need one.
+- **Events:** clients don't yet show events to users; the PO card shows the status instead.
+- **Self-serve plans and billing:** Inventory is sold as an add-on to the existing Stockroom subscription and invoiced, so no Stripe checkout is built here.
+- **Directory listing:** sold directly to existing Stockroom customers, so no directory submission is needed.
+
+### Resources (Cloudflare account 3, new Neon project)
+
+- Workers `learn-mcp-step-21` and `learn-mcp-step-21-staging`.
+- D1 sign-in databases `learn-mcp-step-21-auth` and `learn-mcp-step-21-staging-auth`.
+- Neon project `stockroom-inventory` with branches `production` and `staging`, each behind its own Hyperdrive config (query caching off).
+- KV namespaces for per-company settings (production and staging).
+- Queues `learn-mcp-step-21-imports` and its dead-letter queue (and the staging pair).
+- Workflow `learn-mcp-step-21-po-approval` (and the staging one).
+- CI: `.github/workflows/step-21.yml`.
+
+### Who does what
+
+- **Claude:** the code, tests, evals, resources, deploys, SECURITY.md, ARCHITECTURE.md and the technical parts of NOTES.md and CLIENT.md, plus the interview questions for the client.
+- **Me:** the interview with a real shop, the screenshots, the demo and defence videos, the practice questions, the required-reading paragraph and the Reflection.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    C[Claude / Claude Desktop]
+    G[ChatGPT]
+  end
+  C & G -->|Streamable HTTP, bearer token| W
+  subgraph W[Worker learn-mcp-step-21]
+    I[index.ts: /mcp, OAuth, queue consumers] --> T[tenant.ts: company, user, role from token + D1]
+    T --> S[server.ts: 25 tools, scopes, rate limit, audit, confirmations]
+    S --> F[feature modules: inventory, purchase-orders, dashboard, imports, supplier-terms, settings, members]
+    F --> DB[db.ts forTenant: BEGIN + set_config app.tenant_id]
+  end
+  T --> D1[(D1: Better Auth users, orgs, members)]
+  S --> DO[(Durable Object UserState: rate limits)]
+  F --> KV[(KV: per-company settings)]
+  DB -->|Hyperdrive, caching off| N[(Neon stockroom-inventory: forced RLS, pgvector)]
+  F -->|sendBatch| Q[[Queue imports]] -->|consumer, re-checks role per row| F
+  Q -->|3 failures| DLQ[[imports-dlq: rows marked failed]]
+  S -->|approve| WF[[Workflow po-approval: cool-off, re-check approver, send, wait for delivery, reminders]]
+  WF --> F
+  F -->|embed| AI[Workers AI bge-m3]
+  S -.->|ui:// widgets| UI[React widgets: stock table, reorder form, PO card, KPI dashboard]
+```
+
+The boundaries are written down in [ARCHITECTURE.md](ARCHITECTURE.md) (rules R1 to R7, checked in CI by `scripts/check-architecture.sh`), and the threat model in [SECURITY.md](SECURITY.md).
+
+## Evaluation results
+
+**Automated (every push, `.github/workflows/step-21.yml`):** typecheck, architecture check, 191 tests in 17 files in the Workers runtime against a real Postgres with forced RLS (2026-12-10), including the cross-tenant suite (`test/tenancy/cross-tenant.test.ts`), the Workflow, queue and search tests, and the retrieval question set with the offline test embedder.
+
+**Retrieval (supplier terms), measured with the real bge-m3 on 2026-12-10** (`npm run eval:retrieval`, 12 answerable questions, 4 off-topic):
+
+| Measure | Result |
+| --- | --- |
+| Right passage in the top three | 10 of 12 |
+| Right passage first | 7 of 12 |
+| Off-topic questions correctly abstained | 4 of 4 (highest off-topic score 0.549) |
+| Answerable questions wrongly abstained | 1 of 12 (t-7, 0.506) |
+| Threshold | 0.55, chosen from the sweep in `evals/retrieval-sweep-bge-m3.txt`: it leans to abstaining, because a wrong supplier rule costs more than "I couldn't find it" |
+
+t-6 is ambiguous across suppliers (both have a minimum-order rule); passing the `supplier` argument fixes it, and the tool description tells the model to.
+
+**Tool choice (the 25 prompts in `evals/cases.json`):** a manual pass in Claude and ChatGPT against staging, graded from the audit log; the table is in [evals/RESULTS.md](evals/RESULTS.md). _Pending: run after staging is deployed._ The release gate (`npm run release:gate`) then blocks production if staging's `tools/list` changes or the pass rate drops below 80 percent.
+
+## Setup steps for a new client
+
+All companies share one deployment; a new client is a new company, not a new server.
+
+1. The shop's manager signs up through the connector in Claude or ChatGPT (Settings → Connectors → Add custom connector, URL `https://learn-mcp-step-21.osama-minhas-3.workers.dev/mcp`). Their company is created with them as owner (manager).
+2. The manager invites staff by asking "add ayesha@example.com to the team" (`invite_member`); staff sign in the same way.
+3. Products, suppliers and opening stock: for a pilot, loaded with the seed script below from the shop's spreadsheet; after that, stock counts and price lists come in through `import_csv`.
+4. The manager pastes each supplier's terms ("save these terms for …", `add_supplier_document`).
+5. Settings: currency and how many days late a delivery may be before a reminder (`update_company_settings`).
+6. Acceptance: the five tests in CLIENT.md, run by the shop's own people.
+
+**Seeding a demo company** (after the user has signed up; check D1 first with `npx wrangler d1 execute learn-mcp-step-21-auth --remote --command "SELECT email FROM user"`): `npm run db:seed -- --production --email <their sign-in email>` loads the sample products, suppliers, prices, stock and the two supplier terms documents into that user's company.
+
+## Known limits and fallbacks
+
+- **No partial deliveries:** `confirm_delivery` receives the whole PO. A short delivery is recorded as a receipt plus a stock adjustment with a reason.
+- **Reorder points can't be edited from chat in v1;** they are set when products are loaded.
+- **The currency setting is a preference only;** prices stay in the currency they were loaded in (PKR in the demo).
+- **No email leaves the server:** "sent to the supplier" is a row in `supplier_outbox`; a real mail integration is a later phase with its own threat model.
+- **Supplier terms search** abstains below 0.55; a question that names two suppliers' rules may need the `supplier` argument (t-6 above).
+- **Widgets:** if a client doesn't show MCP Apps widgets, every tool also returns a plain text summary and structured content, so the answer still arrives as text.
+- **Elicitation:** clients without form elicitation get the two-call confirmation (a `confirmation_token` the model sends back after the user agrees).
+- **Tasks and Events** were not needed (see "Extras left out"); the PO card shows the Workflow's status instead of pushing events.
+
+## Demo script (three minutes)
+
+1. (0:00) Claude, signed in as the manager: "Give me an overview of the stockroom." → KPI dashboard: stock value, items below reorder point, open and late POs.
+2. (0:30) "Which items are running low? Let's reorder them." → reorder form with suggested quantities; submit → PO card, `pending_approval`.
+3. (1:00) "Approve it." → PO card shows approved; after the cool-off the Workflow sends it (status `sent`).
+4. (1:30) "Can we return damaged cartons to Karachi Grains?" → the rule, cited with document and line.
+5. (2:00) ChatGPT, signed in as the other company's user: "What do we have in stock?" → only their own stock; asking for the first company's PO ref gets "no such purchase order".
+6. (2:30) Paste a short stock count → `import_csv`, then "how did the import go?" → rows done and one failed row with its reason.
+
+## Price
+
+**Running costs** (Cloudflare and Neon list prices as of 2026-12; check before quoting):
+
+| Item | Free tier (pilot, 1 to 3 shops) | Production (up to about 20 shops) |
+| --- | --- | --- |
+| Cloudflare Workers, Queues, Workflows, Durable Objects, KV, D1, Hyperdrive | $0 (Workers Free) | $5 a month (Workers Paid base plan covers this volume) |
+| Workers AI (bge-m3 embeddings) | $0 (free daily allowance) | $0 to $1 a month |
+| Neon (one project, production and staging branches) | $0 (Free plan) | about $19 a month (Launch plan, usage-based) |
+| **Total** | **$0** | **about $25 a month, about $1.25 per shop at 20 shops** |
+
+**Proposed price** (to confirm with the client, see CLIENT.md): PKR 15,000 a month per shop for up to five users, plus a one-time setup of PKR 40,000 (loading products, suppliers, terms and the acceptance tests). At 20 shops the infrastructure is under 3 percent of revenue; the rest pays for support and changes.
+
+## Required reading
+
+_My paragraph: which service I would sell first, to whom, and at what price per result._
+
+## Demo and defence videos
+
+- Demo video: _pending_
+- Defence video: _pending_
+
+## Reflection
+
+_My three lines: what I learned, what was hard and how I got past it, and what I will learn next on my own._

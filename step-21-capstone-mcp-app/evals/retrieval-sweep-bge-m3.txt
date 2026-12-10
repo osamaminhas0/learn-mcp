@@ -1,0 +1,39 @@
+PASS  t-1    want karachi-grains-terms rule 1 top 3: karachi-grains-terms#1 0.668, karachi-grains-terms#3 0.563, lahore-tea-terms#4 0.545
+PASS  t-2    want karachi-grains-terms rule 2 top 3: karachi-grains-terms#2 0.629, lahore-tea-terms#2 0.619, karachi-grains-terms#1 0.609
+PASS  t-3    want karachi-grains-terms rule 3 top 3: karachi-grains-terms#1 0.684, karachi-grains-terms#3 0.593, karachi-grains-terms#8 0.590
+PASS  t-4    want karachi-grains-terms rule 4 top 3: karachi-grains-terms#4 0.610, lahore-tea-terms#3 0.609, lahore-tea-terms#7 0.572
+PASS  t-5    want karachi-grains-terms rule 5 top 3: karachi-grains-terms#5 0.602, karachi-grains-terms#1 0.493, lahore-tea-terms#5 0.473
+FAIL  t-6    want karachi-grains-terms rule 6 top 3: lahore-tea-terms#6 0.669, karachi-grains-terms#6 0.544, karachi-grains-terms#1 0.521
+FAIL  t-7    want karachi-grains-terms rule 8 top 3: lahore-tea-terms#6 0.520, karachi-grains-terms#1 0.507, karachi-grains-terms#8 0.506
+PASS  t-8    want lahore-tea-terms rule 1    top 3: lahore-tea-terms#1 0.706, karachi-grains-terms#1 0.592, lahore-tea-terms#5 0.541
+PASS  t-9    want lahore-tea-terms rule 2    top 3: lahore-tea-terms#2 0.627, lahore-tea-terms#1 0.592, lahore-tea-terms#5 0.580
+PASS  t-10   want lahore-tea-terms rule 3    top 3: lahore-tea-terms#5 0.575, lahore-tea-terms#1 0.570, lahore-tea-terms#3 0.570
+PASS  t-11   want lahore-tea-terms rule 4    top 3: lahore-tea-terms#1 0.647, lahore-tea-terms#4 0.611, lahore-tea-terms#5 0.572
+PASS  t-12   want lahore-tea-terms rule 5    top 3: lahore-tea-terms#5 0.691, lahore-tea-terms#1 0.585, karachi-grains-terms#5 0.558
+PASS  off-1  want abstain                    top 3: karachi-grains-terms#2 0.436, lahore-tea-terms#1 0.375, karachi-grains-terms#5 0.368
+PASS  off-2  want abstain                    top 3: lahore-tea-terms#7 0.549, lahore-tea-terms#6 0.491, karachi-grains-terms#6 0.444
+PASS  off-3  want abstain                    top 3: lahore-tea-terms#6 0.376, karachi-grains-terms#2 0.329, lahore-tea-terms#1 0.310
+PASS  off-4  want abstain                    top 3: lahore-tea-terms#3 0.519, lahore-tea-terms#7 0.496, karachi-grains-terms#1 0.481
+Found in top three: 10/12. First result right: 7/12. Correct abstentions: 4/4. Wrong abstentions: 1.
+threshold  found-top-3  correct-abstain  wrong-abstain
+    0.300        12/12              0/4              0
+    0.325        12/12              0/4              0
+    0.350        12/12              0/4              0
+    0.375        12/12              0/4              0
+    0.400        12/12              1/4              0
+    0.425        12/12              1/4              0
+    0.450        12/12              2/4              0
+    0.475        12/12              2/4              0
+    0.500        12/12              2/4              0
+    0.525        11/12              3/4              1
+    0.550        10/12              4/4              1
+    0.575         9/12              4/4              2
+    0.600         8/12              4/4              2
+    0.625         5/12              4/4              4
+    0.650         3/12              4/4              7
+    0.675         2/12              4/4              9
+    0.700         1/12              4/4             11
+    0.725         0/12              4/4             12
+    0.750         0/12              4/4             12
+    0.775         0/12              4/4             12
+    0.800         0/12              4/4             12

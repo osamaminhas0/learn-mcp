@@ -1,0 +1,139 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Stockroom Inventory (step 21, the capstone). Its own Worker, so deploying it
+  // never replaces an earlier step.
+  //
+  // THREE environments, none sharing data or secrets with another:
+  //   dev         your machine: `npm run dev` (local D1, KV, queues and Workflow
+  //               simulated by wrangler; Postgres from Docker)
+  //   staging     `npm run deploy:staging`  -> Worker learn-mcp-step-21-staging,
+  //               configured by "env.staging" at the bottom of this file
+  //   production  `npm run deploy:production` -> Worker learn-mcp-step-21, the
+  //               top level of this file
+  // Wrangler does NOT inherit bindings or vars into an environment, so env.staging
+  // repeats every one of them with staging's own IDs. A binding left out there
+  // would simply be missing in staging, never silently pointed at production.
+  //
+  // Cloudflare account 3 (subdomain osama-minhas-3). Every resource below is this
+  // step's own, made new for it; nothing is shared with step 20.
+  // The IDs marked REPLACE are placeholders until the resources are created.
+  "name": "learn-mcp-step-21",
+  "main": "src/index.ts",
+  // The day this step was created, in UTC. No nodejs_compat flag: Node.js
+  // compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-10",
+  // D1 holds auth data only: users, sessions, companies (organizations),
+  // memberships, OAuth clients and tokens. Business data lives in Neon Postgres,
+  // reached only through the HYPERDRIVE binding below.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-21-auth",
+      "database_id": "62aed79e-4ac3-4064-99ba-1e015a900d0f",
+      // `wrangler d1 migrations apply` reads the SQL files from here.
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Hyperdrive pools connections to Neon (project stockroom-inventory, branch
+  // production) as the app_connector role, with query caching OFF: a cache keyed
+  // on the SQL text can't see which company app.tenant_id names, so it could hand
+  // one company's rows to another. The Worker holds no connection string of its
+  // own. Locally, `wrangler dev` uses
+  // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE from the git-ignored .env.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "REPLACE-step-21-hyperdrive"
+    }
+  ],
+  // Per-company cache: settings, always under "org:<orgId>:..." keys built by
+  // tenantKey() in src/tenant.ts. KV may be up to a minute stale, which is why it
+  // only caches, and Neon stays the source of truth.
+  "kv_namespaces": [
+    {
+      "binding": "TENANT_KV",
+      "id": "98aebfb6c24146d79c16c103b41a8fbd"
+    }
+  ],
+  "vars": {
+    // The public URL of this Worker. It is the OAuth issuer, and BETTER_AUTH_URL + "/mcp"
+    // is the resource every access token is bound to. .dev.vars overrides it for local dev.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-21.osama-minhas-3.workers.dev",
+    // Which embedder to use: "bge-m3" (Workers AI, the real one) everywhere except
+    // the tests, which set "test" for a deterministic, offline stand-in (src/embed.ts).
+    "EMBEDDER": "bge-m3",
+    // How long the PO approval Workflow waits after an approval before sending
+    // the order, so a mistaken approval can still be cancelled (src/po-workflow.ts).
+    "PO_SEND_DELAY": "1 minute"
+  },
+  // Workers AI, for embeddings (@cf/baai/bge-m3, 1,024 numbers per text), used by
+  // the supplier-terms search.
+  "ai": {
+    "binding": "AI"
+  },
+  // The ID of the running Worker version, for the X-Stockroom-Release header and
+  // the log lines (src/release.ts), so a rollback is visible at once.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // One UserState object per user per company, named "org:<orgId>:user:<userId>"
+  // from the verified tenant context (src/user-state.ts): the per-user rate limits.
+  "durable_objects": {
+    "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // CSV imports (src/imports.ts): import_csv sends batches of up to 50 rows to
+  // the imports queue, and this same Worker consumes them. A batch that fails 3
+  // times goes to the dead-letter queue, whose consumer marks its rows failed so
+  // the import still finishes. Every message carries the tenant envelope.
+  "queues": {
+    "producers": [{ "binding": "IMPORT_QUEUE", "queue": "learn-mcp-step-21-imports" }],
+    "consumers": [
+      { "queue": "learn-mcp-step-21-imports", "max_batch_size": 5, "max_retries": 3, "dead_letter_queue": "learn-mcp-step-21-imports-dlq" },
+      { "queue": "learn-mcp-step-21-imports-dlq", "max_batch_size": 5, "max_retries": 3 }
+    ]
+  },
+  // The PO approval Workflow (src/po-workflow.ts), in this same Worker and
+  // driven only by MCP tools: approve_purchase_order starts one run per PO (its ID
+  // is built from the company and the PO), confirm_delivery and
+  // cancel_purchase_order wake it. Every run carries the tenant envelope.
+  "workflows": [{ "name": "learn-mcp-step-21-po-approval", "binding": "PO_APPROVAL", "class_name": "PoApprovalWorkflow" }],
+  // Workers Logs and traces (step 17), every request sampled at this size.
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": { "enabled": true, "invocation_logs": true },
+    "traces": { "enabled": true, "head_sampling_rate": 1 }
+  },
+  "env": {
+    "staging": {
+      "d1_databases": [
+        {
+          "binding": "AUTH_DB",
+          "database_name": "learn-mcp-step-21-staging-auth",
+          "database_id": "9cb745e7-3822-4f65-a102-76b24c548af0",
+          "migrations_dir": "migrations"
+        }
+      ],
+      // Neon project stockroom-inventory, branch staging.
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE-step-21-staging-hyperdrive" }],
+      "kv_namespaces": [{ "binding": "TENANT_KV", "id": "ae755a1f6c7249a5b0a573de350d6fd5" }],
+      "vars": {
+        "BETTER_AUTH_URL": "https://learn-mcp-step-21-staging.osama-minhas-3.workers.dev",
+        "EMBEDDER": "bge-m3",
+        "PO_SEND_DELAY": "1 minute"
+      },
+      "ai": { "binding": "AI" },
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "durable_objects": {
+        "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+      },
+      "queues": {
+        "producers": [{ "binding": "IMPORT_QUEUE", "queue": "learn-mcp-step-21-staging-imports" }],
+        "consumers": [
+          { "queue": "learn-mcp-step-21-staging-imports", "max_batch_size": 5, "max_retries": 3, "dead_letter_queue": "learn-mcp-step-21-staging-imports-dlq" },
+          { "queue": "learn-mcp-step-21-staging-imports-dlq", "max_batch_size": 5, "max_retries": 3 }
+        ]
+      },
+      "workflows": [{ "name": "learn-mcp-step-21-staging-po-approval", "binding": "PO_APPROVAL", "class_name": "PoApprovalWorkflow" }]
+    }
+  }
+}

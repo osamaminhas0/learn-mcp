@@ -1,0 +1,5 @@
+{
+  "passRate": 0.8,
+  "acceptedAt": "2026-12-10",
+  "note": "Starting floor for the capstone: 20 of 25. Raise it with --accept after the first pass."
+}
