@@ -149,7 +149,7 @@ flowchart LR
   C & G -->|Streamable HTTP, bearer token| W
   subgraph W[Worker learn-mcp-step-21]
     I[index.ts: /mcp, OAuth, queue consumers] --> T[tenant.ts: company, user, role from token + D1]
-    T --> S[server.ts: 25 tools, scopes, rate limit, audit, confirmations]
+    T --> S[server.ts: 22 tools, scopes, rate limit, audit, confirmations]
     S --> F[feature modules: inventory, purchase-orders, dashboard, imports, supplier-terms, settings, members]
     F --> DB[db.ts forTenant: BEGIN + set_config app.tenant_id]
   end
@@ -165,7 +165,21 @@ flowchart LR
   S -.->|ui:// widgets| UI[React widgets: stock table, reorder form, PO card, KPI dashboard]
 ```
 
-The boundaries are written down in [ARCHITECTURE.md](ARCHITECTURE.md) (rules R1 to R7, checked in CI by `scripts/check-architecture.sh`), and the threat model in [SECURITY.md](SECURITY.md).
+The boundaries are written down in [ARCHITECTURE.md](ARCHITECTURE.md) (rules R1 to R7, checked in CI by `scripts/check-architecture.sh`), the threat model in [SECURITY.md](SECURITY.md), the release checklist and rollback in [RELEASE.md](RELEASE.md), the logs and traces in [OBSERVABILITY.md](OBSERVABILITY.md), and each release in [CHANGELOG.md](CHANGELOG.md).
+
+## Core rows, and where each is met
+
+| Core row | Where it is in this step | Proof |
+| --- | --- | --- |
+| Remote server, good tools | 22 tools in `src/server.ts` and the feature modules, each with a Zod input and output schema, a title, `readOnlyHint` on every tool and `destructiveHint` and `idempotentHint` on the write tools, and recoverable errors (`databaseError`, `ToolProblem`) | `test/inventory.test.ts`, `test/po-workflow.test.ts`; the tool-choice eval (below) |
+| Sign-in, many companies | Better Auth + D1 with the organization plugin (`src/auth.ts`, `src/auth-config.ts`); roles staff and manager resolved per request in `src/tenant.ts` and re-checked in the database | `test/auth.test.ts`, `test/roles.test.ts` |
+| Tenant isolation everywhere | `org_id` on every table with forced row-level security (`db/migrations/0002` to `0005`), one `forTenant` transaction helper (`src/db.ts`), `org:` names only from `src/tenant.ts`, the tenant envelope on every queue message and Workflow run | `test/tenancy/` (cross-tenant suite), `test/architecture.test.ts`, the staging check 16 of 16 (above) |
+| Business data | Products, suppliers, prices, stock movements and purchase orders in 3NF (data model above); stock is the sum of movements, a PO's status is its newest event | `db/migrations/0003_inventory.sql`, `test/inventory.test.ts` |
+| Screens in the chat | Stock table, reorder form, PO card and KPI dashboard (`widgets/`), chosen by the model from intent | `claude.png` to `claude-7.png`, `chatgpt.png` to `chatgpt-9.png`; `test/widgets.test.ts`, `test/po-card-steps.test.ts` |
+| Safe against attack | Threat model and ranked risks in [SECURITY.md](SECURITY.md): token audience, scopes per tool, elicitation (or the two-call fallback) before cancelling a PO or changing settings, supplier and order notes fenced as untrusted data (`src/untrusted.ts`), rate limits, append-only audit log | `test/security.test.ts` |
+| Proven and observable | Unit and integration tests in the Workers runtime against real Postgres, the retrieval set and the tool-choice eval, structured logs and spans ([OBSERVABILITY.md](OBSERVABILITY.md)) | Evaluation results (below), `test/observability.test.ts`, `test/evals-contract.test.ts` |
+| Production | Staging and production Workers with their own resources, CI/CD with a staging cross-tenant check, an eval gate and a manual approval (`.github/workflows/step-21.yml`), the release checklist and rollback ([RELEASE.md](RELEASE.md)) | The staging check and the recorded eval gate (`evals/staging-pass.json`) |
+| A price | Running costs and the monthly price (Price, below, and [CLIENT.md](CLIENT.md)) | CLIENT.md's price feedback |
 
 ## Evaluation results
 
@@ -196,7 +210,7 @@ All companies share one deployment; a new client is a new company, not a new ser
 5. Settings: currency and how many days late a delivery may be before a reminder (`update_company_settings`).
 6. Acceptance: the five tests in CLIENT.md, run by the shop's own people.
 
-**Seeding a demo company** (after the user has signed up; check D1 first with `npx wrangler d1 execute learn-mcp-step-21-auth --remote --command "SELECT email FROM user"`): `npm run db:seed -- --production --email <their sign-in email>` loads the sample products, suppliers, prices, stock and the two supplier terms documents into that user's company.
+**Seeding a demo company** (after the user has signed up; check D1 first with `npx wrangler d1 execute learn-mcp-step-21-auth --remote --command "SELECT email FROM user"`): `npm run db:seed -- <their sign-in email> --production` loads the sample products, suppliers, prices, stock and the two supplier terms documents into that user's company.
 
 ## Known limits and fallbacks
 

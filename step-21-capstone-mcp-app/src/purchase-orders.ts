@@ -136,7 +136,7 @@ export async function findSupplier(db: Client, orgId: string, nameOrEmail: strin
  * Creates a PO in pending_approval, at each product's current price from that
  * supplier. Idempotent: the same person ordering the same lines from the same
  * supplier on the same day gets the PO they already made (already_created),
- * unless that one was cancelled.
+ * unless that one was cancelled or has already been received.
  */
 export async function createPurchaseOrder(
   ctx: WriteCtx,
@@ -164,7 +164,8 @@ export async function createPurchaseOrder(
 
     const today = new Date().toISOString().slice(0, 10).replace(/-/g, "");
     const what = [ctx.userId, supplierId, [...priced].map((l) => [l.sku, l.quantity]).sort(), input.note ?? ""];
-    // A cancelled PO keeps its reference, so ordering the same again picks the next one.
+    // A closed PO (cancelled, or already received) keeps its reference, so ordering
+    // the same again picks the next one: only a still-open order is "the same order".
     for (let attempt = 0; attempt < 10; attempt++) {
       const ref = await referenceFor([...what, attempt], today);
       await lockKey(db, `po-ref:${ctx.orgId}:${ref}`);
@@ -175,7 +176,7 @@ export async function createPurchaseOrder(
       );
       if (!inserted.rows[0]) {
         const existing = await findPo(db, ctx.orgId, ref);
-        if (existing.status === "cancelled") continue;
+        if (existing.status === "cancelled" || existing.status === "received") continue;
         return { po: await readPo(db, ctx.orgId, existing.id), already_created: true };
       }
       const poId = inserted.rows[0].id;
@@ -188,7 +189,7 @@ export async function createPurchaseOrder(
       await db.query("INSERT INTO purchase_order_events (org_id, po_id, status, actor) VALUES ($1, $2, 'pending_approval', $3)", [ctx.orgId, poId, ctx.userId]);
       return { po: await readPo(db, ctx.orgId, poId), already_created: false };
     }
-    throw new ToolProblem("This exact order was created and cancelled too many times today. Change a quantity or the note, or try again tomorrow.");
+    throw new ToolProblem("This exact order was already made and closed too many times today. Change a quantity or the note, or try again tomorrow.");
   });
 }
 

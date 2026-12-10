@@ -153,7 +153,13 @@ type StartCtx = Pick<TenantContext, "orgId" | "userId" | "role">;
  * The import_csv tool: records the import, then sends its batches. If sending
  * fails, the import's rows stay "waiting", and the model is told to import again.
  */
-export async function startImport(ctx: StartCtx, input: { kind: ImportKind; csv: string; supplier?: string }, envelope: TenantEnvelope): Promise<{ import_id: string; rows: number; batches: number }> {
+export async function startImport(
+  ctx: StartCtx,
+  input: { kind: ImportKind; csv: string; supplier?: string },
+  envelope: TenantEnvelope,
+  // Replaceable only so a test can make the queue fail.
+  queue: Pick<Queue<ImportMessage>, "sendBatch"> = env.IMPORT_QUEUE,
+): Promise<{ import_id: string; rows: number; batches: number }> {
   if (IMPORT_ROLE[input.kind] === "manager" && ctx.role !== "manager") {
     throw new ToolProblem("Only a manager can import a supplier's price list. A stock count can be imported by anyone.");
   }
@@ -175,7 +181,16 @@ export async function startImport(ctx: StartCtx, input: { kind: ImportKind; csv:
     ]);
   });
   // Recorded first, sent after: a batch never names an import that doesn't exist.
-  await env.IMPORT_QUEUE.sendBatch(messages.map((body) => ({ body })));
+  try {
+    await queue.sendBatch(messages.map((body) => ({ body })));
+  } catch (error) {
+    // Nothing reached the queue, so no row will ever be processed. Close the
+    // import (every row failed, with the reason) instead of leaving it "running"
+    // forever, and tell the model plainly that nothing was imported.
+    console.error(JSON.stringify({ event: "import_send_failed", org: ctx.orgId, importId, error: errorCode(error) }));
+    await failDeadMessage({ envelope, importId, rows: rows.map((r) => ({ row: r.row })) }, NOT_QUEUED);
+    throw new ToolProblem(`Nothing was imported: the import queue could not be reached just now (import ${importId} is closed, every row marked failed). Call import_csv again in a moment.`);
+  }
   return { import_id: importId, rows: rows.length, batches: messages.length };
 }
 
@@ -332,6 +347,7 @@ export async function processImportMessage(message: ImportMessage, options: Proc
 
 const GAVE_UP = "Gave up after several retries: the database could not be reached. Import this row again.";
 const UNREADABLE = "This row's batch could not be read by the importer, so the row was not imported. Import this row again.";
+const NOT_QUEUED = "The import queue could not be reached, so this row was not imported. Import it again.";
 
 /** Marks a dead batch's not-yet-recorded rows as failed, so the import can finish. */
 export async function failDeadMessage(message: { envelope: TenantEnvelope; importId: string; rows: { row: number }[] }, reason: string = GAVE_UP): Promise<number> {

@@ -195,6 +195,24 @@ describe("purchase orders", () => {
     expect(n[0].n).toBe(1);
   });
 
+  it("the same order again after the first was received is a new PO, not the delivered one", async () => {
+    const args = { supplier: "Karachi Grains", lines: [{ sku: "OIL-1L", quantity: 11 }] };
+    const first = await callTool(staff.token, "create_purchase_order", args);
+    const ref = first.result.structuredContent.po.ref;
+    // The first order went all the way: approved, sent and delivered.
+    await sqlAs(
+      "owner",
+      manager.orgId,
+      `INSERT INTO purchase_order_events (org_id, po_id, status, actor)
+       SELECT org_id, id, s, 'test' FROM purchase_orders, unnest(ARRAY['approved', 'sent', 'received']) AS s WHERE org_id = $1 AND ref = $2`,
+      [manager.orgId, ref],
+    );
+    const again = await callTool(staff.token, "create_purchase_order", args);
+    expect(again.result.structuredContent.already_created).toBe(false);
+    expect(again.result.structuredContent.po.ref).not.toBe(ref);
+    expect(again.result.structuredContent.po.status).toBe("pending_approval");
+  });
+
   it("refuses a product the supplier doesn't sell, an unknown supplier and a repeated SKU, creating nothing", async () => {
     const count = async () => (await sqlAs<{ n: number }>("owner", manager.orgId, "SELECT count(*)::int AS n FROM purchase_orders WHERE org_id = $1", [manager.orgId]))[0].n;
     const before = await count();

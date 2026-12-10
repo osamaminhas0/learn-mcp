@@ -7,6 +7,7 @@ import {
   parseCsv,
   prepareImport,
   processImportMessage,
+  startImport,
   type ImportKind,
   type ImportMessage,
 } from "../src/imports";
@@ -210,6 +211,27 @@ describe("authority at run time", () => {
     expect(refused.result.content[0].text).toMatch(/Forbidden \(403\)/);
     const noSupplier = await callTool(m.token, "import_csv", { kind: "price_list", csv: "sku,unit_price\nRICE-5KG,1" });
     expect(noSupplier.result.content[0].text).toMatch(/needs the supplier/);
+  });
+});
+
+describe("when the queue can't be reached", () => {
+  it("the import is closed with every row failed, stock is unchanged, and the caller is told nothing was imported", async () => {
+    const manager = await connect({ email: uniqueEmail("imp-noqueue"), name: "Import Manager", signUp: true });
+    await loadFixture(manager.orgId);
+    const ctx = { orgId: manager.orgId, userId: manager.userId, role: "manager" as const };
+    const failing = { sendBatch: async () => Promise.reject(new Error("queue unavailable")) };
+    let message = "";
+    try {
+      await startImport(ctx, { kind: "stock_count", csv: "sku,counted\nRICE-5KG,30\nTEA-500,61" }, { ...ctx, requestId: "test" }, failing);
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).toMatch(/^Nothing was imported: the import queue could not be reached/);
+    const importId = message.match(/import ([0-9a-f-]{36})/)?.[1];
+    expect(importId).toBeTruthy();
+    const s = await status(manager, importId!);
+    expect(s).toMatchObject({ state: "finished", total_rows: 2, rows_done: 0, rows_failed: 2, rows_waiting: 0 });
+    expect(await onHand(manager, "RICE-5KG")).toBe(7);
   });
 });
 

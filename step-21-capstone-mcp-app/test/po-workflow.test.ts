@@ -1,7 +1,7 @@
 import { introspectWorkflowInstance } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, it, vi } from "vitest";
-import { poRunId, type PoRunOutput } from "../src/po-workflow";
+import { poRunId, startPoRun, type PoRunOutput } from "../src/po-workflow";
 import { loadFixture, sqlAs } from "./db";
 import { callTool, connect, db, uniqueEmail, type Connection } from "./helpers";
 
@@ -188,6 +188,43 @@ describe("late deliveries", () => {
     await callTool(m.token, "confirm_delivery", { ref });
     await run.waitForStatus("complete");
     expect(await run.getOutput()).toEqual({ ref, outcome: "received", reminders: 2, reason: null });
+  });
+});
+
+describe("approving again restarts a run that failed for good", () => {
+  // A stand-in Workflow binding: get() finds a run with the given status.
+  function fakeBinding(status: InstanceStatus["status"] | "missing") {
+    const calls = { restarted: 0, created: 0 };
+    const binding = {
+      get: async () => {
+        if (status === "missing") throw new Error("instance.not_found");
+        return { status: async () => ({ status }), restart: async () => void calls.restarted++ } as unknown as WorkflowInstance;
+      },
+      create: async () => {
+        calls.created++;
+        return {} as WorkflowInstance;
+      },
+    };
+    return { binding, calls };
+  }
+  const envelope = { orgId: "org-test", userId: "user-test", requestId: "req-test" };
+
+  it.each(["errored", "terminated"] as const)("a %s run is restarted, so the approved PO is still sent", async (status) => {
+    const { binding, calls } = fakeBinding(status);
+    expect(await startPoRun(envelope, "PO-20261210-AAAAAA", { newApproval: false }, binding)).toBe("started");
+    expect(calls).toEqual({ restarted: 1, created: 0 });
+  });
+
+  it.each(["running", "waiting", "complete"] as const)("a %s run is left alone", async (status) => {
+    const { binding, calls } = fakeBinding(status);
+    expect(await startPoRun(envelope, "PO-20261210-AAAAAA", { newApproval: false }, binding)).toBe("running");
+    expect(calls).toEqual({ restarted: 0, created: 0 });
+  });
+
+  it("a run that was never created is started", async () => {
+    const { binding, calls } = fakeBinding("missing");
+    expect(await startPoRun(envelope, "PO-20261210-AAAAAA", { newApproval: false }, binding)).toBe("started");
+    expect(calls).toEqual({ restarted: 0, created: 1 });
   });
 });
 

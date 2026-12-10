@@ -144,18 +144,37 @@ export class PoApprovalWorkflow extends WorkflowEntrypoint<Env, PoRunParams> {
  * Starts the run for an approved PO, once. A second approval (or a retry) finds
  * the run that exists and starts nothing; if the first start failed, it starts it now.
  */
-export async function startPoRun(envelope: TenantEnvelope, ref: string, options: { newApproval: boolean }): Promise<"started" | "running"> {
+export async function startPoRun(
+  envelope: TenantEnvelope,
+  ref: string,
+  options: { newApproval: boolean },
+  // Replaceable only so a test can hand it a run that errored.
+  binding: Pick<Workflow<PoRunParams>, "get" | "create"> = env.PO_APPROVAL,
+): Promise<"started" | "running"> {
   // A repeated approval: the run most likely exists already, so look first.
   if (!options.newApproval) {
+    let instance: WorkflowInstance | null = null;
     try {
-      await (await env.PO_APPROVAL.get(poRunId(envelope.orgId, ref))).status();
-      return "running";
+      instance = await binding.get(poRunId(envelope.orgId, ref));
     } catch {
-      // Not found: the first start failed, so start it now.
+      // Not found: the first start failed, so start it now (below).
+    }
+    if (instance) {
+      const { status } = await instance.status();
+      // A run that failed for good (its send step ran out of retries during an
+      // outage) or was stopped would leave the PO "approved" forever: nothing
+      // else sends it. Restart it: it begins again with the cool-off, and its
+      // send step re-reads the PO and the approver's role, so a restart can't
+      // send a cancelled order or act for someone who lost the right.
+      if (status === "errored" || status === "terminated") {
+        await instance.restart();
+        return "started";
+      }
+      return "running";
     }
   }
   try {
-    await env.PO_APPROVAL.create({ id: poRunId(envelope.orgId, ref), params: { envelope, ref } });
+    await binding.create({ id: poRunId(envelope.orgId, ref), params: { envelope, ref } });
     return "started";
   } catch (error) {
     // The ID is fixed per PO, so a second approval (or two at once) finds the run that exists.
