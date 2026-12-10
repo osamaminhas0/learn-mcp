@@ -111,6 +111,17 @@ The pages hold no data and use versioned `ui://stockroom-inventory/v1/...` URIs,
 - Fresh `BETTER_AUTH_SECRET` and `CONFIRM_SECRET` for each environment, never printed or stored in files.
 - **Cross-tenant check on staging** (`npm run check:staging`, 2026-12-10): 16 of 16 PASS (two new users, settings, members, audit log, an import by its real ID, a replayed confirmation token, purchase orders and stock; production refuses a staging token; both refuse no token). With `--self-test` (B secretly A) 6 checks FAIL, as they must, so the checks catch a leak. The first run of the day stopped at sign-in with HTTP 400 seconds after the secrets were set; the run right after passed.
 
+## Seeded data (2026-12-10)
+
+Both users signed up first (checked in D1: `osama.minhas333@gmail.com` in "Osama Minhas's company" and `armanbusinesses9@gmail.com` in "Arman Businesses's company", each the company's admin, which counts as manager). Then `npm run db:seed -- <email> --production` loaded each company, and a count per company (filtered by `org_id`) confirmed: 10 products (4 at or below their reorder point), 2 suppliers, 10 prices, the two terms documents as 15 embedded passages (8 + 7).
+
+**Prompts to try** (switch on only the step 21 connector):
+- "Give me an overview of the stockroom." → KPI dashboard
+- "Which items are running low? Let's reorder them." → reorder form, then PO card
+- "Approve that order." → PO card; after about a minute it shows sent
+- "Can we return damaged cartons to Karachi Grains?" → cited rule
+- "What do we have in stock?" → stock table
+
 ## Architecture
 
 ```mermaid

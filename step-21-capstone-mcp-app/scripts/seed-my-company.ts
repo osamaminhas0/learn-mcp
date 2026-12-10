@@ -6,8 +6,10 @@
 // bge-m3 on Workers AI, through your `wrangler login`).
 //
 // It finds your company in this step's D1 sign-in database (account 3, with the
-// token in ../.env.account3), then writes as the owner role inside one transaction
-// per company with app.tenant_id set, so forced row-level security still applies.
+// token in ../.env.account3), then writes as the owner role in one transaction per
+// company. Neon's owner role has BYPASSRLS (checked 2026-12-10), so row-level
+// security does NOT guard these writes: every statement names org_id itself. The
+// Worker never uses this role; it connects as app_connector, which has no BYPASSRLS.
 // Safe to run twice: everything is keyed (SKU, supplier email, a dedupe key per
 // opening count, a content hash per document) and skipped when it exists.
 import { execFileSync } from "node:child_process";
