@@ -1,8 +1,8 @@
 # learn-mcp (my fork of the CCDV-F Bootcamp Part I)
 
-Last updated: 2026-12-10, step 20 complete, tagged and pushed
+Last updated: 2026-12-11, final review of steps 1 to 21; step 21 tagged and pushed
 
-**Start here in a new account:** `HANDOFF.md` (what the user does), then this file, then `journal/2026-12-09-handoff-steps-01-to-16.md`.
+**Start here in a new account:** `HANDOFF.md` (what the user does), then this file, then `journal/2026-12-11-final-review-steps-01-to-21.md`.
 
 ## What this project is
 
@@ -10,7 +10,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 
 ## Standing rules
 
-- **Goal:** finish steps 7 to 20 fast, at maximum-marks quality.
+- **Goal:** 900+ of 1000 at grading. All 21 steps are built; only the defence and demo videos are left (the user's).
 - **Claude's part:** build, test, deploy after the tests pass, and commit each step (`step-NN: ...`, with the trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`). Push and tag (`step-NN-done`) only when the user asks in words, and push only to the fork's origin.
 - **The user's part (2026-12-09):** only the screenshots, Practice and Reflection. Claude does everything else in a step. After building, Claude gives the user the Claude and ChatGPT screenshot prompts. Defence videos are recorded at the end, so leave them marked pending.
 - **Never** open PRs to `panaversity/learn-mcp`. Never edit any bootcamp `README.md` (exclude it from bulk sed or copies).
@@ -62,41 +62,50 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 | 2026-12-10 | NOTES keep their Results as dated evidence; fixes go in an "Audit remediation" section | Rewriting Results would claim things the screenshots don't show (Claude, user agreed) |
 | 2026-12-10 | Step 20 on a third free Cloudflare account (subdomain `osama-minhas-3`, `.env.account3`), production plus staging Workers | Account 2 at its free limits |
 | 2026-12-10 | Step 20 screenshots: reach the Free limit (150 units) with 36-month reports (36 units each, confirmed), then upgrade with Stripe test card in Checkout; the user types the card | Fastest honest path to "limit reached"; Claude never enters card data |
+| 2026-12-11 | Step 21 1.3.1 (three review fixes, tool shapes unchanged) committed and tagged but NOT deployed | User ruled out production deploys that night; CHANGELOG says live runs 1.3.0 |
+| 2026-12-11 | Old `step-NN-done` tags and stray tags left as they are; `-v2` tags mark the fixed code | Moving tags needs a force-push, which the user ruled out |
+| 2026-12-11 | Regenerated `worker-configuration.d.ts` files are reverted, never committed | Step 20's picks up real Stripe test IDs from the local env |
+| 2026-12-11 | Steps stay on Wrangler, not converted to the `cf` CLI | Converting 21 graded steps before submission is riskier than the mark (Claude) |
 
 ## Current state
 
 - **Live Workers:**
   - Steps 1 to 13 (account 1): `https://learn-mcp-step-NN.osama-minhas333.workers.dev/mcp`
   - Steps 14 to 19 (account 2): `https://learn-mcp-step-NN.osama-minhas-2.workers.dev/mcp`
-  - Step 20 (account 3): `https://learn-mcp-step-20.osama-minhas-3.workers.dev/mcp`, staging `learn-mcp-step-20-staging`
-- **Steps 1 to 20 are complete and tagged** (`step-01-done` to `step-20-done`). Test counts after the audit fixes: 5: 38, 11: 174, 16: 309, 17: 359, 18: 362, 19: 395, 20: 417.
+  - Steps 20 and 21 (account 3): `https://learn-mcp-step-NN.osama-minhas-3.workers.dev/mcp`, staging `learn-mcp-step-NN-staging`
+- **Steps 1 to 21 are complete and tagged** (`step-01-done` to `step-21-done`). All 21 pass typecheck and tests (re-run 2026-12-11): 3, 6, 10, 32, 38, 81, 120, 136, 145, 155, 174, 193, 210, 230, 257, 309, 359, 362, 395, 417, 203.
+- **Step 21 (capstone, Stockroom Inventory):** 22 tools, live at 1.3.0; code at 1.3.1 (not deployed). NOTES has the core-row map, evals (Claude 21/25, ChatGPT 20/25), demo script, price, required reading, reflection; CLIENT.md is the user's; RELEASE.md, OBSERVABILITY.md, CHANGELOG.md added 2026-12-11.
+- **Every NOTES from step 1 to 21** has a "How to run it" section; milestone steps have a "Defence video" section marked pending.
 - **Step 20:** code, tests, deploy (staging and production), Stripe test mode set up (commit `b396753`). Both users signed up (checked D1 2026-12-10) and seeded: Claude user shared tier, ChatGPT user dedicated tier, 141 orders, 3 policies, 12 products each, both on Free (150 units). Screenshots, Results (checked in DB), Practice and Reflection committed and pushed (`99b8b68`). Claude's limit retaken after cancelling Pro (DB: subscription.deleted 07:31 UTC, three over_limit rows). Tagged `step-20-done`. Now: Claude's company on Free (148/150 used), ChatGPT's company on Pro (test subscription).
 - **Stray tags:** `step-08-donee` (also on origin) and `step-11-done,` (local only).
 - **Audit fixes:** committed `eabb4a9` (steps 5 to 19) and `016573d` (step 20), pushed. Redeployed 2026-12-10 (5 to 20, plus staging for 18 to 20); every /mcp checked (401 without token, PRM 200). Tags `step-01-done-v2` to `step-20-done-v2` created on `ecd0c1e` and pushed 2026-12-10; the old `step-NN-done` tags were not moved.
-- **Git:** origin is up to date with main as of 2026-12-10 (`016573d`); push only when the user asks. `step-21-capstone-mcp-app/` has many untracked files that aren't from these sessions; don't commit them unasked.
+- **Git:** origin has main and `step-21-done` as of 2026-12-11. `tmp/` at the root is untracked and not from these sessions; don't commit it unasked.
+- **CI:** GitHub Actions hasn't run on the fork since 2026-12-09 (forks need Actions enabled in the Actions tab).
 - **Secrets on this computer (git-ignored):** `.env.account2`, `.env.account3` at the root; `.dev.vars` and `.env` in the step folders.
 - **Local test database:** Docker container `learn-mcp-test-pg` (`npm run test:db`, port 54329).
 
 ## Live / urgent items
 
 - **Roll the account 2 Cloudflare API token** (shared in chat with consent) once graded; same for any account 3 token.
-- **Update the submission form** after step 20 is tagged: last step 20, `https://learn-mcp-step-20.osama-minhas-3.workers.dev/mcp`.
+- **Update the submission form:** last step 21, `https://learn-mcp-step-21.osama-minhas-3.workers.dev/mcp`.
+- **Enable GitHub Actions** on the fork so CI runs again.
 
 ## Waiting on (the user)
 
-- Defence videos for steps 4, 8, 10, 15 and 18, at the end.
-- Step 21 capstone decisions after step 20.
+- Defence videos for steps 4, 8, 10, 15, 18 and 21, and the step 21 demo video (up to three minutes); links go in each step's NOTES "Defence video" section.
+- Optional, the user's own words only: step 16's reflection still says fixes are pending (done since 2026-12-10); step 20's reflection is short.
 
 ## Next session starts at
 
-1. Check `git status` and this file's state against step 20's NOTES.
-2. Remind the user to update the submission form (last step 20, its live URL).
-3. Step 21 (capstone): settle the product (Stockroom Inventory by default) and the two extras with the user, then plan resources.
+1. Check `git status` and `git log origin/main..HEAD`.
+2. When the user sends video links: add them to the NOTES "Defence video" sections (and the step 21 demo link), commit, push.
+3. Remind the user: submission form (step 21 URL), enable Actions.
+4. Only if the user asks: release step 21 1.3.1 (staging, `check:staging`, `release:gate`, then production).
 
 ## Where to look
 
 - `HANDOFF.md`: what the user does to resume in a new Claude account or on a new computer.
-- `journal/`: session journals. Latest: `2026-12-09-handoff-steps-01-to-16.md` (all 16 steps in one table). Before that: `2026-12-09-steps-13-to-16-seeding-and-screenshots.md`, `2026-12-09-steps-13-to-16.md`, `2026-12-09-steps-10-to-12.md`, `2026-12-08-steps-07-to-09.md`, `2026-12-08-chatgpt-steps-01-03-and-step-07-users.md`. Steps 1 to 6 predate the journals: see git history and their NOTES.
+- `journal/`: session journals. Latest: `2026-12-11-final-review-steps-01-to-21.md`. Before that: `2026-12-09-handoff-steps-01-to-16.md` (all 16 steps in one table), `2026-12-09-steps-13-to-16-seeding-and-screenshots.md`, `2026-12-09-steps-13-to-16.md`, `2026-12-09-steps-10-to-12.md`, `2026-12-08-steps-07-to-09.md`, `2026-12-08-chatgpt-steps-01-03-and-step-07-users.md`. Steps 1 to 6 predate the journals: see git history and their NOTES.
 - `GUIDE-steps-01-09-remaining.md`: Roman Urdu how-to for connecting and screenshots (its status table is a stale 2026-12-08 snapshot).
 - `MY-TODO.md`: the user's live checklist (what is left only for the user) and how to connect ChatGPT.
 - `step-NN-*/NOTES.md`: per-step results, resources, the seeding block and the prompts to try.
