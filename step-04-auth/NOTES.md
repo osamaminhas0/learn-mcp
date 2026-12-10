@@ -90,6 +90,10 @@ Checked: token validation, redirect URIs, secret handling, CORS, and the CIMD fe
 - **CIMD fetcher:** we wrote our own, because Better Auth's bundled one uses Node's DNS and sockets. It accepts only HTTPS on the default port with no credentials in the URL, and refuses internal hosts before fetching. It never follows a redirect: a 301, 302, 303, 307 or 308 is handed back unfollowed, while 304 Not Modified passes through for cache revalidation. It also has a 5 second timeout and a 64 KB cap. There's a test for each case. One limit: on Workers we can't resolve DNS once and pin the address. Cloudflare makes the connection, and its outbound fetch can't reach private networks.
 - **Known gaps for later steps:** no email verification, so anyone can sign up with any email, though they only get their own empty company. Better Auth's built-in sign-in rate limit keeps counts in one Worker copy's memory, so a shared limiter belongs in step 11 (Durable Objects). The `resources/list_changed` hint still goes to every listener on a Worker copy; it carries no data, only "fetch the list again". The Worker logs one harmless startup message ("could not seed resources at startup; retrying on first resource access"), because Workers don't allow I/O at startup.
 
+## Defence video
+
+_Pending: step 4 is a milestone (steps 4, 8, 10, 15, 18 and 21). Recorded at the end, with its link added here._
+
 ## Practice
 
 Practice: 1 B, 2 C, 3 D, 4 A, 5 B, 6 C, 7 A, 8 D, 9 C, 10 A

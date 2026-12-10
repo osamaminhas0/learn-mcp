@@ -92,6 +92,10 @@ Both companies were seeded on production first: `db:seed` for user 1 (shared tie
   - "Can I give 7% off without asking anyone?" The answer: no, citing the enterprise discount policy rule 1 (up to 5% without asking anyone). For user 1 the same question falls under the standard 10% limit (discounts rule 1 above), so the same question gets a different answer per company. This shows that each company searches only its own policies.
 
 
+## Defence video
+
+_Pending: step 8 is a milestone (steps 4, 8, 10, 15, 18 and 21). Recorded at the end, with its link added here._
+
 ## Audit remediation (2026-12-10)
 
 An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Each fix below has a regression test that failed before the fix and passes after it. The Results above are unchanged: they record what the screenshots showed on the day they were taken.
@@ -100,8 +104,9 @@ An independent review of steps 1 to 19 found bugs that the earlier tests didn't 
 
 After the fixes: typecheck passes, and **136 tests pass**. Redeployed on 2026-12-10 with these fixes; the live `/mcp` answers 401 without a token and serves its protected-resource metadata.
 
+## Practice
+
 1 A, 2 D, 3 B, 4 C, 5 B, 6 A, 7 D, 8 B, 9 C, 10 D
-Practice: (write your own answers here, without AI, before opening the answers)
 
 ## Reflection
 
