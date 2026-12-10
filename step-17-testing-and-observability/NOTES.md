@@ -107,7 +107,7 @@ An independent review of steps 1 to 19 found bugs that the earlier tests didn't 
 - **Reports total customers by ID (F).** Two customers with the same name stay separate, and a renamed customer is counted once. Tests: `reports.test.ts`.
 - **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
 
-After the fixes: typecheck passes, the architecture check passes, and **359 tests pass**. Not redeployed yet, so the live Worker still runs the earlier code.
+After the fixes: typecheck passes, the architecture check passes, and **359 tests pass**. Redeployed on 2026-12-10 with these fixes; the live `/mcp` answers 401 without a token and serves its protected-resource metadata.
 
 ## Practice
 1 B, 2 C, 3 B, 4 D, 5 A, 6 D, 7 C, 8 A, 9 B, 10 D

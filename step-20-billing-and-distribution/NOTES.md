@@ -110,7 +110,7 @@ An independent review of steps 1 to 19 found bugs that the earlier tests didn't 
 - **Cancellation is the database's decision (E).** Save and cancel share an advisory lock. Step 20's plan checks before reading and before saving still run first; if the save is refused because the report was cancelled, the run ends as cancelled.
 - **Customers are grouped by ID (F, F2).** Reports, `answer_business_question` and `get_sales_summary` keep two customers with the same name apart.
 
-After the fixes: typecheck passes, the architecture check passes, and **417 tests pass** (391 before). Not redeployed yet, so the live Worker still runs the earlier code.
+After the fixes: typecheck passes, the architecture check passes, and **417 tests pass** (391 before). Redeployed on 2026-12-10 with these fixes; the live `/mcp` answers 401 without a token and serves its protected-resource metadata.
 
 ## Practice
 1 D, 2 B, 3 A, 4 C, 5 B, 6 A, 7 C, 8 D, 9 D, 10 A

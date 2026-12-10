@@ -81,7 +81,7 @@ An independent review of steps 1 to 19 found bugs that the earlier tests didn't 
 - **`submit_draft` can't create two orders (D).** The order reference is fixed in the draft before the database commit, so a retry after a crash between the commit and the Durable Object cleanup returns the same order. Tests: `user-state.test.ts` (crash after the commit, concurrent retries, a changed draft).
 - **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
 
-After the fixes: typecheck passes, and **193 tests pass**. Not redeployed yet, so the live Worker still runs the earlier code.
+After the fixes: typecheck passes, and **193 tests pass**. Redeployed on 2026-12-10 with these fixes; the live `/mcp` answers 401 without a token and serves its protected-resource metadata.
 
 ## Practice
 

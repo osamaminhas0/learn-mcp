@@ -202,7 +202,7 @@ An independent review of steps 1 to 19 found bugs that the earlier tests didn't 
 
 - **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
 
-After the fixes: typecheck passes, and **38 tests pass**. Not redeployed yet, so the live Worker still runs the earlier code.
+After the fixes: typecheck passes, and **38 tests pass**. Redeployed on 2026-12-10 with these fixes; the live `/mcp` answers 401 without a token and serves its protected-resource metadata.
 
 ## Practice
 

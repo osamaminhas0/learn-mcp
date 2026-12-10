@@ -1,6 +1,6 @@
 # Audit remediation, steps 5 to 19 (2026-12-10)
 
-Fixes for the independent audit of steps 1 to 19. Committed and pushed on 2026-12-10; not deployed or tagged. No Neon migration is needed. No bootcamp README, `AGENTS.md` or `SUBMITTING.md` was touched. Each step's `NOTES.md` gained an "Audit remediation" section; its Results, Practice and Reflection were not changed by Claude.
+Fixes for the independent audit of steps 1 to 19. Committed, pushed and redeployed on 2026-12-10 (steps 5 to 20, staging too for 18 to 20); not tagged. No Neon migration is needed. No bootcamp README, `AGENTS.md` or `SUBMITTING.md` was touched. Each step's `NOTES.md` gained an "Audit remediation" section; its Results, Practice and Reflection were not changed by Claude.
 
 ## Verification matrix
 
@@ -57,7 +57,7 @@ Note on timing: one existing test ("is idempotent: the same message delivered tw
 
 Published `step-NN-done` tags stay where they are. After committing, add new tags on the new commit: `step-05-done-v2` to `step-19-done-v2` (fifteen tags). Steps 1 to 4 are unchanged and need none.
 
-## Deploy order (for your approval; nothing deployed)
+## Deploy order (done 2026-12-10, approved by you)
 
 No migrations. Each step is its own Worker, so the order only matters for risk:
 
