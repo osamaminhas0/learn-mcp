@@ -1,6 +1,6 @@
 # learn-mcp (my fork of the CCDV-F Bootcamp Part I)
 
-Last updated: 2026-12-09, handoff after steps 1 to 16 (the user is switching Claude accounts; next session continues at step 17)
+Last updated: 2026-12-10, step 20 seeded on production; waiting for the step 20 screenshots
 
 **Start here in a new account:** `HANDOFF.md` (what the user does), then this file, then `journal/2026-12-09-handoff-steps-01-to-16.md`.
 
@@ -57,52 +57,40 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 | 2026-12-09 | Step 16's wrong-token proof is a `curl.exe` 401 recorded in NOTES, not a screenshot | The checklist needs wrong token **or** another user's data; ChatGPT's screenshot covers the latter (Claude) |
 | 2026-12-09 | `HANDOFF.md` is the human entry point; it points here for state rather than repeating it | The user switched Claude accounts; one source of state can't drift (Claude) |
 | 2026-12-09 | `GUIDE-steps-01-09-remaining.md` is a historical snapshot; `MY-TODO.md` is the live list | Its status table is from 2026-12-08 and is stale (Claude) |
+| 2026-12-10 | Step 17 evals: a full manual pass in both clients replaces the automated run (no Claude API credits); `npm run evals` kept, contract test in CI | User has no API key; checklist allows it |
+| 2026-12-10 | Step 20 on a third free Cloudflare account (subdomain `osama-minhas-3`, `.env.account3`), production plus staging Workers | Account 2 at its free limits |
+| 2026-12-10 | Step 20 screenshots: reach the Free limit (150 units) with 36-month reports (36 units each, confirmed), then upgrade with Stripe test card in Checkout; the user types the card | Fastest honest path to "limit reached"; Claude never enters card data |
 
 ## Current state
 
 - **Live Workers:**
   - Steps 1 to 13 (account 1): `https://learn-mcp-step-NN.osama-minhas333.workers.dev/mcp`
-  - Steps 14 to 16 (account 2): `https://learn-mcp-step-NN.osama-minhas-2.workers.dev/mcp`
-  - All answer 401 without a token.
-- **Steps 1 to 16 are complete:** code, deploy, both users seeded, screenshots, NOTES Results, Practice and Reflection. Tags `step-01-done` to `step-16-done` exist and are pushed. Tag commits and test counts:
-  - Steps 1 to 5: `8651958` (3: 10, 4: 32, 5: 35 tests); step 6: `deef0c2`, 77
-  - Step 7: `864745b`, 116; step 8: `a73e34d`, 132; step 9: `0eb9cbe`, 141
-  - Step 10: `a987c9a`, 151; step 11: `ec92e36`, 166; step 12: `6ebeccb`, 179
-  - Step 13: `136365a`, 194; step 14: `9559b27`, 210; step 15: `20e1ff6`, 236; step 16: `6ccf29a`, 283, plus SECURITY.md
+  - Steps 14 to 19 (account 2): `https://learn-mcp-step-NN.osama-minhas-2.workers.dev/mcp`
+  - Step 20 (account 3): `https://learn-mcp-step-20.osama-minhas-3.workers.dev/mcp`, staging `learn-mcp-step-20-staging`
+- **Steps 1 to 19 are complete and tagged** (`step-01-done` to `step-19-done`). Test counts: step 16: 283, 18: 335, 19: 369, 20: 391.
+- **Step 20:** code, tests, deploy (staging and production), Stripe test mode set up (commit `b396753`). Both users signed up (checked D1 2026-12-10) and seeded: Claude user shared tier, ChatGPT user dedicated tier, 141 orders, 3 policies, 12 products each, both on Free (150 units). Results, Practice, Reflection, screenshots and tag still to do.
 - **Stray tags:** `step-08-donee` (also on origin) and `step-11-done,` (local only).
-- **Git:** origin has everything up to `66e5c0b`. The handoff commits (2026-12-09) stay **local only**: the user said not to push them. Don't push them unless the user asks.
-- **Secrets on this computer (git-ignored, not on GitHub):** `.env.account2` at the root; `.dev.vars` in steps 4 to 16; `.env` in steps 6 to 16. A new computer needs them copied by the user.
+- **Git:** main is ahead of origin by local commits; push only when the user asks. `step-01`/`step-02` NOTES.md have uncommitted edits that are the user's; don't commit or revert them unasked.
+- **Secrets on this computer (git-ignored):** `.env.account2`, `.env.account3` at the root; `.dev.vars` and `.env` in the step folders.
 - **Local test database:** Docker container `learn-mcp-test-pg` (`npm run test:db`, port 54329).
-- **Seeded data, steps 13 to 16 (both companies):** 141 orders and the policies.
-  - Step 15: target 330,000 PKR, already crossed. Each company placed one 28,700 PKR order and received `order.created` and `sales.threshold_reached`.
-  - Step 16: injection order `SO-20261209-INJECT` in each company.
-- **Cloud usage, free plans:**
-  - Account 1: Hyperdrive 10 of 10, D1 10 of 10.
-  - Account 2: D1 `learn-mcp-step-14/15/16-auth`, Hyperdrive `learn-mcp-step-14` and `-14-enterprise` (shared by 14 to 16), queues and Workflows per step.
-  - Neon `learn-mcp`: branches up to `step-14` (15 and 16 use `step-14`). Neon `stockroom-enterprise`: 10 of 10 branches, `step-14` used by 14 to 16. Migrations up to 0014 are applied to both `step-14` branches.
 
 ## Live / urgent items
 
-- **Roll the account 2 Cloudflare API token** (it was shared in chat with consent) once steps 14 to 16 are graded.
-- **Update the submission form:** last step 16, `https://learn-mcp-step-16.osama-minhas-2.workers.dev/mcp`.
-- **Step 17 needs a resource plan:** account 2 still has free D1 and Hyperdrive, but the Neon enterprise project is full. Share `step-14` again, or delete an old graded branch only with the user's OK.
+- **Roll the account 2 Cloudflare API token** (shared in chat with consent) once graded; same for any account 3 token.
+- **Update the submission form** after step 20 is tagged: last step 20, `https://learn-mcp-step-20.osama-minhas-3.workers.dev/mcp`.
 
 ## Waiting on (the user)
 
-- Defence videos for steps 4, 8, 10 and 15, at the end.
-- The submission form update (above).
-- Later:
-  - `ANTHROPIC_API_KEY` in `.env` (steps 17 and 18)
-  - a custom domain decision (step 18)
-  - GitHub Actions secrets (step 18)
-  - Stripe test keys (step 20)
+- Step 20 screenshots `claude.png` and `chatgpt.png` (limit reached + get_my_plan after a test upgrade), then Practice and Reflection.
+- Defence videos for steps 4, 8, 10, 15 and 18, at the end.
+- Step 21 capstone decisions after step 20.
 
 ## Next session starts at
 
-1. Read `HANDOFF.md`, `journal/2026-12-09-handoff-steps-01-to-16.md` and `MY-TODO.md`. Check `git status` (main is ahead of origin by the local-only handoff commits; that is expected).
-2. Step 17 (testing and observability), on Cloudflare account 2: settle the resource plan (Neon enterprise is full: share `step-14` or delete a graded branch with the user's OK) and have the user put `ANTHROPIC_API_KEY` into `step-17-testing-and-observability/.env` themselves.
-3. Copy step 16 by "Copying a step" in `AGENTS.md` (load `.env.account2` first). Step 17 also needs `ARCHITECTURE.md`, `scripts/check-architecture.sh` in CI, the eval script and OpenTelemetry logs.
-4. After building: give the screenshot prompts, and remind the user to sign up as both users and to switch on only that step's connector. Check D1 for both users before seeding.
+1. Check `git status` and this file's state against step 20's NOTES.
+2. When step 20 screenshots arrive: check the right tool and user on screen, confirm in the database (plan row, Stripe subscription, `over_limit` in the audit log), then write NOTES Results.
+3. After the user's Practice and Reflection, commit; tag `step-20-done` and push only when asked.
+4. Then step 21 (capstone).
 
 ## Where to look
 

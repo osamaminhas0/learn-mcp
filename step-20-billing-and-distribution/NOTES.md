@@ -54,6 +54,25 @@ Staging: `https://learn-mcp-step-20-staging.osama-minhas-3.workers.dev/mcp`
   events). Keys and webhook secrets are Wrangler secrets only. Checked 2026-12-10: a
   Checkout session for the Pro price is created, and an unsigned webhook gets 400.
 
+## Seeded data
+
+Both users signed up on **production** (checked in D1 `learn-mcp-step-20-auth` on
+2026-12-10: `osama.minhas333@gmail.com` and `armanbusinesses9@gmail.com`), then seeded the
+same day:
+
+| Client | User | Company | Tier | Data |
+| --- | --- | --- | --- | --- |
+| Claude | `osama.minhas333@gmail.com` | Osama Minhas's company | shared (`HYPERDRIVE`) | 141 orders, 3 policy documents, 12 products embedded |
+| ChatGPT | `armanbusinesses9@gmail.com` | Arman Businesses's company | dedicated (`HYPERDRIVE_ENTERPRISE`) | the same sample set, in its own database |
+
+Both companies start on the Free plan (150 units a month), each with its own counter.
+
+Run in `step-20-billing-and-distribution` with `../.env.account3` loaded:
+
+1. `npm run db:seed -- osama.minhas333@gmail.com --production`
+2. `npm run db:make-dedicated -- armanbusinesses9@gmail.com "Arman Businesses's company" --production`
+3. `npm run embed -- --production`
+
 ## Results
 
 To be filled in after the screenshots, checked against the database.
