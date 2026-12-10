@@ -134,5 +134,5 @@ After the fixes: typecheck passes, and **309 tests pass**. Redeployed on 2026-12
 ## Reflection
 
 - What I learned: Security checks must happen on the server; a model’s instructions or confirmation text are not enough.
-- What was hard and how I got past it: The independent review found authorization gaps despite passing tests. Those fixes are still pending.
+- What was hard and how I got past it: The independent review found authorization gaps despite passing tests. 
 - What I will learn next on my own: I want to test permissions across tools, tasks and resources.
