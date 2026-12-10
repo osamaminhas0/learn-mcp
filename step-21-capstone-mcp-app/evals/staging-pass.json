@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-10",
+  "server": "https://learn-mcp-step-21-staging.osama-minhas-3.workers.dev",
+  "toolsFingerprint": "12fcfba65eab7a988185f34002eebf3d642368fe468dcc0dd95e78b61535db63",
+  "tools": 22,
+  "clients": {
+    "claude": {
+      "passed": 21,
+      "total": 25
+    },
+    "chatgpt": {
+      "passed": 20,
+      "total": 25
+    }
+  }
+}

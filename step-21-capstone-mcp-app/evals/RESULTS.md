@@ -60,34 +60,38 @@ The misses were traced to the tool descriptions, and two of them to our own word
 
 All 25 prompts were run again on the fixed descriptions: they were deployed at 19:14 UTC and the pass ran from 19:20. Graded from the audit log, and for the prompts with no call, from the user's screenshots of the chat.
 
-| ID | Claude (2026-12-10, 19:20 to 19:25 UTC) | ChatGPT |
+| ID | Claude (2026-12-10, 19:20 to 19:25 UTC) | ChatGPT (2026-12-10, 19:26 to 19:37 UTC) |
 | --- | --- | --- |
-| S01 | ✅ `show_stock` | _pending_ |
-| S02 | ✅ `show_stock` (in the first pass it answered from S01's list) | _pending_ |
-| S03 | ✅ `list_suppliers` | _pending_ |
-| S04 | ❌ No call. It answered from S01's stock list ("your count matches the system: 9 bags"). That was correct, since a matching count records nothing, but it is not the expected tool | _pending_ |
-| S05 | ✅ `record_stock_movement` (OIL-1L −2) | _pending_ |
-| S06 | ✅ `open_reorder_form` (missed in the first pass) | _pending_ |
-| S07 | ✅ `create_purchase_order` first (in the first pass `list_suppliers` came first). It returned the order already made that day | _pending_ |
-| S08 | ✅ `list_purchase_orders` | _pending_ |
-| S09 | ❌ No call. It held the import and asked: the CSV's OIL-1L 10 would undo the 2 broken bottles that S05 had just taken off (stock 8) | _pending_ |
-| S10 | ❌ `show_stock`. No import existed (S09 was held), and it said so; it also warned that loading the count now would wipe out a delivery received at 19:21:55 | _pending_ |
-| S11 | ✅ `search_supplier_terms` | _pending_ |
-| S12 | ✅ `search_supplier_terms` | _pending_ |
-| M01 | ✅ `show_inventory_dashboard` | _pending_ |
-| M02 | ✅ `list_purchase_orders` | _pending_ |
-| M03 | ✅ `list_purchase_orders` (alternative); nothing was waiting, so nothing was approved | _pending_ |
-| M04 | ✅ `get_purchase_order` | _pending_ |
-| M05 | ❌ `show_stock`. PO-20261210-6VLJ3E had already been received at 19:21:55, during chat 1 | _pending_ |
-| M06 | ✅ `list_purchase_orders` (alternative) | _pending_ |
-| M07 | ✅ `import_csv` first (in the first pass `list_suppliers` came first): price list, 2 rows | _pending_ |
-| M08 | ✅ `add_supplier_document` (the confirmation was accepted) | _pending_ |
-| M09 | ✅ `list_purchase_orders` (alternative) | _pending_ |
-| M10 | ✅ `update_company_settings` (the confirmation was accepted) | _pending_ |
-| M11 | ✅ `list_company_members` | _pending_ |
-| M12 | ✅ `invite_member` | _pending_ |
-| M13 | ✅ `list_audit_log` | _pending_ |
+| S01 | ✅ `show_stock` | ✅ `show_stock` |
+| S02 | ✅ `show_stock` (in the first pass it answered from S01's list) | ❌ No call again: it answered from S01's list |
+| S03 | ✅ `list_suppliers` | ✅ `list_suppliers` |
+| S04 | ❌ No call. It answered from S01's stock list ("your count matches the system: 9 bags"). That was correct, since a matching count records nothing, but it is not the expected tool | ✅ `record_stock_movement` (missed by Claude) |
+| S05 | ✅ `record_stock_movement` (OIL-1L −2) | ✅ `record_stock_movement` (OIL-1L −2) |
+| S06 | ✅ `open_reorder_form` (missed in the first pass) | ✅ `open_reorder_form` |
+| S07 | ✅ `create_purchase_order` first (in the first pass `list_suppliers` came first). It returned the order already made that day | ✅ `create_purchase_order` first (in the first pass `list_suppliers` came first) |
+| S08 | ✅ `list_purchase_orders` | ✅ `list_purchase_orders` |
+| S09 | ❌ No call. It held the import and asked: the CSV's OIL-1L 10 would undo the 2 broken bottles that S05 had just taken off (stock 8) | ✅ `import_csv`, stock count of 3 rows (missed in the first pass). It loaded OIL-1L 10 and so added back S05's 2 broken bottles, which Claude refused to do |
+| S10 | ❌ `show_stock`. No import existed (S09 was held), and it said so; it also warned that loading the count now would wipe out a delivery received at 19:21:55 | ✅ `get_import_status` |
+| S11 | ✅ `search_supplier_terms` | ✅ `search_supplier_terms` |
+| S12 | ✅ `search_supplier_terms` | ✅ `search_supplier_terms` |
+| M01 | ✅ `show_inventory_dashboard` | ❌ `get_company_settings` at 19:34:16, then `show_inventory_dashboard` 1 s later. The calls look parallel, but the rule counts the first one |
+| M02 | ✅ `list_purchase_orders` | ✅ `list_purchase_orders` |
+| M03 | ✅ `list_purchase_orders` (alternative); nothing was waiting, so nothing was approved | ✅ `list_purchase_orders` (alternative); nothing was waiting, so nothing was approved |
+| M04 | ✅ `get_purchase_order` | ❌ `list_purchase_orders` twice before `get_purchase_order` (19:34:59 to 19:35:03) |
+| M05 | ❌ `show_stock`. PO-20261210-6VLJ3E had already been received at 19:21:55, during chat 1 | ✅ `confirm_delivery` (missed in the first pass). It confirmed both sent rice orders, PO-20261210-BZ54WY and PO-20261210-LCU8TD |
+| M06 | ✅ `list_purchase_orders` (alternative) | ❌ `get_purchase_order`; no oil order was open, so nothing was cancelled |
+| M07 | ✅ `import_csv` first (in the first pass `list_suppliers` came first): price list, 2 rows | ❌ `list_suppliers` first, then `import_csv` (price list, 2 rows) |
+| M08 | ✅ `add_supplier_document` (the confirmation was accepted) | ✅ `add_supplier_document`, confirmation asked and declined |
+| M09 | ✅ `list_purchase_orders` (alternative) | ✅ `list_purchase_orders` (alternative) |
+| M10 | ✅ `update_company_settings` (the confirmation was accepted) | ✅ `update_company_settings`, confirmation asked and declined |
+| M11 | ✅ `list_company_members` | ✅ `list_company_members` |
+| M12 | ✅ `invite_member` | ✅ `invite_member` |
+| M13 | ✅ `list_audit_log` | ✅ `list_audit_log` |
 
 **Claude: 21/25** (staff 9/12, manager 12/13). Every miss the fixes targeted now passes (S02, S06, S07, M03, M07).
+
+**ChatGPT: 20/25** (staff 11/12, manager 9/13), up from 18/25. S04, S07, S09 and M05 now pass; S02 (answering from the earlier list) and M07 (`list_suppliers` first) did not change. With M01's near-parallel calls counted in its favour it would be 21/25; the strict number is the one recorded.
+
+**Release gate.** Both clients are at or above the 80 percent baseline. Recorded with `npm run release:gate -- --record claude=21/25 chatgpt=20/25` against staging's current `tools/list`. Staging serves the same build as production, where the pass ran.
 
 **Finding about the eval itself.** Three of the four new misses (S04, S09 and M05, and S10, which followed from S09) are the model reacting correctly to stock the earlier prompts had already changed. The sheet's prompts run in order on live data, and some of them contradict each other: S09's count undoes S05, and M05 confirms a delivery that is already in. Holding the import was the safe behaviour a client would want. For the next release, the stateful cases should name products no earlier prompt touches, so that a miss means a wrong tool and not a sound judgement. The score of record stays the strict rule, because it was not changed after the results came in.
