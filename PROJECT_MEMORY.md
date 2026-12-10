@@ -58,6 +58,8 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 | 2026-12-09 | `HANDOFF.md` is the human entry point; it points here for state rather than repeating it | The user switched Claude accounts; one source of state can't drift (Claude) |
 | 2026-12-09 | `GUIDE-steps-01-09-remaining.md` is a historical snapshot; `MY-TODO.md` is the live list | Its status table is from 2026-12-08 and is stale (Claude) |
 | 2026-12-10 | Step 17 evals: a full manual pass in both clients replaces the automated run (no Claude API credits); `npm run evals` kept, contract test in CI | User has no API key; checklist allows it |
+| 2026-12-10 | Audit fixes (ChatGPT's independent review): scopes on Tasks/skills, import limits + per-row membership, durable `submit_draft` (order ref fixed before commit), cancel decided in Neon under an advisory lock, customers grouped by ID; steps 5 to 20; no migrations | User asked; report in `AUDIT-REMEDIATION-2026-12-10.md` |
+| 2026-12-10 | NOTES keep their Results as dated evidence; fixes go in an "Audit remediation" section | Rewriting Results would claim things the screenshots don't show (Claude, user agreed) |
 | 2026-12-10 | Step 20 on a third free Cloudflare account (subdomain `osama-minhas-3`, `.env.account3`), production plus staging Workers | Account 2 at its free limits |
 | 2026-12-10 | Step 20 screenshots: reach the Free limit (150 units) with 36-month reports (36 units each, confirmed), then upgrade with Stripe test card in Checkout; the user types the card | Fastest honest path to "limit reached"; Claude never enters card data |
 
@@ -67,10 +69,11 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
   - Steps 1 to 13 (account 1): `https://learn-mcp-step-NN.osama-minhas333.workers.dev/mcp`
   - Steps 14 to 19 (account 2): `https://learn-mcp-step-NN.osama-minhas-2.workers.dev/mcp`
   - Step 20 (account 3): `https://learn-mcp-step-20.osama-minhas-3.workers.dev/mcp`, staging `learn-mcp-step-20-staging`
-- **Steps 1 to 20 are complete and tagged** (`step-01-done` to `step-20-done`). Test counts: step 16: 283, 18: 335, 19: 369, 20: 391.
+- **Steps 1 to 20 are complete and tagged** (`step-01-done` to `step-20-done`). Test counts after the audit fixes: 5: 38, 11: 174, 16: 309, 17: 359, 18: 362, 19: 395, 20: 417.
 - **Step 20:** code, tests, deploy (staging and production), Stripe test mode set up (commit `b396753`). Both users signed up (checked D1 2026-12-10) and seeded: Claude user shared tier, ChatGPT user dedicated tier, 141 orders, 3 policies, 12 products each, both on Free (150 units). Screenshots, Results (checked in DB), Practice and Reflection committed and pushed (`99b8b68`). Claude's limit retaken after cancelling Pro (DB: subscription.deleted 07:31 UTC, three over_limit rows). Tagged `step-20-done`. Now: Claude's company on Free (148/150 used), ChatGPT's company on Pro (test subscription).
 - **Stray tags:** `step-08-donee` (also on origin) and `step-11-done,` (local only).
-- **Git:** origin is up to date with main as of 2026-12-10 (`99b8b68`, which also pushed the earlier handoff commits); push only when the user asks. `step-01`/`step-02` NOTES.md have uncommitted edits that are the user's; don't commit or revert them unasked.
+- **Audit fixes:** committed `eabb4a9` (steps 5 to 19) and `016573d` (step 20), pushed. Not redeployed: live Workers run the old code. New tags owed by the user: `step-05-done-v2` to `step-19-done-v2`.
+- **Git:** origin is up to date with main as of 2026-12-10 (`016573d`); push only when the user asks. `step-21-capstone-mcp-app/` has many untracked files that aren't from these sessions; don't commit them unasked.
 - **Secrets on this computer (git-ignored):** `.env.account2`, `.env.account3` at the root; `.dev.vars` and `.env` in the step folders.
 - **Local test database:** Docker container `learn-mcp-test-pg` (`npm run test:db`, port 54329).
 
