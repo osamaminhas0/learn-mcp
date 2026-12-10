@@ -1,4 +1,4 @@
-# Release checklist (step 19)
+# Release checklist (step 20)
 
 How a change gets from a branch to Stockroom's paying customers, and how it is taken
 back when something goes wrong. The pipeline in `.github/workflows/step-20.yml` runs

@@ -1,6 +1,6 @@
 # Security: Stockroom sales server (step 16)
 
-Live server: https://learn-mcp-step-16.osama-minhas-2.workers.dev/mcp
+Live server: https://learn-mcp-step-19.osama-minhas-2.workers.dev/mcp (this threat model was written in step 16 and still holds unchanged for this step)
 
 This file holds the threat model for the server, the risks ranked by how much harm they could do, the fix for each one, and the test that proves the fix works. Every test named here runs in `npm test` (283 tests, in the Workers runtime against a real Postgres with row-level security) and in CI (`.github/workflows/step-16.yml`).
 

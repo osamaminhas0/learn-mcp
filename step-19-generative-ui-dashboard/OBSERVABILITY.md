@@ -1,10 +1,10 @@
-# Observability: where to look when something breaks (step 17)
+# Observability: where to look when something breaks (step 17, updated for step 19)
 
-The Worker `learn-mcp-step-18` sends every log line and a trace of every request to
+The Worker `learn-mcp-step-19` sends every log line and a trace of every request to
 Cloudflare (`observability` in `wrangler.jsonc`: logs on, invocation logs on,
 traces on, sampling 100 percent, which is fine at this traffic). Nothing else is
 needed: no agent, no third-party service. Everything below is in the Cloudflare
-dashboard under **Workers & Pages → learn-mcp-step-18 → Observability** (logs and
+dashboard under **Workers & Pages → learn-mcp-step-19 → Observability** (logs and
 traces) and **Metrics**.
 
 ## What is recorded
@@ -60,7 +60,7 @@ A failing span gets status error and the same `errorType` name as the log line.
 | "The assistant said it couldn't do X" | Logs: filter `event = tool_call` and `outcome != ok` for the time; `errorType` says which class. `forbidden` is a role or scope, `rate_limited` the limit of 20 writes or 120 reads per user per minute |
 | A tool is slow | Traces: open a slow `mcp.tool` span. A long `neon.connect` means the connection (Hyperdrive or Neon waking up); a long `neon.transaction` with a short connect means the query |
 | An import never finished | Logs: `import_batch_retry` and `import_dead_letter` with the `importId`; then `get_import_status`. Rows are `failed` (bad data) or `refused` (the user lost the right) |
-| A report is stuck | Dashboard **Workflows → learn-mcp-step-18-sales-report**: the run's steps and where it is waiting; logs `report_publish_check` |
+| A report is stuck | Dashboard **Workflows → learn-mcp-step-19-sales-report**: the run's steps and where it is waiting; logs `report_publish_check` |
 | An event never arrived | Logs: `events_publish_deferred`, `events_publish_retry`, `events_dead_letter`; the outbox in Neon keeps it until it is delivered |
 | A client reports one bad call | Ask for the time and the tool; find its `requestId` in the logs, then search that `requestId` to see the queue, Workflow and audit rows of the same request |
 | Errors went up after a deploy | **Metrics**: requests, errors and CPU time per version; roll back with `wrangler rollback` if the new version is the cause |
@@ -69,7 +69,7 @@ A failing span gets status error and the same `errorType` name as the log line.
 ## Running the logs from a terminal
 
 ```bash
-npx wrangler tail learn-mcp-step-18 --format json
+npx wrangler tail learn-mcp-step-19 --format json
 ```
 
 Load the account first (steps 14 and later live on the second Cloudflare account).

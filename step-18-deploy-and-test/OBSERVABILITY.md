@@ -1,4 +1,4 @@
-# Observability: where to look when something breaks (step 17)
+# Observability: where to look when something breaks (step 17, updated for step 18)
 
 The Worker `learn-mcp-step-18` sends every log line and a trace of every request to
 Cloudflare (`observability` in `wrangler.jsonc`: logs on, invocation logs on,

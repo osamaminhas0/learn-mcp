@@ -2,7 +2,7 @@
 
 Decision record for step 7. Written 2026-12-08.
 
-**The ask.** Stockroom is signing many small distributors on a shared plan and one large retailer that wants its own database and its own sign-in. All of them must be served by one deployment (`learn-mcp-step-12`), and no company may ever see another company's data.
+**The ask.** Stockroom is signing many small distributors on a shared plan and one large retailer that wants its own database and its own sign-in. All of them must be served by one deployment (in this step, `learn-mcp-step-16`; the resource names in section 4 are where this design was first built, in step 12, and this step's own resources are listed in NOTES.md), and no company may ever see another company's data.
 
 **Sources.**
 - [Neon: multitenancy](https://neon.com/docs/guides/multitenancy).

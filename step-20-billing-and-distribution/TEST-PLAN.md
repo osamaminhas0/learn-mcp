@@ -1,4 +1,4 @@
-# Cross-client test plan (step 19)
+# Cross-client test plan (step 20)
 
 The same server behaves differently in different hosts: one renders a widget the other
 doesn't, one supports elicitation forms or MCP Tasks and the other falls back, one picks
