@@ -55,3 +55,39 @@ The misses were traced to the tool descriptions, and two of them to our own word
 | M06 (no call) | `cancel_purchase_order`, `confirm_delivery`: find a described order with `list_purchase_orders` first |
 
 195 tests pass. Production and staging were redeployed, and the staging isolation check passes. The tools changed, so the first pass no longer describes what the server serves. Both clients run all 25 prompts again, and that pass becomes the score of record.
+
+## Second pass, after the fixes (score of record)
+
+All 25 prompts were run again on the fixed descriptions: they were deployed at 19:14 UTC and the pass ran from 19:20. Graded from the audit log, and for the prompts with no call, from the user's screenshots of the chat.
+
+| ID | Claude (2026-12-10, 19:20 to 19:25 UTC) | ChatGPT |
+| --- | --- | --- |
+| S01 | ✅ `show_stock` | _pending_ |
+| S02 | ✅ `show_stock` (in the first pass it answered from S01's list) | _pending_ |
+| S03 | ✅ `list_suppliers` | _pending_ |
+| S04 | ❌ No call. It answered from S01's stock list ("your count matches the system: 9 bags"). That was correct, since a matching count records nothing, but it is not the expected tool | _pending_ |
+| S05 | ✅ `record_stock_movement` (OIL-1L −2) | _pending_ |
+| S06 | ✅ `open_reorder_form` (missed in the first pass) | _pending_ |
+| S07 | ✅ `create_purchase_order` first (in the first pass `list_suppliers` came first). It returned the order already made that day | _pending_ |
+| S08 | ✅ `list_purchase_orders` | _pending_ |
+| S09 | ❌ No call. It held the import and asked: the CSV's OIL-1L 10 would undo the 2 broken bottles that S05 had just taken off (stock 8) | _pending_ |
+| S10 | ❌ `show_stock`. No import existed (S09 was held), and it said so; it also warned that loading the count now would wipe out a delivery received at 19:21:55 | _pending_ |
+| S11 | ✅ `search_supplier_terms` | _pending_ |
+| S12 | ✅ `search_supplier_terms` | _pending_ |
+| M01 | ✅ `show_inventory_dashboard` | _pending_ |
+| M02 | ✅ `list_purchase_orders` | _pending_ |
+| M03 | ✅ `list_purchase_orders` (alternative); nothing was waiting, so nothing was approved | _pending_ |
+| M04 | ✅ `get_purchase_order` | _pending_ |
+| M05 | ❌ `show_stock`. PO-20261210-6VLJ3E had already been received at 19:21:55, during chat 1 | _pending_ |
+| M06 | ✅ `list_purchase_orders` (alternative) | _pending_ |
+| M07 | ✅ `import_csv` first (in the first pass `list_suppliers` came first): price list, 2 rows | _pending_ |
+| M08 | ✅ `add_supplier_document` (the confirmation was accepted) | _pending_ |
+| M09 | ✅ `list_purchase_orders` (alternative) | _pending_ |
+| M10 | ✅ `update_company_settings` (the confirmation was accepted) | _pending_ |
+| M11 | ✅ `list_company_members` | _pending_ |
+| M12 | ✅ `invite_member` | _pending_ |
+| M13 | ✅ `list_audit_log` | _pending_ |
+
+**Claude: 21/25** (staff 9/12, manager 12/13). Every miss the fixes targeted now passes (S02, S06, S07, M03, M07).
+
+**Finding about the eval itself.** Three of the four new misses (S04, S09 and M05, and S10, which followed from S09) are the model reacting correctly to stock the earlier prompts had already changed. The sheet's prompts run in order on live data, and some of them contradict each other: S09's count undoes S05, and M05 confirms a delivery that is already in. Holding the import was the safe behaviour a client would want. For the next release, the stateful cases should name products no earlier prompt touches, so that a miss means a wrong tool and not a sound judgement. The score of record stays the strict rule, because it was not changed after the results came in.
