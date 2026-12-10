@@ -625,7 +625,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Confirm a delivery (managers only)",
       description:
-        "Records that an approved or sent purchase order was delivered in full: every line is added to the stock and the order becomes received. Only managers may use it. Confirming the same delivery twice adds nothing the second time. Partial deliveries are not supported: record a difference afterwards with record_stock_movement.",
+        "Records that a purchase order already sent to the supplier was delivered in full (an order that is only approved has not been sent yet, and is refused): every line is added to the stock and the order becomes received. Only managers may use it. Confirming the same delivery twice adds nothing the second time. Partial deliveries are not supported: record a difference afterwards with record_stock_movement.",
       inputSchema: z.object({ ref: poRefArg }),
       outputSchema: z.object({ po: purchaseOrderSchema, changed: z.boolean() }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },

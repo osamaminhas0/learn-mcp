@@ -134,6 +134,7 @@ Each screenshot was checked, then confirmed in the production audit log (company
 - Stock value checked by hand from the seed: 7×1,200 + 9×5,600 + 12×600 + 3×2,850 + 80×165 + 15×1,350 + 9×320 + 60×450 + 22×520 + 48×70 = PKR 152,680, as both clients show.
 - **The search abstained honestly where it should:** the terms speak of damaged *bags*, not cartons, and Claude said so instead of inventing a carton rule.
 - **Purchase order created (`claude-7.png`):** after Create was pressed on the reorder form, the widget showed `PO-20261210-MCSYM8` to Karachi Grains, PKR 105,550, waiting for a manager's approval. Audit log: 13:30:05 `create_purchase_order` ok. Database: the PO's only event is `pending_approval`, and the supplier outbox is empty, so nothing goes to the supplier until a manager approves.
+- **A bug the screenshots found, fixed the same day:** `PO-20261210-MCSYM8` was approved at 13:32:02 and its delivery confirmed at 13:32:19, before the Workflow's one-minute send. The database has no `sent` event and an empty supplier outbox, yet the PO card showed "Sent" in green: it coloured every step up to the current status. Two fixes: (1) `confirm_delivery` now accepts only an order that was sent; an approved one is refused with "not sent to the supplier yet … check again in a minute" and the stock is unchanged; (2) the card colours only the steps the order's history really has (`widgets/po-card/steps.ts`). Four new tests, then both environments were redeployed and the staging cross-tenant check passed again. That screenshot is not used; the PO stays in the history as it happened.
 - **"Approve that order" (asked before Create was pressed) found nothing to approve:** the reorder form's Create button had not been pressed, so no purchase order existed (0 in both companies). Claude checked with `list_purchase_orders` and asked, rather than approving something that didn't exist. The PO card and the approval Workflow are shown by the tests (`test/po-workflow.test.ts`), not by these screenshots.
 - **Tenant isolation:** each user's calls appear only in their own company's audit log, and each sees only their own seeded stock. The staging cross-tenant check (16 of 16) is above.
 
@@ -168,7 +169,7 @@ The boundaries are written down in [ARCHITECTURE.md](ARCHITECTURE.md) (rules R1 
 
 ## Evaluation results
 
-**Automated (every push, `.github/workflows/step-21.yml`):** typecheck, architecture check, 191 tests in 17 files in the Workers runtime against a real Postgres with forced RLS (2026-12-10), including the cross-tenant suite (`test/tenancy/cross-tenant.test.ts`), the Workflow, queue and search tests, and the retrieval question set with the offline test embedder.
+**Automated (every push, `.github/workflows/step-21.yml`):** typecheck, architecture check, 195 tests in 18 files in the Workers runtime against a real Postgres with forced RLS (2026-12-10), including the cross-tenant suite (`test/tenancy/cross-tenant.test.ts`), the Workflow, queue and search tests, and the retrieval question set with the offline test embedder.
 
 **Retrieval (supplier terms), measured with the real bge-m3 on 2026-12-10** (`npm run eval:retrieval`, 12 answerable questions, 4 off-topic):
 

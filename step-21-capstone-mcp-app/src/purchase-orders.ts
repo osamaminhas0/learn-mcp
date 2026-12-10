@@ -254,7 +254,13 @@ async function transition(
   ref: string,
   to: PoStatus,
   from: readonly PoStatus[],
-  options: { actor?: string; note?: string; beforeEvent?: (db: Client, poId: string) => Promise<void> } = {},
+  options: {
+    actor?: string;
+    note?: string;
+    beforeEvent?: (db: Client, poId: string) => Promise<void>;
+    /** A clearer refusal for a status the generic message would explain badly. */
+    refuse?: Partial<Record<PoStatus, string>>;
+  } = {},
 ): Promise<{ po: PurchaseOrder; changed: boolean }> {
   return forTenant(ctx, async (db) => {
     const found = await findPo(db, ctx.orgId, ref);
@@ -268,6 +274,8 @@ async function transition(
       if (reached.rows.length) return { po: await readPo(db, ctx.orgId, found.id), changed: false };
     }
     if (!from.includes(status)) {
+      const reason = options.refuse?.[status];
+      if (reason) throw new ToolProblem(`${ref} ${reason} Nothing was changed.`);
       const allowed = from.map((s) => s.replace("_", " ")).join(" or ");
       throw new ToolProblem(`${ref} is ${status.replace("_", " ")}, so it can't become ${to.replace("_", " ")}: only a ${allowed} order can. Nothing was changed.`);
     }
@@ -363,11 +371,17 @@ export async function recordReminder(ctx: Ctx, ref: string, n: number): Promise<
 
 /**
  * Records a delivery: every line in full, as receipt movements, then "received".
- * Each line's movement has the dedupe key receipt:<po>:<line>, so even a retry
+ * Only a SENT order can be delivered: an approved order is still in its cool-off
+ * and the supplier has not been told, so goods "received" for it would be goods
+ * nobody ordered (found in the step 21 screenshots, 2026-12-10). Each line's movement has the dedupe key receipt:<po>:<line>, so even a retry
  * that got past the status check could not add the stock twice.
  */
 export const confirmDelivery = (ctx: WriteCtx, ref: string) =>
-  transition(ctx, ref, "received", ["approved", "sent"], {
+  transition(ctx, ref, "received", ["sent"], {
+    refuse: {
+      approved:
+        "is approved but not sent to the supplier yet (it goes about a minute after approval), so its delivery can't be recorded yet. Check the order again in a minute.",
+    },
     beforeEvent: async (db, poId) => {
       await db.query(
         `INSERT INTO stock_movements (org_id, product_id, quantity, kind, reason, po_id, dedupe_key, created_by)

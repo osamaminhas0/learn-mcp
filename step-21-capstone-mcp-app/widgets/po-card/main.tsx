@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../shared/styles.css";
 import { money, resultText, useStockroomWidget } from "../shared/useStockroomWidget";
+import { stepStates, type Status } from "./steps";
 
 // One purchase order, for every PO tool (create, get, approve, cancel, confirm
 // delivery). The buttons offer the next step for the order's status and call
@@ -10,7 +11,6 @@ import { money, resultText, useStockroomWidget } from "../shared/useStockroomWid
 // first: the server's first answer is a confirmation, shown here, and only the
 // user's own click sends the second call with its token.
 
-type Status = "pending_approval" | "approved" | "sent" | "received" | "cancelled";
 interface Po {
   ref: string;
   status: Status;
@@ -26,7 +26,6 @@ interface Po {
 /** The PO tools answer with the PO itself (get), or { po, ... } (the others), or a confirmation request. */
 type Reply = Partial<Po> & { po?: Po; changed?: boolean; already_created?: boolean; confirmation_required?: boolean; summary?: string; confirmation_token?: string };
 
-const STEPS: Status[] = ["pending_approval", "approved", "sent", "received"];
 const LABEL: Record<Status, string> = { pending_approval: "Waiting for approval", approved: "Approved", sent: "Sent", received: "Received", cancelled: "Cancelled" };
 const PILL: Record<Status, string> = { pending_approval: "warn", approved: "info", sent: "info", received: "good", cancelled: "neutral" };
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -82,7 +81,6 @@ function PoCard() {
   }
   if (!po) return <div className="widget"><p className="muted">Loading the purchase order…</p></div>;
 
-  const reached = po.status === "cancelled" ? -1 : STEPS.indexOf(po.status);
   return (
     <div className="widget">
       <div className="row">
@@ -97,9 +95,10 @@ function PoCard() {
       </p>
 
       <ol className="row" aria-label="Progress" style={{ listStyle: "none", padding: 0, gap: 8 }}>
-        {STEPS.map((s, i) => (
-          <li key={s} className={`pill ${po.status !== "cancelled" && i <= reached ? "good" : "neutral"}`} aria-current={i === reached ? "step" : undefined}>
-            {LABEL[s]}
+        {/* Green only for what the history really has: a skipped step stays grey. */}
+        {stepStates(po.status, po.history).map(({ step, done, current }) => (
+          <li key={step} className={`pill ${done ? "good" : "neutral"}`} aria-current={current ? "step" : undefined}>
+            {LABEL[step]}
           </li>
         ))}
       </ol>
@@ -143,7 +142,8 @@ function PoCard() {
       ) : (
         <div className="row" style={{ marginTop: 12 }}>
           {po.status === "pending_approval" && <button className="primary" disabled={busy || !app} onClick={() => run("approve_purchase_order", {}, "Approved.")}>Approve</button>}
-          {(po.status === "approved" || po.status === "sent") && (
+          {po.status === "approved" && <span className="muted">Goes to the supplier about a minute after approval; the delivery can be confirmed once it is sent.</span>}
+          {po.status === "sent" && (
             <button className="primary" disabled={busy || !app} onClick={() => run("confirm_delivery", {}, "Delivery recorded; the stock went up.")}>Confirm delivery</button>
           )}
           {po.status !== "received" && po.status !== "cancelled" && <button disabled={busy || !app} onClick={() => run("cancel_purchase_order", {}, "Cancelled.")}>Cancel order</button>}

@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { sendToSupplier } from "../src/purchase-orders";
 import { loadFixture, sqlAs } from "./db";
 import { callTool, callToolOnce, connect, db, uniqueEmail, type Connection } from "./helpers";
 
@@ -42,6 +43,9 @@ async function newPo(rice: number, note?: string): Promise<string> {
   expect(reply.result.isError, text(reply)).toBeFalsy();
   return reply.result.structuredContent.po.ref;
 }
+
+/** What the PO Workflow does after its cool-off (a minute in production, an hour in tests): send it. */
+const sendNow = (ref: string) => sendToSupplier({ orgId: manager.orgId }, ref);
 
 describe("show_stock and list_suppliers", () => {
   it("shows every product, low ones first, with on_hand from the movements", async () => {
@@ -228,6 +232,7 @@ describe("purchase orders", () => {
   it("confirm_delivery adds every line to the stock once, even when confirmed twice at the same time", async () => {
     const ref = await newPo(40);
     await callTool(manager.token, "approve_purchase_order", { ref });
+    await sendNow(ref);
     const before = await onHand("RICE-5KG");
     const both = await Promise.all([callTool(manager.token, "confirm_delivery", { ref }, 1), callTool(manager.token, "confirm_delivery", { ref }, 2)]);
     expect(both.map((b) => b.result.structuredContent.changed).sort()).toEqual([false, true]);
@@ -247,9 +252,26 @@ describe("purchase orders", () => {
     const ref = await newPo(13);
     expect(text(await callTool(manager.token, "confirm_delivery", { ref }))).toMatch(/is pending approval, so it can't become received/);
     await callTool(manager.token, "approve_purchase_order", { ref });
+    await sendNow(ref);
     await callTool(manager.token, "confirm_delivery", { ref });
     const cancel = await callTool(manager.token, "cancel_purchase_order", { ref });
     expect(text(cancel)).toMatch(/is received, so it can't become cancelled/);
+  });
+
+  it("an approved order that isn't sent yet can't be delivered: the stock is unchanged and the reason says to wait", async () => {
+    const ref = await newPo(16);
+    await callTool(manager.token, "approve_purchase_order", { ref });
+    const before = await onHand("RICE-5KG");
+    const early = await callTool(manager.token, "confirm_delivery", { ref });
+    expect(early.result.isError).toBe(true);
+    expect(text(early)).toMatch(/approved but not sent to the supplier yet/);
+    expect(await onHand("RICE-5KG")).toBe(before);
+    expect((await callTool(staff.token, "get_purchase_order", { ref })).result.structuredContent.status).toBe("approved");
+    // Once the Workflow has sent it, the same call records the delivery.
+    expect((await sendNow(ref)).sent).toBe(true);
+    const delivered = await callTool(manager.token, "confirm_delivery", { ref });
+    expect(delivered.result.structuredContent.po.history.map((h: { status: string }) => h.status)).toEqual(["pending_approval", "approved", "sent", "received"]);
+    expect(await onHand("RICE-5KG")).toBe(before + 16);
   });
 
   it("cancel asks first, then cancels with the reason; the same order can be made again with a new reference", async () => {
