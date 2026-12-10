@@ -28,11 +28,25 @@ export const MAX_IMPORT_ROWS = 500;
 export const BATCH_SIZE = 50;
 /** Reasons are kept short: they go back to the model in get_import_status. */
 const MAX_REASON = 300;
+// The queue message's limits. The producer and the consumer share these, and the
+// producer checks every message against the consumer's own schema before sending
+// it (audit fix B), so a row can never pass one side and be refused by the other.
+/** No field of a valid order is longer (an email is at most 200, a product 100). */
+export const MAX_FIELD_CHARS = 500;
+/** The header has 4 columns; anything far past that is not an order line. */
+export const MAX_COLUMNS = 20;
 
 export interface CsvRow {
   /** 1 is the first row after the header, as the user counts them. */
   row: number;
   fields: string[];
+  /**
+   * Set by the producer when the row is too big for a queue message (a field over
+   * MAX_FIELD_CHARS, or over MAX_COLUMNS columns). The fields are then dropped and
+   * the consumer records this row as failed with this reason, on its own: its
+   * neighbours still import.
+   */
+  problem?: string;
 }
 
 /** One queue message: a batch of rows, and whose import it is. */
@@ -44,10 +58,20 @@ export interface ImportMessage {
   plan?: PlanId;
 }
 
+const rowNumber = z.number().int().min(1).max(MAX_IMPORT_ROWS);
 const messageSchema = z.object({
   plan: planIdSchema.optional(),
   importId: z.uuid(),
-  rows: z.array(z.object({ row: z.number().int().min(1).max(MAX_IMPORT_ROWS), fields: z.array(z.string().max(500)).max(20) })).min(1).max(BATCH_SIZE),
+  rows: z
+    .array(
+      z.object({
+        row: rowNumber,
+        fields: z.array(z.string().max(MAX_FIELD_CHARS)).max(MAX_COLUMNS),
+        problem: z.string().max(MAX_REASON).optional(),
+      }),
+    )
+    .min(1)
+    .max(BATCH_SIZE),
 });
 
 /** Reads a queue message body, which is untrusted until checked. Null if it isn't one of ours. */
@@ -56,6 +80,21 @@ export function parseImportMessage(body: unknown): ImportMessage | null {
   const parsed = messageSchema.safeParse(body);
   if (!envelope || !parsed.success) return null;
   return { envelope, ...parsed.data };
+}
+
+/**
+ * For a message that failed parseImportMessage: is it still recognisably one of
+ * ours (a valid envelope, an import ID and row numbers)? Then its rows can be
+ * marked failed instead of the whole batch vanishing and the import staying
+ * "running" forever. Null if not even that much can be read.
+ */
+export function salvageImportMessage(body: unknown): { envelope: TenantEnvelope; importId: string; rows: { row: number }[] } | null {
+  const envelope = parseEnvelope((body as { envelope?: unknown } | null)?.envelope);
+  const parsed = z
+    .object({ importId: z.uuid(), rows: z.array(z.object({ row: rowNumber }).loose()).min(1).max(BATCH_SIZE) })
+    .safeParse(body);
+  if (!envelope || !parsed.success) return null;
+  return { envelope, importId: parsed.data.importId, rows: parsed.data.rows.map((r) => ({ row: r.row })) };
 }
 
 // ---------------------------------------------------------------------------
@@ -95,13 +134,31 @@ export function prepareImport(csv: string): CsvRow[] {
   }
   if (!data.length) throw new ToolProblem("The CSV has a header but no rows to import.");
   if (data.length > MAX_IMPORT_ROWS) throw new ToolProblem(`The CSV has ${data.length} rows; the limit is ${MAX_IMPORT_ROWS} per import. Split it into smaller imports.`);
-  return data.map((fields, i) => ({ row: i + 1, fields }));
+  return data.map((fields, i) => {
+    // Too big for a queue message: carry only the reason, so this row fails alone.
+    if (fields.length > MAX_COLUMNS) return { row: i + 1, fields: [], problem: `expected ${IMPORT_HEADER.length} columns, found ${fields.length}` };
+    const long = fields.findIndex((f) => f.length > MAX_FIELD_CHARS);
+    if (long >= 0) {
+      const column = IMPORT_HEADER[long] ?? `column ${long + 1}`;
+      return { row: i + 1, fields: [], problem: `${column} is longer than ${MAX_FIELD_CHARS} characters` };
+    }
+    return { row: i + 1, fields };
+  });
 }
 
-/** Splits rows into queue messages of at most BATCH_SIZE rows, each carrying the envelope. */
+/**
+ * Splits rows into queue messages of at most BATCH_SIZE rows, each carrying the
+ * envelope (and, from step 20, the plan the import started on). Every message is
+ * checked against the CONSUMER's schema here, so a mismatch is a loud bug in the
+ * tool call, never a batch the consumer drops.
+ */
 export function messagesFor(envelope: TenantEnvelope, importId: string, rows: CsvRow[], plan?: PlanId): ImportMessage[] {
   const messages: ImportMessage[] = [];
-  for (let i = 0; i < rows.length; i += BATCH_SIZE) messages.push({ envelope, importId, rows: rows.slice(i, i + BATCH_SIZE), ...(plan ? { plan } : {}) });
+  for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+    const message = { envelope, importId, rows: rows.slice(i, i + BATCH_SIZE), ...(plan ? { plan } : {}) };
+    if (!parseImportMessage(message)) throw new Error("Internal error: an import batch does not match the queue message schema.");
+    messages.push(message);
+  }
   return messages;
 }
 
@@ -142,28 +199,33 @@ async function recordRow(db: Client, orgId: string, importId: string, row: numbe
   );
 }
 
-/** Where the envelope's company lives, and whether its user may still import for it. */
-export interface ImportAuthority {
-  placement: Placement;
-  /** null when the user is no longer a member of the company. */
-  role: "admin" | "member" | null;
-  /** Step 20: why the company's plan no longer covers this import, or null when it does. */
-  planStop?: string | null;
-}
-
 /**
- * Re-checks, RIGHT NOW, the user who started the import: background work runs
- * after the request that started it, and the user may have been removed since.
- * Both roles may create orders (create_order has no admin check), so any current
- * member may import; a removed user may not.
+ * The current role, RIGHT NOW, of the user who started the import, or null if
+ * they are no longer a member: background work runs after the request that
+ * started it, and the user may have been removed since. Both roles may create
+ * orders (create_order has no admin check), so any current member may import; a
+ * removed user may not. A demotion therefore changes nothing here.
  */
-export async function authorityFor(envelope: TenantEnvelope, startedOn?: PlanId): Promise<ImportAuthority> {
+export async function currentRole(envelope: TenantEnvelope): Promise<"admin" | "member" | null> {
   const member = await env.AUTH_DB.prepare("SELECT role FROM member WHERE userId = ? AND organizationId = ?")
     .bind(envelope.userId, envelope.orgId)
     .first<{ role: string }>();
-  // Step 20: and the company's plan RIGHT NOW (Neon), against the one the import started on.
-  const plan = await planStillCovers(envelope.orgId, startedOn);
-  return { placement: await placementOf(envelope.orgId), role: member ? roleFrom(member.role) : null, planStop: plan.ok ? null : plan.reason };
+  return member ? roleFrom(member.role) : null;
+}
+
+/** Step 20: why the company's plan RIGHT NOW (Neon) no longer covers an import started on `startedOn`, or null. */
+export async function planStopFor(orgId: string, startedOn?: PlanId): Promise<string | null> {
+  const plan = await planStillCovers(orgId, startedOn);
+  return plan.ok ? null : plan.reason;
+}
+
+export interface ProcessOptions {
+  /** Where the company lives; looked up when not given. */
+  placement?: Placement;
+  /** Reads the starter's current role. Replaceable only so a test can remove a member between two rows. */
+  roleNow?: (envelope: TenantEnvelope) => Promise<"admin" | "member" | null>;
+  /** Step 20: the plan check's answer; looked up once per message when not given. */
+  planStop?: string | null;
 }
 
 /** What happened to one message's rows. */
@@ -180,10 +242,16 @@ export interface BatchOutcome {
  * on. Throws only for problems worth retrying (the database couldn't be reached),
  * and then the whole message rolls back and is retried; rows recorded by an
  * earlier delivery are skipped.
+ *
+ * Authority is re-checked right before EACH row's write (audit fix C), not once
+ * per batch: a member removed while a 50-row batch runs has the batch's later
+ * rows refused. Once refused, the rest of the batch is refused without asking again.
  */
-export async function processImportMessage(message: ImportMessage, authority?: ImportAuthority): Promise<BatchOutcome | "unknown-import"> {
+export async function processImportMessage(message: ImportMessage, options: ProcessOptions = {}): Promise<BatchOutcome | "unknown-import"> {
   const { envelope, importId } = message;
-  const { placement, role, planStop } = authority ?? (await authorityFor(envelope, message.plan));
+  const placement = options.placement ?? (await placementOf(envelope.orgId));
+  const roleNow = options.roleNow ?? currentRole;
+  const planStop = options.planStop !== undefined ? options.planStop : await planStopFor(envelope.orgId, message.plan);
   const ctx = { orgId: envelope.orgId, ...placement };
   const outcome: BatchOutcome = { done: 0, failed: 0, refused: 0, skipped: 0 };
 
@@ -198,9 +266,11 @@ export async function processImportMessage(message: ImportMessage, authority?: I
     );
     const recorded = new Set(already.rows.map((r) => r.row_number));
 
-    for (const { row, fields } of message.rows) {
+    let removed = false;
+    for (const { row, fields, problem } of message.rows) {
       if (recorded.has(row)) { outcome.skipped++; continue; }
-      if (!role) {
+      if (!removed && (await roleNow(envelope)) === null) removed = true;
+      if (removed) {
         await recordRow(db, ctx.orgId, importId, row, "refused", "Import stopped: the user who started it is no longer a member of this company, so no more rows were written.");
         outcome.refused++;
         continue;
@@ -208,6 +278,11 @@ export async function processImportMessage(message: ImportMessage, authority?: I
       if (planStop) {
         await recordRow(db, ctx.orgId, importId, row, "refused", planStop);
         outcome.refused++;
+        continue;
+      }
+      if (problem) {
+        await recordRow(db, ctx.orgId, importId, row, "failed", problem);
+        outcome.failed++;
         continue;
       }
       const check = validateRow(fields);
@@ -246,18 +321,27 @@ export async function processImportMessage(message: ImportMessage, authority?: I
   });
 }
 
-/** Marks every not-yet-recorded row of a dead message as failed, so the import can finish. */
-export async function failDeadMessage(message: ImportMessage): Promise<number> {
+const GAVE_UP = "Gave up after several retries: the database could not be reached. Import this row again.";
+const UNREADABLE = "This row's batch could not be read by the importer, so the row was not imported. Import this row again.";
+
+/**
+ * Marks every not-yet-recorded row of a message as failed, so the import can
+ * finish. Only for an import of the envelope's company started by its user.
+ */
+export async function failDeadMessage(
+  message: Pick<ImportMessage, "envelope" | "importId"> & { rows: { row: number }[] },
+  reason: string = GAVE_UP,
+): Promise<number> {
   const placement = await placementOf(message.envelope.orgId);
   const ctx = { orgId: message.envelope.orgId, ...placement };
   return forTenant(ctx, async (db) => {
-    const owner = await db.query("SELECT 1 FROM imports WHERE org_id = $1 AND import_id = $2", [ctx.orgId, message.importId]);
-    if (!owner.rows[0]) return 0;
+    const owner = await db.query<{ started_by: string }>("SELECT started_by FROM imports WHERE org_id = $1 AND import_id = $2", [ctx.orgId, message.importId]);
+    if (owner.rows[0]?.started_by !== message.envelope.userId) return 0;
     let marked = 0;
     for (const { row } of message.rows) {
       const result = await db.query(
         "INSERT INTO import_rows (org_id, import_id, row_number, status, reason) VALUES ($1, $2, $3, 'failed', $4) ON CONFLICT DO NOTHING",
-        [ctx.orgId, message.importId, row, "Gave up after several retries: the database could not be reached. Import this row again."],
+        [ctx.orgId, message.importId, row, reason],
       );
       marked += result.rowCount ?? 0;
     }
@@ -270,9 +354,18 @@ export async function consumeImports(batch: MessageBatch<unknown>, process: type
   for (const message of batch.messages) {
     const parsed = parseImportMessage(message.body);
     if (!parsed) {
-      // Not one of ours, or tampered with: retrying can't fix it.
-      console.error(JSON.stringify({ event: "import_message_rejected", id: message.id }));
-      message.ack();
+      // Retrying can't fix a message we can't read. If it is still recognisably
+      // ours, its rows are marked failed so the import finishes (never silently
+      // stuck "running"); if not, it is not one of ours, or tampered with.
+      const salvage = salvageImportMessage(message.body);
+      try {
+        const marked = salvage ? await failDeadMessage(salvage, UNREADABLE) : 0;
+        console.error(JSON.stringify({ event: "import_message_rejected", id: message.id, importId: salvage?.importId, marked }));
+        message.ack();
+      } catch (error) {
+        console.error(JSON.stringify({ event: "import_message_rejected_retry", id: message.id, error: errorCode(error) }));
+        message.retry();
+      }
       continue;
     }
     try {
@@ -291,7 +384,7 @@ export async function consumeImports(batch: MessageBatch<unknown>, process: type
 /** The dead-letter queue's consumer. */
 export async function consumeDeadImports(batch: MessageBatch<unknown>): Promise<void> {
   for (const message of batch.messages) {
-    const parsed = parseImportMessage(message.body);
+    const parsed = parseImportMessage(message.body) ?? salvageImportMessage(message.body);
     if (!parsed) { message.ack(); continue; }
     try {
       const marked = await failDeadMessage(parsed);

@@ -66,11 +66,14 @@ No migrations. Each step is its own Worker, so the order only matters for risk:
 3. Steps 13 down to 5 (account 1).
 4. Each with `npm run deploy` in its folder. If a step misbehaves, `npx wrangler rollback` in that folder restores its previous version.
 
+## Step 20
+
+Step 20 was copied from step 19, so it had the same bugs. All the fixes and their tests were merged into it, keeping step 20's plan checks: in imports, the plan is checked once per message and membership before each row; in reports, the plan checks before reading and before saving run first, then the save is refused if the report was cancelled. Typecheck, architecture check and 417 tests pass (391 before). Tag: `step-20-done` when you're ready (it isn't tagged yet).
+
 ## Not fixed (needs your decision)
 
 - Two rows can now show the same name and city (two real customers). The rows don't carry an email or ID to tell them apart; adding one would change the tools' output shape.
 - `compare_designs` › `revenue_by_customer` still groups the normalized side by name on purpose, to compare like for like with the flat sheet, which has no customer ID.
-- Step 20 has the same code and so the same six bugs; it was out of scope.
 - `SECURITY.md` and `TENANCY.md` in steps 16 to 19 do not yet describe the new checks.
 - Events extension methods check the read scope but are not rate-limited or audited (subscribing only receives company data).
 

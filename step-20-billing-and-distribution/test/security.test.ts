@@ -145,6 +145,85 @@ describe("R2 least privilege: a scope per tool, checked by requireScopes and aga
     expect(reply.error?.code).toBe(-32024);
   });
 
+  // Audit fix A: the Tasks and Skills extensions' methods are not tools, so the tool
+  // wrapper's scope check never ran for them. Every protocol method that touches
+  // company data checks its own scope: tasks/get and the skills need read,
+  // tasks/update and tasks/cancel need write. A refused call changes nothing.
+  describe("protocol methods outside the tool wrapper: every token kind x every method", () => {
+    let writeOnly: Connection;
+    let taskId: string;
+    const stateOf = async (id: string) =>
+      (
+        await sqlAs<{ confirmations: number; cancellations: number }>(
+          "owner",
+          admin.orgId,
+          `SELECT (SELECT count(*)::int FROM report_confirmations WHERE org_id = $1 AND report_id = $2) AS confirmations,
+                  (SELECT count(*)::int FROM report_cancellations WHERE org_id = $1 AND report_id = $2) AS cancellations`,
+          [admin.orgId, id],
+        )
+      )[0];
+    const taskCall = (token: string, method: string, params: Record<string, unknown>) => rpc(token, method, params, 1, { tasks: true });
+    const yes = { confirm_size: { action: "accept", content: { confirm: true } } };
+
+    beforeAll(async () => {
+      writeOnly = await connect({ email: admin.email, browser: admin.browser, scope: "openid profile offline_access stockroom:write" });
+      // An 18-month report waits for its starter's confirmation: a task with something to change.
+      const started = await callTool(admin.token, "generate_sales_report", { from_month: "2025-01", to_month: "2026-06" });
+      taskId = started.result.structuredContent.report_id;
+    });
+
+    it("no scopes: tasks/get, tasks/update and tasks/cancel are all refused, and the task is untouched", async () => {
+      const before = await stateOf(taskId);
+      for (const [method, params] of [["tasks/get", { taskId }], ["tasks/update", { taskId, inputResponses: yes }], ["tasks/cancel", { taskId }]] as const) {
+        const reply = await taskCall(noScopes.token, method, params);
+        expect(reply.error, method).toMatchObject({ data: { reason: "insufficient_scope" } });
+        expect(reply.result, method).toBeUndefined();
+      }
+      expect(await stateOf(taskId)).toEqual(before);
+    });
+
+    it("read-only: tasks/get works; tasks/update and tasks/cancel are refused naming stockroom:write, and nothing changes", async () => {
+      expect((await taskCall(readOnly.token, "tasks/get", { taskId })).result.status).toBe("input_required");
+      const before = await stateOf(taskId);
+      for (const [method, params] of [["tasks/update", { taskId, inputResponses: yes }], ["tasks/cancel", { taskId }]] as const) {
+        const reply = await taskCall(readOnly.token, method, params);
+        expect(reply.error, method).toMatchObject({ data: { reason: "insufficient_scope", scope: "stockroom:write" } });
+      }
+      expect(await stateOf(taskId)).toEqual(before);
+      expect(before).toEqual({ confirmations: 0, cancellations: 0 });
+    });
+
+    it("write-only: tasks/get is refused naming stockroom:read (reading a report needs read)", async () => {
+      const reply = await taskCall(writeOnly.token, "tasks/get", { taskId });
+      expect(reply.error).toMatchObject({ data: { reason: "insufficient_scope", scope: "stockroom:read" } });
+    });
+
+    it("no scopes and write-only: skills/list, skills/get and resources/read of the company playbook are refused; resources/list hides the skills", async () => {
+      const playbookUri = "skill://stockroom/company-playbook/SKILL.md";
+      // The control: a full token sees the playbook.
+      expect((await rpc(admin.token, "resources/read", { uri: playbookUri })).result.contents[0].text).toContain("Company playbook");
+      for (const who of [noScopes, writeOnly]) {
+        expect((await rpc(who.token, "skills/list")).error).toBeDefined();
+        expect((await rpc(who.token, "skills/get", { uri: playbookUri })).error).toBeDefined();
+        const read = await rpc(who.token, "resources/read", { uri: playbookUri });
+        expect(read.error).toBeDefined();
+        expect(JSON.stringify(read)).not.toContain("Company playbook");
+        const listed = await rpc(who.token, "resources/list");
+        expect((listed.result?.resources ?? []).map((r: { uri: string }) => r.uri)).not.toContain(playbookUri);
+      }
+      // A read-only token is enough for the skills.
+      expect((await rpc(readOnly.token, "skills/list")).result.skills.length).toBeGreaterThan(0);
+    });
+
+    it("the write methods leave an audit row, including the refused ones", async () => {
+      await taskCall(readOnly.token, "tasks/cancel", { taskId });
+      await vi.waitFor(async () => {
+        const rows = await sqlAs<{ outcome: string }>("owner", admin.orgId, "SELECT outcome FROM audit_log WHERE org_id = $1 AND tool = 'tasks_cancel'", [admin.orgId]);
+        expect(rows.map((r) => r.outcome)).toContain("forbidden");
+      }, { timeout: 10_000, interval: 200 });
+    });
+  });
+
   it("an admin tool needs more than a scope: a member is refused (the role comes from the database)", async () => {
     const reply = await callToolOnce(member.token, "remove_member", { email: admin.email });
     expect(textOf(reply)).toMatch(/Forbidden \(403\)/);

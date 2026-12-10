@@ -99,6 +99,19 @@ company). The webhook moved the company back to Free, which kept its 93 units us
 two more reports reached the limit (`claude.png`). This also checks the cancellation path:
 the plan follows Stripe's newest event, and that company's usage counter is not reset.
 
+## Audit remediation (2026-12-10)
+
+An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Step 20 was copied from step 19, so it had the same bugs; the fixes and their regression tests were brought across. The Results above are unchanged: they record what the screenshots showed on the day they were taken.
+
+- **Scopes on protocol methods (A).** `tasks/get` needs `stockroom:read`; `tasks/update` and `tasks/cancel` need `stockroom:write` and are rate-limited and audited; the company's skills need `stockroom:read`.
+- **Import batches can't be lost (B).** Producer and consumer share one limit (500 characters per field, 20 columns); a bad row fails alone; an unreadable batch marks its rows failed.
+- **Authority at run time (C).** Membership is re-checked before each imported row and each webhook send. Step 20's plan check stays once per message: a downgrade since the import started refuses the rest, as before.
+- **`submit_draft` can't create two orders (D).** The order reference is fixed before the commit, so a retry after a crash returns the same order.
+- **Cancellation is the database's decision (E).** Save and cancel share an advisory lock. Step 20's plan checks before reading and before saving still run first; if the save is refused because the report was cancelled, the run ends as cancelled.
+- **Customers are grouped by ID (F, F2).** Reports, `answer_business_question` and `get_sales_summary` keep two customers with the same name apart.
+
+After the fixes: typecheck passes, the architecture check passes, and **417 tests pass** (391 before). Not redeployed yet, so the live Worker still runs the earlier code.
+
 ## Practice
 1 D, 2 B, 3 A, 4 C, 5 B, 6 A, 7 C, 8 D, 9 D, 10 A
 ## Reflection

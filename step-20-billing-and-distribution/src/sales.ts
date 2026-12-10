@@ -130,7 +130,7 @@ const SQL: Record<Question, string> = {
       FROM orders o JOIN order_items i ON i.org_id = o.org_id AND i.order_id = o.order_id
       JOIN customers cu ON cu.org_id = o.org_id AND cu.customer_id = o.customer_id
      WHERE ${IN_RANGE}
-     GROUP BY cu.name, cu.city ORDER BY revenue DESC, customer LIMIT $4`,
+     GROUP BY cu.customer_id, cu.name, cu.city ORDER BY revenue DESC, customer, cu.customer_id LIMIT $4`,
   revenue_by_category: `
     SELECT c.name AS category, sum(i.quantity)::int AS units, round(sum(${LINE_TOTAL}), 2)::float8 AS revenue
       FROM orders o JOIN order_items i ON i.org_id = o.org_id AND i.order_id = o.order_id
@@ -156,7 +156,7 @@ const SQL: Record<Question, string> = {
       FROM customers cu
       JOIN orders o ON o.org_id = cu.org_id AND o.customer_id = cu.customer_id
      WHERE ${IN_RANGE}
-     GROUP BY cu.name ORDER BY orders DESC, customer LIMIT $4`,
+     GROUP BY cu.customer_id, cu.name ORDER BY orders DESC, customer, cu.customer_id LIMIT $4`,
   sold_below_list_price: `
     SELECT p.name AS product, p.list_price::float8 AS list_price, min(i.unit_price)::float8 AS lowest_sold_price,
            sum(i.quantity)::int AS units_sold_below_list
@@ -178,7 +178,7 @@ const SQL: Record<Question, string> = {
       FROM customers cu
       JOIN orders o ON o.org_id = cu.org_id AND o.customer_id = cu.customer_id
      WHERE ${IN_RANGE}
-     GROUP BY cu.name, cu.city ORDER BY days_since_last_order DESC, customer LIMIT $4`,
+     GROUP BY cu.customer_id, cu.name, cu.city ORDER BY days_since_last_order DESC, customer, cu.customer_id LIMIT $4`,
 };
 
 export async function answerQuestion(
