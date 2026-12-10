@@ -75,8 +75,30 @@ Run in `step-20-billing-and-distribution` with `../.env.account3` loaded:
 
 ## Results
 
-To be filled in after the screenshots, checked against the database.
+Against **production** on 2026-12-10, each client as its own user and company, checked
+against the database (billing rows in the shared database, where all billing lives; audit
+rows in each company's own database; times UTC).
+
+| Client | Screenshot | What it shows | Database |
+| --- | --- | --- | --- |
+| ChatGPT | `chatgpt.png` | A 12-month report's status check refused: "Usage limit reached: get_report_status needs 1 unit(s), and 150 of 150 units of your company's Free plan … Nothing was done", with the reset date (2027-01-01), the `upgrade_plan` advice and the `/pricing` link | Two `over_limit` audit rows for `get_report_status` at 07:21:30 and 07:21:33 in the dedicated database, after six reports that day |
+| ChatGPT | `chatgpt-2.png` | The model's summary: 150/150 used, resets 1 January 2027 | as above |
+| ChatGPT | `chatgpt-3.png`, `chatgpt-4.png` | After the test-mode Checkout: `get_my_plan` widget on **Pro**, 150 used, 2,850 left of 3,000, $19, reset 2027-01-01 | Checkout session recorded 07:22:14; `checkout.session.completed` applied once; plan change to `pro`, active, with a real test subscription, event time 07:22:58 |
+| Claude | `claude-2.png` | After the test-mode Checkout: `get_my_plan` widget on **Pro**, 93 used, 2,907 left of 3,000, reset 2027-01-01 | Two Checkout sessions recorded (07:03, 07:04; the first was left unpaid), one `checkout.session.completed` applied, plan change to `pro`, active, event time 07:05:48 |
+| Claude | `claude.png` | Claude declined to run a fifth identical report ("each new run just adds another copy … There are already five") and summarised the five it had run | Five report runs in the audit log; **no `over_limit` row** for this company |
+
+**Tenant isolation:** each company's units were counted separately: ChatGPT's company used
+its 150 and was refused, while Claude's company, the same day, had used 93. Each company's
+Checkout, webhook event and plan change carry only its own `org_id`, and ChatGPT's upgrade
+did not change Claude's company or the other way round.
+
+**What is not shown yet:** the usage limit being reached **in Claude**. Claude's company
+never hit its limit before the upgrade (no `over_limit` row), because Claude chose not to
+repeat the same report. That screenshot is still owed.
 
 ## Practice
-
+1 D, 2 B, 3 A, 4 C, 5 B, 6 A, 7 C, 8 D, 9 D, 10 A
 ## Reflection
+1- learnt how to update pro pan of company thorugh claude
+2- nothing much was hard 
+3- will try again and rebuilt it.
