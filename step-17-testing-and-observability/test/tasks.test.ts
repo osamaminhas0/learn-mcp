@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { CONFIRM_EVENT } from "../src/reports";
+import { placementOf } from "../src/placement";
+import { buildSummary, cancelReport, CONFIRM_EVENT, findReport, readMonth, recordReport, saveReport } from "../src/reports";
 import { loadFixture, sqlAs } from "./db";
 import { callTool, connect, db, rpc, taskRpc, uniqueEmail, type Connection } from "./helpers";
 
@@ -232,6 +233,72 @@ describe("cancellation", () => {
     const reportId = started.result.structuredContent.report_id;
     const cancelled = await callTool(admin.token, "cancel_sales_report", { report_id: reportId });
     expect(cancelled.result.structuredContent).toMatchObject({ state: "cancelled", reason: "Cancelled by the user who started it." });
+  }, 60_000);
+});
+
+// Audit fix E: a cancellation was recorded in Neon, then the Workflow was
+// terminated "best effort" (a failure swallowed). If terminate failed or raced,
+// the run went on, saved its result, and the cancelled task turned "completed".
+describe("cancellation is the database's decision, whatever the Workflow does", () => {
+  let admin: Connection;
+  let ctx: { orgId: string; tier: "shared" | "dedicated"; database: string };
+  const period = { first: "2026-01", count: 2 };
+  const results = async (orgId: string, reportId: string) =>
+    (await sqlAs<{ n: number }>("owner", orgId, "SELECT count(*)::int AS n FROM report_results WHERE org_id = $1 AND report_id = $2", [orgId, reportId]))[0].n;
+
+  beforeAll(async () => {
+    admin = await connect({ email: uniqueEmail("cancel-race"), name: "Race Admin", signUp: true });
+    await loadFixture(admin.orgId);
+    ctx = { orgId: admin.orgId, ...(await placementOf(admin.orgId)) } as typeof ctx;
+  });
+
+  it("terminate() fails, the run goes on anyway: it reads nothing more, never saves, and the task stays cancelled", async () => {
+    const taskId = await startTask(admin, { from_month: "2025-01", to_month: "2026-06" });
+    await waitForTask(admin, taskId, "input_required");
+    // tasks/cancel records the cancellation, but the Workflow is NOT stopped
+    // (as if terminate() had failed): the cancellation row alone, then the run is woken.
+    await cancelReport(ctx, taskId, "Cancelled by the user who started it.", admin.userId);
+    await sqlAs("owner", admin.orgId, "INSERT INTO report_confirmations (org_id, report_id, answer, answered_by) VALUES ($1, $2, 'confirmed', $3)", [admin.orgId, taskId, admin.userId]);
+    await env.SALES_REPORT.get(taskId).then((i) => i.sendEvent({ type: CONFIRM_EVENT, payload: { requestId: "test" } }));
+    await vi.waitFor(async () => {
+      const instance = await env.SALES_REPORT.get(taskId).then((i) => i.status());
+      expect(["complete", "errored"]).toContain(instance.status);
+    }, { timeout: 40_000, interval: 300 });
+    expect(await results(admin.orgId, taskId)).toBe(0);
+    expect(await monthsRead(admin.orgId, taskId)).toBe(0);
+    expect((await getTask(admin, taskId)).result.status).toBe("cancelled");
+  }, 60_000);
+
+  it("cancel first, then the save: the save is refused", { timeout: 30_000 }, async () => {
+    const reportId = crypto.randomUUID();
+    await recordReport({ ...ctx, userId: admin.userId }, reportId, period);
+    const pages = [await readMonth(ctx, reportId, period, 0), await readMonth(ctx, reportId, period, 1)];
+    await cancelReport(ctx, reportId, "Cancelled by a company admin.", admin.userId);
+    await expect(readMonth(ctx, reportId, period, 0)).rejects.toThrow(/cancelled/i);
+    expect(await saveReport(ctx, reportId, buildSummary(period, pages))).toMatchObject({ saved: false });
+    expect(await results(admin.orgId, reportId)).toBe(0);
+  });
+
+  it("save first, then the cancel: the cancel is refused and the report stays finished", { timeout: 30_000 }, async () => {
+    const reportId = crypto.randomUUID();
+    await recordReport({ ...ctx, userId: admin.userId }, reportId, period);
+    const pages = [await readMonth(ctx, reportId, period, 0), await readMonth(ctx, reportId, period, 1)];
+    expect(await saveReport(ctx, reportId, buildSummary(period, pages))).toMatchObject({ saved: true });
+    expect(await cancelReport(ctx, reportId, "Cancelled by a company admin.", admin.userId)).toMatchObject({ cancelled: false });
+    const record = await findReport(ctx, reportId);
+    expect(record?.cancellation).toBeNull();
+    expect(record?.summary).not.toBeNull();
+  });
+
+  it("cancel and save at the same moment: exactly one wins, never both", async () => {
+    for (let i = 0; i < 5; i++) {
+      const reportId = crypto.randomUUID();
+      await recordReport({ ...ctx, userId: admin.userId }, reportId, period);
+      const pages = [await readMonth(ctx, reportId, period, 0), await readMonth(ctx, reportId, period, 1)];
+      await Promise.all([saveReport(ctx, reportId, buildSummary(period, pages)), cancelReport(ctx, reportId, "Cancelled by a company admin.", admin.userId)]);
+      const record = await findReport(ctx, reportId);
+      expect((record?.summary ? 1 : 0) + (record?.cancellation ? 1 : 0)).toBe(1);
+    }
   }, 60_000);
 });
 

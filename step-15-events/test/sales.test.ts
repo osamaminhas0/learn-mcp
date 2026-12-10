@@ -61,6 +61,65 @@ describe("the migrations", () => {
   });
 });
 
+describe("customer questions keep customers apart by their ID, not their name", () => {
+  let carol: Connection;
+
+  beforeAll(async () => {
+    carol = await connect({ email: uniqueEmail("carol"), name: "Carol", signUp: true });
+    await loadFixture(carol.orgId);
+    // A second customer also called Asim, even in the same city: names aren't unique, only emails are.
+    const owner = (text: string) => sqlAs("owner", carol.orgId, text, [carol.orgId]);
+    await owner(`INSERT INTO customers (org_id, name, email, city) VALUES ($1, 'Asim', 'asim.two@example.pk', 'Karachi')`);
+    await owner(
+      `INSERT INTO orders (org_id, order_ref, customer_id, order_date)
+       SELECT $1, 'A-4', customer_id, '2026-03-01' FROM customers WHERE org_id = $1 AND email = 'asim.two@example.pk'`,
+    );
+    await owner(
+      `INSERT INTO order_items (org_id, order_id, product_id, quantity, unit_price)
+       SELECT $1, o.order_id, p.product_id, 1, 100 FROM orders o JOIN products p ON p.org_id = o.org_id AND p.name = 'Rice'
+        WHERE o.org_id = $1 AND o.order_ref = 'A-4'`,
+    );
+  });
+
+  const ask = async (question: string, range: { from?: string; to?: string } = {}) =>
+    (await callTool(carol.token, "answer_business_question", { question, ...range })).result.structuredContent.rows;
+
+  it("best_customers: two customers called Asim get their own totals", async () => {
+    expect(await ask("best_customers")).toEqual([
+      { customer: "Asim", city: "Karachi", orders: 2, revenue: 330 },
+      { customer: "Bina", city: "Lahore", orders: 1, revenue: 200 },
+      { customer: "Asim", city: "Karachi", orders: 1, revenue: 100 },
+    ]);
+  });
+
+  it("orders_per_customer: each Asim keeps their own count and last order", async () => {
+    expect(await ask("orders_per_customer")).toEqual([
+      { customer: "Asim", orders: 2, last_order: "2026-02-05" },
+      { customer: "Asim", orders: 1, last_order: "2026-03-01" },
+      { customer: "Bina", orders: 1, last_order: "2026-02-20" },
+    ]);
+  });
+
+  it("get_sales_summary by customer: two groups called Asim, and the group count counts customers", async () => {
+    const reply = await callTool(carol.token, "get_sales_summary", { group_by: "customer" });
+    const summary = reply.result.structuredContent;
+    expect(summary.rows.map((r: { group: string; orders: number; revenue: number }) => [r.group, r.orders, r.revenue])).toEqual([
+      ["Asim", 2, 330],
+      ["Bina", 1, 200],
+      ["Asim", 1, 100],
+    ]);
+    expect(summary.groups).toBe(3);
+  });
+
+  it("inactive_customers: the Asim who stopped ordering is not hidden by the one who still orders", async () => {
+    expect(await ask("inactive_customers", { to: "2026-04-01" })).toEqual([
+      { customer: "Asim", city: "Karachi", last_order: "2026-02-05", days_since_last_order: 55 },
+      { customer: "Bina", city: "Lahore", last_order: "2026-02-20", days_since_last_order: 40 },
+      { customer: "Asim", city: "Karachi", last_order: "2026-03-01", days_since_last_order: 31 },
+    ]);
+  });
+});
+
 describe("the sales tools", () => {
   let ali: Connection;
   let bilal: Connection;

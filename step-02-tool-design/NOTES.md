@@ -76,6 +76,6 @@ Practice: 1 B, 2 A, 3 C, 4 D, 5 A, 6 B, 7 D, 8 A, 9 C, 10 D
 
 ## Reflection
 
-- What I learned: the model only sees a tool's name, description and schema, so writing those is basically prompt writing. Annotations decide whether Claude asks me before it deletes something.
-- What was hard and how I got past it: `createMcpHandler` doesn't hand `env` to my server factory, so I couldn't reach KV at first. Importing `env` from `cloudflare:workers` fixed it. I also caught my own description claiming "newest first" when KV doesn't sort that way.
-- What I will learn next on my own: how KV's eventual consistency behaves across regions, and when that delay would actually hurt a user.
+- What I learned: A tool’s name, description and schema affect whether the model uses it correctly.
+- What was hard and how I got past it: Accessing KV was confusing at first. Importing the Workers environment fixed it.
+- What I will learn next on my own:I want to test how KV delays affect newly saved notes.

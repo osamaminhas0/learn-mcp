@@ -64,7 +64,13 @@ export async function recordReport(ctx: Ctx & Pick<TenantContext, "userId">, rep
 // ---------------------------------------------------------------------------
 // The Workflow's steps.
 
-export interface Line { name: string; orders: number; units: number; revenue: number }
+/**
+ * One product or customer in a month. `id` is the customer's ID (audit fix F):
+ * the stable identity totals are added up by, since two customers may share a
+ * name and a customer may be renamed. Products are keyed by name (unique per
+ * company). Saved step results from before the fix have no id and fall back to it.
+ */
+export interface Line { id?: number; name: string; orders: number; units: number; revenue: number }
 export interface MonthPage {
   month: string; // "2026-03"
   orders: number;
@@ -112,7 +118,7 @@ export async function readMonth(ctx: Ctx, reportId: string, year: number, month:
       range,
     );
     const customers = await db.query<Line>(
-      `SELECT cu.name, count(DISTINCT o.order_id)::int AS orders, sum(i.quantity)::int AS units, round(sum(i.quantity * i.unit_price), 2)::float8 AS revenue
+      `SELECT cu.customer_id AS id, cu.name, count(DISTINCT o.order_id)::int AS orders, sum(i.quantity)::int AS units, round(sum(i.quantity * i.unit_price), 2)::float8 AS revenue
          ${JOIN} JOIN customers cu ON cu.org_id = o.org_id AND cu.customer_id = o.customer_id ${WHERE}
         GROUP BY cu.customer_id, cu.name ORDER BY revenue DESC, cu.name LIMIT ${PAGE_LIMIT + 1}`,
       range,
@@ -143,13 +149,16 @@ const money = (n: number) => Math.round(n * 100) / 100;
 
 /** Adds up the 12 pages. Pure and deterministic, so it can run outside a step. */
 export function buildSummary(year: number, pages: MonthPage[]): ReportSummary {
+  // Added up by the stable key: the customer ID when there is one, else the name.
+  // Pages come in month order, so a renamed customer shows its newest name.
   const sum = (lines: Line[][]) => {
-    const byName = new Map<string, Line>();
+    const byKey = new Map<string, Line>();
     for (const line of lines.flat()) {
-      const seen = byName.get(line.name) ?? { name: line.name, orders: 0, units: 0, revenue: 0 };
-      byName.set(line.name, { name: line.name, orders: seen.orders + line.orders, units: seen.units + line.units, revenue: seen.revenue + line.revenue });
+      const key = line.id !== undefined ? `id:${line.id}` : `name:${line.name}`;
+      const seen = byKey.get(key) ?? { name: line.name, orders: 0, units: 0, revenue: 0 };
+      byKey.set(key, { name: line.name, orders: seen.orders + line.orders, units: seen.units + line.units, revenue: seen.revenue + line.revenue });
     }
-    return [...byName.values()].sort((a, b) => b.revenue - a.revenue || a.name.localeCompare(b.name)).slice(0, TOP);
+    return [...byKey.values()].sort((a, b) => b.revenue - a.revenue || a.name.localeCompare(b.name)).slice(0, TOP);
   };
   const byMonth = pages.map(({ month, orders, units, revenue }) => ({ month, orders, units, revenue: money(revenue) }));
   const best = byMonth.filter((m) => m.orders > 0).sort((a, b) => b.revenue - a.revenue)[0];

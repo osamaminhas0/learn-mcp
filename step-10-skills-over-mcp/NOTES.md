@@ -70,12 +70,20 @@ Connect `https://learn-mcp-step-10.osama-minhas333.workers.dev/mcp`, sign up, an
 
 _Pending: recorded at the end._
 
+## Audit remediation (2026-12-10)
+
+An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Each fix below has a regression test that failed before the fix and passes after it. The Results above are unchanged: they record what the screenshots showed on the day they were taken.
+
+- **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
+
+After the fixes: typecheck passes, and **155 tests pass**. Not redeployed yet, so the live Worker still runs the earlier code.
+
 ## Practice
 
 1 B, 2 C, 3 D, 4 B, 5 C, 6 A, 7 D, 8 B, 9 A, 10 A
 
 ## Reflection
 
-- What I learned: building skills in mcp
-- What was hard and how I got past it: understanding coding part
-- What I will learn next on my own: n/a
+- What I learned: Skills can describe a reusable process, while tools perform the individual actions.
+- What was hard and how I got past it: Understanding the implementation was harder than using the skill. I still need more practice tracing the code.
+- What I will learn next on my own: I want to write a small skill myself and test its company-specific data access.

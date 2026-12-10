@@ -22,6 +22,7 @@ import { testEmbedder, workersAiEmbedder, type Embedder } from "./embed";
 import { addPolicyDocument, embedOrExplain, findProducts, parseDocument, searchPolicies } from "./search";
 import { companyPlaybookSchema, getCompanyPlaybook, playbookSchema, updateCompanyPlaybook, type CompanyPlaybook } from "./playbook";
 import { skillsFor } from "./skills";
+import { submitDraft } from "./submit-draft";
 import { MAX_QUANTITY, RATE_LIMIT, userStateFor, type Draft } from "./user-state";
 import { APPROVAL_EVENT, findReport, recordApproval, recordReport, reportStatus, reportStatusSchema, STEP_COUNT, type ReportParams, type ReportStatus } from "./reports";
 
@@ -878,24 +879,19 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
     async () => {
-      const state = userState();
-      const claim = await state.claimSubmit();
-      if (!claim.ok) return toolError(claim.message);
-      try {
-        const orderDate = new Date().toISOString().slice(0, 10);
-        const order = await forTenant(ctx, (db) => createOrder(db, orgId, { customerEmail: claim.draft.customer_email!, orderDate, lines: claim.draft.lines }));
-        // Only now, with the order committed, is the draft cleared.
-        await state.finishSubmit(claim.token);
+      const outcome = await submitDraft(ctx, userState());
+      if (outcome.ok) {
+        const order = outcome.order;
         const text =
+          (outcome.replayed ? "An earlier submit of this draft had already saved it, so nothing new was created. " : "") +
           `Created order ${order.order_ref} for ${order.customer} on ${order.order_date}, total ${order.total} PKR, and cleared the draft:\n` +
           order.lines.map((l) => `- ${l.quantity} x ${l.product} at ${l.unit_price} = ${l.line_total}`).join("\n");
         return { content: [{ type: "text", text }], structuredContent: order };
-      } catch (error) {
-        await state.abandonSubmit(claim.token);
-        const failed = databaseError(error);
-        failed.content[0].text += " The draft was kept: fix it with add_to_draft or clear_draft, then submit again.";
-        return failed;
       }
+      if ("message" in outcome) return toolError(outcome.message);
+      const failed = databaseError(outcome.error);
+      failed.content[0].text += " The draft was kept: fix it with add_to_draft or clear_draft, then submit again.";
+      return failed;
     },
   );
 

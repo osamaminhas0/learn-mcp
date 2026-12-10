@@ -12,6 +12,11 @@ import {
   type ReportStatus,
 } from "./reports";
 import type { TenantContext } from "./tenant";
+import { READ_SCOPE, WRITE_SCOPE } from "./auth-config";
+import { requireScope } from "./scopes";
+import { recordAudit } from "./audit";
+import type { Outcome } from "./log";
+import { RATE_LIMIT, userStateFor } from "./user-state";
 
 // The MCP Tasks extension (step 14), backed by the step 13 Workflow.
 //
@@ -135,6 +140,19 @@ export async function loadReport(ctx: TenantContext, reportId: string): Promise<
   return { record, status: reportStatus(record, instance) };
 }
 
+/**
+ * Terminates a cancelled report's run. A failure is logged, not hidden, but it
+ * changes nothing: the cancellation is already in Neon, and the run checks it at
+ * every month and before saving.
+ */
+async function stopRun(ctx: TenantContext, reportId: string): Promise<void> {
+  try {
+    await env.SALES_REPORT.get(reportId).then((i) => i.terminate());
+  } catch (error) {
+    console.error(JSON.stringify({ event: "report_terminate_failed", org: ctx.orgId, requestId: ctx.requestId, reportId, error: error instanceof Error ? error.name : "unknown" }));
+  }
+}
+
 // ---------------------------------------------------------------------------
 // The two actions shared by the task methods and the fallback tools.
 
@@ -159,7 +177,7 @@ export async function answerSize(ctx: TenantContext, reportId: string, confirm: 
   if (!confirm) {
     // A "no" ends it here and now; the run is stopped too, best effort.
     await cancelReport(ctx, reportId, "Cancelled: the user who started the report declined to run it.", ctx.userId);
-    await env.SALES_REPORT.get(reportId).then((i) => i.terminate()).catch(() => undefined);
+    await stopRun(ctx, reportId);
   } else {
     await env.SALES_REPORT.get(reportId).then((i) => i.sendEvent({ type: CONFIRM_EVENT, payload: { requestId: ctx.requestId } }));
   }
@@ -190,8 +208,12 @@ export async function cancelSalesReport(ctx: TenantContext, reportId: string): P
   if (!found) return { ok: false, message: "not_found" };
   const problem = cancelProblem(ctx, reportId, found);
   if (problem) return { ok: false, message: problem };
-  await cancelReport(ctx, reportId, ctx.userId === found.record.started_by ? "Cancelled by the user who started it." : "Cancelled by a company admin.", ctx.userId);
-  await env.SALES_REPORT.get(reportId).then((i) => i.terminate()).catch(() => undefined);
+  // Audit fix E: the row in Neon IS the cancellation. If the report was saved
+  // first, the save won and nothing is cancelled. Stopping the run is only an
+  // optimisation: a run that keeps going finds the row and stops itself.
+  const outcome = await cancelReport(ctx, reportId, ctx.userId === found.record.started_by ? "Cancelled by the user who started it." : "Cancelled by a company admin.", ctx.userId);
+  if (!outcome.cancelled) return { ok: false, message: `Report ${reportId} can't be cancelled: it has already finished.` };
+  await stopRun(ctx, reportId);
   console.log(JSON.stringify({ event: "report_cancelled", org: ctx.orgId, requestId: ctx.requestId, reportId }));
   const after = await loadReport(ctx, reportId);
   return { ok: true, status: after!.status };
@@ -228,34 +250,75 @@ async function load(ctx: TenantContext, taskId: string) {
 export function attachTasks(server: McpServer, ctx: TenantContext): void {
   server.server.registerCapabilities({ extensions: { [TASKS_EXTENSION]: {} } });
 
+  /**
+   * The two write methods get what a write tool gets from the wrapper: the write
+   * scope, one call from the user's write limit, and one audit row per call
+   * (refusals included). tasks/get is a read: it checks the read scope but is not
+   * rate-limited or audited, because clients poll it every few seconds while a
+   * task runs, and it changes nothing. The audit row names the method with an
+   * underscore (tasks_cancel), because audit_log.tool only allows [a-z0-9_].
+   */
+  const writeMethod = async <T>(method: string, run: () => Promise<T>): Promise<T> => {
+    const started = Date.now();
+    const finish = (outcome: Outcome) => recordAudit(ctx, method, outcome, Date.now() - started);
+    try {
+      requireScope(ctx, WRITE_SCOPE);
+    } catch (error) {
+      finish("forbidden");
+      throw error;
+    }
+    const rate = await userStateFor(env.USER_STATE, ctx).hit(undefined, "write");
+    if (!rate.allowed) {
+      finish("rate_limited");
+      throw new ProtocolError(
+        ProtocolErrorCode.InvalidRequest,
+        `Rate limit reached: at most ${RATE_LIMIT} changes per user per minute. Nothing was done. Wait ${rate.retryAfterSeconds} seconds, then try again.`,
+        { reason: "rate_limited", retryAfterSeconds: rate.retryAfterSeconds },
+      );
+    }
+    try {
+      const result = await run();
+      finish("ok");
+      return result;
+    } catch (error) {
+      finish("error");
+      throw error;
+    }
+  };
+
   server.server.setRequestHandler("tasks/get", { params: taskIdParams }, async ({ taskId }) => {
+    requireScope(ctx, READ_SCOPE);
     const { record, status } = await load(ctx, taskId);
     return { resultType: "complete", ...taskView(record, status) };
   });
 
-  server.server.setRequestHandler("tasks/update", { params: updateParams }, async ({ taskId, inputResponses }, request) => {
-    await load(ctx, taskId);
-    const responses = inputResponses ?? request.mcpReq.inputResponses ?? {};
-    // Only the outstanding key counts; anything else is ignored, as the extension says.
-    const raw = responses[CONFIRM_KEY];
-    if (raw === undefined) return { resultType: "complete" };
-    const answer = elicitResult.safeParse(raw);
-    if (!answer.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `inputResponses.${CONFIRM_KEY} is not an elicitation result.`);
-    const confirm = answer.data.action === "accept" && answer.data.content?.confirm !== false;
-    const outcome = await answerSize(ctx, taskId, confirm);
-    if (!outcome.ok) {
-      if (outcome.message === "not_found") throw notFound();
-      // Not outstanding any more (already answered or ended): ignored, still acknowledged.
-      if (outcome.message.includes("is not waiting")) return { resultType: "complete" };
-      throw new ProtocolError(ProtocolErrorCode.InvalidParams, outcome.message);
-    }
-    return { resultType: "complete" };
-  });
+  server.server.setRequestHandler("tasks/update", { params: updateParams }, async ({ taskId, inputResponses }, request) =>
+    writeMethod("tasks_update", async () => {
+      await load(ctx, taskId);
+      const responses = inputResponses ?? request.mcpReq.inputResponses ?? {};
+      // Only the outstanding key counts; anything else is ignored, as the extension says.
+      const raw = responses[CONFIRM_KEY];
+      if (raw === undefined) return { resultType: "complete" as const };
+      const answer = elicitResult.safeParse(raw);
+      if (!answer.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `inputResponses.${CONFIRM_KEY} is not an elicitation result.`);
+      const confirm = answer.data.action === "accept" && answer.data.content?.confirm !== false;
+      const outcome = await answerSize(ctx, taskId, confirm);
+      if (!outcome.ok) {
+        if (outcome.message === "not_found") throw notFound();
+        // Not outstanding any more (already answered or ended): ignored, still acknowledged.
+        if (outcome.message.includes("is not waiting")) return { resultType: "complete" as const };
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams, outcome.message);
+      }
+      return { resultType: "complete" as const };
+    }),
+  );
 
-  server.server.setRequestHandler("tasks/cancel", { params: taskIdParams }, async ({ taskId }) => {
-    await load(ctx, taskId);
-    const outcome = await cancelSalesReport(ctx, taskId);
-    if (!outcome.ok) throw outcome.message === "not_found" ? notFound() : new ProtocolError(ProtocolErrorCode.InvalidParams, outcome.message);
-    return { resultType: "complete" };
-  });
+  server.server.setRequestHandler("tasks/cancel", { params: taskIdParams }, async ({ taskId }) =>
+    writeMethod("tasks_cancel", async () => {
+      await load(ctx, taskId);
+      const outcome = await cancelSalesReport(ctx, taskId);
+      if (!outcome.ok) throw outcome.message === "not_found" ? notFound() : new ProtocolError(ProtocolErrorCode.InvalidParams, outcome.message);
+      return { resultType: "complete" as const };
+    }),
+  );
 }

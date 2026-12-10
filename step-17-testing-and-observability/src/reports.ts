@@ -118,7 +118,13 @@ export async function recordReport(ctx: Ctx & Pick<TenantContext, "userId">, rep
 // ---------------------------------------------------------------------------
 // The Workflow's steps.
 
-export interface Line { name: string; orders: number; units: number; revenue: number }
+/**
+ * One product or customer in a month. `id` is the customer's ID (audit fix F):
+ * the stable identity totals are added up by, since two customers may share a
+ * name and a customer may be renamed. Products are keyed by name (unique per
+ * company). Saved step results from before the fix have no id and fall back to it.
+ */
+export interface Line { id?: number; name: string; orders: number; units: number; revenue: number }
 export interface MonthPage {
   month: string; // "2026-03"
   orders: number;
@@ -140,6 +146,21 @@ async function progress(db: Client, orgId: string, reportId: string, step: strin
 /** Thrown when a run names a report its company doesn't have (forged or mixed-up params). Not worth retrying. */
 export class UnknownReport extends Error {}
 
+/** Thrown by readMonth when the report was cancelled: the run must stop, not retry. */
+export class ReportCancelled extends Error {}
+
+/**
+ * Audit fix E: a cancellation and the saved result are the two ways a report's
+ * run can end, and Neon, not the Workflow, decides which one happened. Both
+ * writers take this per-report lock for the rest of their transaction, then look
+ * at what the other one wrote: whichever commits first wins, and the second sees
+ * it and changes nothing. (A transaction-level advisory lock: it needs no UPDATE
+ * right on sales_reports and is released at COMMIT or ROLLBACK.)
+ */
+async function lockReport(db: Client, orgId: string, reportId: string): Promise<void> {
+  await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1 || ':' || $2, 0))", [orgId, reportId]);
+}
+
 /**
  * One page of the report: one month of the company's orders, already summed by
  * Postgres (so the step uses almost no CPU, which matters on the Workers Free
@@ -153,6 +174,9 @@ export async function readMonth(ctx: Ctx, reportId: string, period: Period, inde
   return forTenant(ctx, async (db) => {
     const report = await db.query("SELECT 1 FROM sales_reports WHERE org_id = $1 AND report_id = $2", [ctx.orgId, reportId]);
     if (!report.rows[0]) throw new UnknownReport("This company has no report with that ID.");
+    // A cancelled report reads nothing more, even if its run was not stopped.
+    const cancelled = await db.query<{ reason: string }>("SELECT reason FROM report_cancellations WHERE org_id = $1 AND report_id = $2", [ctx.orgId, reportId]);
+    if (cancelled.rows[0]) throw new ReportCancelled(cancelled.rows[0].reason);
     const range = [ctx.orgId, from, to];
     const JOIN = `FROM orders o JOIN order_items i ON i.org_id = o.org_id AND i.order_id = o.order_id`;
     const WHERE = `WHERE o.org_id = $1 AND o.order_date >= $2::date AND o.order_date < $3::date`;
@@ -168,7 +192,7 @@ export async function readMonth(ctx: Ctx, reportId: string, period: Period, inde
       range,
     );
     const customers = await db.query<Line>(
-      `SELECT cu.name, count(DISTINCT o.order_id)::int AS orders, sum(i.quantity)::int AS units, round(sum(i.quantity * i.unit_price), 2)::float8 AS revenue
+      `SELECT cu.customer_id AS id, cu.name, count(DISTINCT o.order_id)::int AS orders, sum(i.quantity)::int AS units, round(sum(i.quantity * i.unit_price), 2)::float8 AS revenue
          ${JOIN} JOIN customers cu ON cu.org_id = o.org_id AND cu.customer_id = o.customer_id ${WHERE}
         GROUP BY cu.customer_id, cu.name ORDER BY revenue DESC, cu.name LIMIT ${PAGE_LIMIT + 1}`,
       range,
@@ -201,13 +225,16 @@ const money = (n: number) => Math.round(n * 100) / 100;
 
 /** Adds up the month pages. Pure and deterministic, so it can run outside a step. */
 export function buildSummary(period: Period, pages: MonthPage[]): ReportSummary {
+  // Added up by the stable key: the customer ID when there is one, else the name.
+  // Pages come in month order, so a renamed customer shows its newest name.
   const sum = (lines: Line[][]) => {
-    const byName = new Map<string, Line>();
+    const byKey = new Map<string, Line>();
     for (const line of lines.flat()) {
-      const seen = byName.get(line.name) ?? { name: line.name, orders: 0, units: 0, revenue: 0 };
-      byName.set(line.name, { name: line.name, orders: seen.orders + line.orders, units: seen.units + line.units, revenue: seen.revenue + line.revenue });
+      const key = line.id !== undefined ? `id:${line.id}` : `name:${line.name}`;
+      const seen = byKey.get(key) ?? { name: line.name, orders: 0, units: 0, revenue: 0 };
+      byKey.set(key, { name: line.name, orders: seen.orders + line.orders, units: seen.units + line.units, revenue: seen.revenue + line.revenue });
     }
-    return [...byName.values()].sort((a, b) => b.revenue - a.revenue || a.name.localeCompare(b.name)).slice(0, TOP);
+    return [...byKey.values()].sort((a, b) => b.revenue - a.revenue || a.name.localeCompare(b.name)).slice(0, TOP);
   };
   const months = monthsOf(period);
   const byMonth = pages.map(({ month, orders, units, revenue }) => ({ month, orders, units, revenue: money(revenue) }));
@@ -229,13 +256,20 @@ export function buildSummary(period: Period, pages: MonthPage[]): ReportSummary 
   };
 }
 
-/** Saves the finished report, owned by the company. A repeat keeps the first copy. */
-export async function saveReport(ctx: Ctx, reportId: string, summary: ReportSummary): Promise<{ saved: true }> {
-  await forTenant(ctx, async (db) => {
+/**
+ * Saves the finished report, owned by the company. A repeat keeps the first copy.
+ * Refused (saved: false) if the report was cancelled first: a cancelled task
+ * never turns into a completed one, whether or not its run was stopped.
+ */
+export async function saveReport(ctx: Ctx, reportId: string, summary: ReportSummary): Promise<{ saved: true } | { saved: false; reason: string }> {
+  return forTenant(ctx, async (db) => {
+    await lockReport(db, ctx.orgId, reportId);
+    const cancelled = await db.query<{ reason: string }>("SELECT reason FROM report_cancellations WHERE org_id = $1 AND report_id = $2", [ctx.orgId, reportId]);
+    if (cancelled.rows[0]) return { saved: false as const, reason: cancelled.rows[0].reason };
     await db.query("INSERT INTO report_results (org_id, report_id, summary) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING", [ctx.orgId, reportId, JSON.stringify(summary)]);
     await progress(db, ctx.orgId, reportId, SAVE_STEP, positionOf(SAVE_STEP, summary.months));
+    return { saved: true as const };
   });
-  return { saved: true };
 }
 
 /** approve_report's note that the approval was sent (so the status can say "publishing"). Keyed, so twice is once. */
@@ -291,6 +325,8 @@ export async function publishAuthority(authDb: D1Database, envelope: TenantEnvel
 export type Answer = "confirmed" | "declined";
 export interface ConfirmationRow { answer: Answer; answered_by: string }
 export interface CancellationRow { reason: string; cancelled_by: string | null }
+/** cancelled: false when the report had already been saved, so it was NOT cancelled. */
+export type CancelOutcome = (CancellationRow & { cancelled: true }) | { cancelled: false; reason: string; cancelled_by: null };
 
 /** Records the starter's answer. One answer per report: a second call returns the first. */
 export async function recordConfirmation(ctx: Ctx, reportId: string, answer: Answer, userId: string): Promise<ConfirmationRow> {
@@ -304,15 +340,23 @@ export async function recordConfirmation(ctx: Ctx, reportId: string, answer: Ans
   });
 }
 
-/** Records why a report stopped early. The first reason is kept; a repeat returns it. */
-export async function cancelReport(ctx: Ctx, reportId: string, reason: string, cancelledBy: string | null): Promise<CancellationRow> {
+/**
+ * Records why a report stopped early. The first reason is kept; a repeat returns
+ * it. Refused (cancelled: false) if the result was saved first: the save won.
+ */
+export async function cancelReport(ctx: Ctx, reportId: string, reason: string, cancelledBy: string | null): Promise<CancelOutcome> {
   return forTenant(ctx, async (db) => {
+    await lockReport(db, ctx.orgId, reportId);
+    const already = await db.query<CancellationRow>("SELECT reason, cancelled_by FROM report_cancellations WHERE org_id = $1 AND report_id = $2", [ctx.orgId, reportId]);
+    if (already.rows[0]) return { ...already.rows[0], cancelled: true as const };
+    const saved = await db.query("SELECT 1 FROM report_results WHERE org_id = $1 AND report_id = $2", [ctx.orgId, reportId]);
+    if (saved.rows[0]) return { cancelled: false as const, reason: "The report had already been saved, so it was not cancelled.", cancelled_by: null };
     await db.query(
       "INSERT INTO report_cancellations (org_id, report_id, reason, cancelled_by) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING",
       [ctx.orgId, reportId, reason.slice(0, 300), cancelledBy],
     );
     const stored = await db.query<CancellationRow>("SELECT reason, cancelled_by FROM report_cancellations WHERE org_id = $1 AND report_id = $2", [ctx.orgId, reportId]);
-    return stored.rows[0];
+    return { ...stored.rows[0], cancelled: true as const };
   });
 }
 

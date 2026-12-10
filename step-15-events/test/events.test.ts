@@ -350,6 +350,35 @@ describe("Events: webhook subscriptions", () => {
     expect(eventsTo(url).map((e) => e.data.order_ref)).not.toContain(second.order_ref);
   });
 
+  // Audit fix C: the member list was read ONCE for a whole fan-out, so a member
+  // removed while it ran still got the events that came after the removal.
+  it("membership is re-checked right before EACH send: a member removed mid-fan-out gets nothing after the removal", async () => {
+    const late = await connect({ email: uniqueEmail("hook-late"), name: "Late", signUp: true });
+    await db()
+      .prepare("INSERT INTO member (id, organizationId, userId, role, createdAt) VALUES (?, ?, ?, 'member', ?)")
+      .bind(crypto.randomUUID(), ali.orgId, late.userId, new Date().toISOString())
+      .run();
+    const lateConn = await connect({ email: late.email, browser: late.browser, pickOrgId: ali.orgId });
+    const aliUrl = "https://first.receiver.example.net/hook";
+    const lateUrl = "https://late.receiver.example.net/hook";
+    expect((await subscribe(ali, aliUrl)).error).toBeUndefined();
+    expect((await subscribe(lateConn, lateUrl)).error).toBeUndefined();
+
+    const members = [ali.userId, late.userId]; // read before the fan-out starts, as publishPending does
+    const event: EventOccurrence = { eventId: `evt_order_MIDFAN-${crypto.randomUUID()}`, name: "order.created", timestamp: new Date().toISOString(), data: { order_ref: "MIDFAN", total: 10 }, cursor: null };
+    // A deterministic pause: the removal lands during the FIRST send, to Ali.
+    const sentTo: string[] = [];
+    const fetcher = async (input: string, init: RequestInit) => {
+      sentTo.push(input);
+      if (input === aliUrl) await db().prepare("DELETE FROM member WHERE userId = ? AND organizationId = ?").bind(late.userId, ali.orgId).run();
+      return new Response("ok");
+    };
+    const outcome = await deliverToSubscribers(ali.orgId, members, event, fetcher);
+    expect(sentTo).toContain(aliUrl);
+    expect(sentTo).not.toContain(lateUrl);
+    expect(outcome.delivered).toBe(sentTo.length);
+  });
+
   it("a failing webhook: not published, the queue message retries, then the relay delivers it under its service identity", async () => {
     const url = "https://flaky.receiver.example.net/hook";
     await subscribe(ali, url);

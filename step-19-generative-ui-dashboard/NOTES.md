@@ -198,12 +198,26 @@ extra text beyond a short summary. ChatGPT added its own written copy of the das
 under the widget. Neither needed a hint beyond "Use the Stockroom sales dashboard" to
 pick `show_sales_dashboard`.
 
+## Audit remediation (2026-12-10)
+
+An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Each fix below has a regression test that failed before the fix and passes after it. The Results above are unchanged: they record what the screenshots showed on the day they were taken.
+
+- **Scopes on protocol methods (A).** `tasks/get` now needs `stockroom:read`; `tasks/update` and `tasks/cancel` need `stockroom:write` and are rate-limited and written to the audit log; listing or reading the company's skills needs `stockroom:read`. Before, these ran with any token. Test: `security.test.ts`, every token kind x every method.
+- **Import batches can't be lost (B).** The producer and the queue consumer now share one limit (500 characters per field, 20 columns). A bad row fails alone with a clear reason, and a batch the consumer can't read marks its rows failed instead of being dropped, so an import never stays "running" forever. Tests: `imports.test.ts` (501-character field, 30 columns, unreadable batch).
+- **Authority at run time (C).** Membership is re-checked before each imported row and before each webhook send, so a user removed mid-run has the rest refused; a demoted member can still import, since members may create orders. Tests: `imports.test.ts` and `events.test.ts`.
+- **`submit_draft` can't create two orders (D).** The order reference is fixed in the draft before the database commit, so a retry after a crash between the commit and the Durable Object cleanup returns the same order. Tests: `user-state.test.ts` (crash after the commit, concurrent retries, a changed draft).
+- **Cancellation is the database's decision (E).** Save and cancel take the same advisory lock, so a report is never both cancelled and saved; a cancelled run reads and saves nothing more, and a failed Workflow `terminate()` is logged instead of ignored. Tests: `tasks.test.ts` (4 race cases).
+- **Reports total customers by ID (F).** Two customers with the same name stay separate, and a renamed customer is counted once. Tests: `reports.test.ts`.
+- **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
+
+After the fixes: typecheck passes, the architecture check passes, and **395 tests pass**. Not redeployed yet, so the live Worker still runs the earlier code.
+
 ## Practice
 
 1 C, 2 D, 3 A, 4 D, 5 C, 6 B, 7 A, 8 B, 9 D, 10 A
 
 ## Reflection
 
-1- i learn to make functional and appealing UI , and how UI can be made.
-2- claude misses one tool and then i fix it.
-3- n/a
+1- A dashboard can change its panels to answer the user’s question instead of showing every chart
+2- Getting the model to choose the intended tool needed attention. Testing the dashboard in both clients helped check the result.
+3- I want to test more dashboard intents and check that comparisons stay accurate

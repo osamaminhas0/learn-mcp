@@ -102,12 +102,20 @@ npm run dev                              # http://localhost:8792, Hyperdrive bin
 - **One thing to watch.** The sample data runs to 28 Dec 2026, after today, so a new order dated today isn't the first row in `list_orders` (newest first). Filter by customer and date to find it.
 - **ChatGPT** (`chatgpt.png`, `chatgpt-2.png`, `chatgpt-3.png`), connected as a custom MCP server. "Show my 3 newest orders" then "Show the next 3": the first page was SO-1136, SO-1130, SO-1133 and the second page SO-1137, SO-1129, SO-1134, with no repeats, and `matching` again said 141 orders worth PKR 4,337,000. ChatGPT checked that `orders@karachifoods.pk` is Karachi Foods and that both products exist, asked me to confirm, then `create_order` saved **SO-20261208-47865E** dated 8 Dec 2026, with Basmati Rice 5kg at the list price of 2,690.
 
+## Audit remediation (2026-12-10)
+
+An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Each fix below has a regression test that failed before the fix and passes after it. The Results above are unchanged: they record what the screenshots showed on the day they were taken.
+
+- **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
+
+After the fixes: typecheck passes, and **81 tests pass**. Not redeployed yet, so the live Worker still runs the earlier code.
+
 ## Practice
 
 Practice: 1 B, 2 C, 3 A, 4 D, 5 B, 6 A, 7 D, 8 C, 9 C, 10 B
 
 ## Reflection
 
-- What I learned: row-level security is a second guard, not the first. Every query still filters on `org_id`, and the company is set per transaction with `set_config(..., true)`, because Hyperdrive hands the same pooled connection to the next request.
-- What was hard and how I got past it: a bug can hide behind a guard that works. With `org_id` removed from one query, the data matrix still passed, because RLS hid the other company's rows. Running every query as a superuser (the query check) is what caught it.
-- What I will learn next on my own: how Hyperdrive pools and why a cache keyed on SQL text leaks across companies, and step 7's tenant router with dedicated databases.
+- What I learned: Tenant filters and row-level security protect different layers, so both need testing.
+- What was hard and how I got past it: RLS hid a missing company filter in a query. Testing the query separately exposed the mistake.
+- What I will learn next on my own: I want to understand connection pooling and transaction boundaries better.

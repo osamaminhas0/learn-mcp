@@ -466,12 +466,22 @@ export async function currentMembers(orgId: string): Promise<string[]> {
   return results.map((r) => r.userId);
 }
 
+/** Is this user a member of this company RIGHT NOW (D1)? Any member may receive the company's events. */
+export async function isCurrentMember(orgId: string, userId: string): Promise<boolean> {
+  const row = await env.AUTH_DB.prepare("SELECT 1 AS ok FROM member WHERE organizationId = ? AND userId = ?").bind(orgId, userId).first<{ ok: number }>();
+  return row !== null;
+}
+
 /**
  * Sends ONE event to every subscription that wants it, among the given members'
  * UserState objects. Each object returns only subscriptions that have NOT received
  * this event ID yet, and records each delivery, so calling this twice for the
  * same event (a queue redelivery, the relay racing the publisher) sends nothing
  * the second time.
+ *
+ * `members` is only the list of whom to ask. Membership is re-checked against D1
+ * right before EACH send (audit fix C): a fan-out over many events and members
+ * takes time, and a member removed while it runs gets nothing after the removal.
  */
 export async function deliverToSubscribers(
   orgId: string,
@@ -484,6 +494,7 @@ export async function deliverToSubscribers(
   for (const userId of members) {
     const state = userStateFor(env.USER_STATE, { orgId, userId });
     for (const target of await state.targetsFor(event)) {
+      if (!(await isCurrentMember(orgId, userId))) break; // removed: this member gets nothing more
       const result = await sendWebhook(target, event, fetcher);
       await state.recordDelivery(target.id, event, result);
       if (result.ok) delivered++;

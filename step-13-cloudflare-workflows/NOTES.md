@@ -101,12 +101,24 @@ After seeding, each company has the 141 sample orders, all in 2026. The 2026 rep
 - **ChatGPT** (user 2, Arman, dedicated tier), `chatgpt.png` to `chatgpt-9.png`, every answer through the step 13 tools: its own report `6f2822a9-1c18-4668-8f58-e879ace3a197`, a different ID from user 1's. The status went from 0 to 5 of 15 steps, then to waiting for admin approval, with the same sample totals (141 orders, 4,337,000 PKR, 2,094 units, best month September; same top 10). "Approval submitted", then the check about 15 seconds later caught it at **publishing** (14 of 15, re-checking admin rights before it publishes). The dedicated database records the decision `published` at 2026-12-09 08:04:47 UTC, so the run finished. ChatGPT's screenshot only stops one check before the final state.
 - **Tenant isolation:** each company's report has its own ID, and they live in different databases (shared and dedicated). Each client only ever saw its own report.
 
+## Audit remediation (2026-12-10)
+
+An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Each fix below has a regression test that failed before the fix and passes after it. The Results above are unchanged: they record what the screenshots showed on the day they were taken.
+
+- **Import batches can't be lost (B).** The producer and the queue consumer now share one limit (500 characters per field, 20 columns). A bad row fails alone with a clear reason, and a batch the consumer can't read marks its rows failed instead of being dropped, so an import never stays "running" forever. Tests: `imports.test.ts` (501-character field, 30 columns, unreadable batch).
+- **Authority at run time (C).** Membership is re-checked before each imported row, so a user removed mid-run has the rest refused; a demoted member can still import, since members may create orders. Tests: `imports.test.ts`.
+- **`submit_draft` can't create two orders (D).** The order reference is fixed in the draft before the database commit, so a retry after a crash between the commit and the Durable Object cleanup returns the same order. Tests: `user-state.test.ts` (crash after the commit, concurrent retries, a changed draft).
+- **Reports total customers by ID (F).** Two customers with the same name stay separate, and a renamed customer is counted once. Tests: `reports.test.ts`.
+- **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
+
+After the fixes: typecheck passes, and **210 tests pass**. Not redeployed yet, so the live Worker still runs the earlier code.
+
 ## Practice
 
 1 C, 2 B, 3 A, 4 D, 5 B, 6 B, 7 A, 8 C, 9 D, 10 C
 
 ## Reflection
 
-- What I learned: how to work better with workflow hierarchy so nthng lef unfinished.
-- What was hard and how I got past it: nothing much
-- What I will learn next on my own: builing whole step again.
+- What I learned: A Workflow can split a long job into steps and wait for approval without keeping a tool call open.
+- What was hard and how I got past it: Nothing stood out as a major blocker; watching the report move through its states helped me follow the process.
+- What I will learn next on my own: I want to rebuild a smaller Workflow myself to understand retries better.

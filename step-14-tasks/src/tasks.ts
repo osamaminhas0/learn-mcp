@@ -134,6 +134,19 @@ export async function loadReport(ctx: TenantContext, reportId: string): Promise<
   return { record, status: reportStatus(record, instance) };
 }
 
+/**
+ * Terminates a cancelled report's run. A failure is logged, not hidden, but it
+ * changes nothing: the cancellation is already in Neon, and the run checks it at
+ * every month and before saving.
+ */
+async function stopRun(ctx: TenantContext, reportId: string): Promise<void> {
+  try {
+    await env.SALES_REPORT.get(reportId).then((i) => i.terminate());
+  } catch (error) {
+    console.error(JSON.stringify({ event: "report_terminate_failed", org: ctx.orgId, requestId: ctx.requestId, reportId, error: error instanceof Error ? error.name : "unknown" }));
+  }
+}
+
 // ---------------------------------------------------------------------------
 // The two actions shared by the task methods and the fallback tools.
 
@@ -158,7 +171,7 @@ export async function answerSize(ctx: TenantContext, reportId: string, confirm: 
   if (!confirm) {
     // A "no" ends it here and now; the run is stopped too, best effort.
     await cancelReport(ctx, reportId, "Cancelled: the user who started the report declined to run it.", ctx.userId);
-    await env.SALES_REPORT.get(reportId).then((i) => i.terminate()).catch(() => undefined);
+    await stopRun(ctx, reportId);
   } else {
     await env.SALES_REPORT.get(reportId).then((i) => i.sendEvent({ type: CONFIRM_EVENT, payload: { requestId: ctx.requestId } }));
   }
@@ -182,8 +195,12 @@ export async function cancelSalesReport(ctx: TenantContext, reportId: string): P
   if (task === "completed" || task === "failed" || task === "cancelled") {
     return { ok: false, message: `Report ${reportId} can't be cancelled: it has already ${task === "completed" ? "finished" : task}.` };
   }
-  await cancelReport(ctx, reportId, ctx.userId === found.record.started_by ? "Cancelled by the user who started it." : "Cancelled by a company admin.", ctx.userId);
-  await env.SALES_REPORT.get(reportId).then((i) => i.terminate()).catch(() => undefined);
+  // Audit fix E: the row in Neon IS the cancellation. If the report was saved
+  // first, the save won and nothing is cancelled. Stopping the run is only an
+  // optimisation: a run that keeps going finds the row and stops itself.
+  const outcome = await cancelReport(ctx, reportId, ctx.userId === found.record.started_by ? "Cancelled by the user who started it." : "Cancelled by a company admin.", ctx.userId);
+  if (!outcome.cancelled) return { ok: false, message: `Report ${reportId} can't be cancelled: it has already finished.` };
+  await stopRun(ctx, reportId);
   console.log(JSON.stringify({ event: "report_cancelled", org: ctx.orgId, requestId: ctx.requestId, reportId }));
   const after = await loadReport(ctx, reportId);
   return { ok: true, status: after!.status };

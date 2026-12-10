@@ -1,9 +1,10 @@
 import { introspectWorkflow } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { buildSummary, monthsOf, stepCount, yearPeriod, type MonthPage } from "../src/reports";
+import { buildSummary, monthsOf, readMonth, recordReport, stepCount, yearPeriod, type MonthPage } from "../src/reports";
 
 const STEP_COUNT = stepCount(12);
+import { placementOf } from "../src/placement";
 import { loadFixture, sqlAs } from "./db";
 import { callTool, connect, db, uniqueEmail, type Connection } from "./helpers";
 
@@ -64,6 +65,48 @@ describe("buildSummary", () => {
     expect(summary.by_month).toHaveLength(12);
     expect(summary.partial).toBe(false);
   });
+});
+
+// Audit fix F: the month pages keep customers apart by ID, but the summary
+// added them up by NAME, so two different customers both called "Ali Traders"
+// became one, and a renamed customer could be split in two.
+describe("buildSummary keeps customers apart by their ID, not their name", () => {
+  const empty = (month: string): MonthPage => ({ month, orders: 0, units: 0, revenue: 0, products: [], customers: [], cut: false });
+
+  it("two customers with the same name, in different months, stay two customers", () => {
+    const pages = monthsOf({ first: "2026-01", count: 2 }).map(empty);
+    pages[0] = { ...pages[0], orders: 1, units: 1, revenue: 100, customers: [{ id: 1, name: "Ali Traders", orders: 1, units: 1, revenue: 100 }] };
+    pages[1] = { ...pages[1], orders: 1, units: 2, revenue: 300, customers: [{ id: 2, name: "Ali Traders", orders: 1, units: 2, revenue: 300 }] };
+    const summary = buildSummary({ first: "2026-01", count: 2 }, pages);
+    expect(summary.top_customers).toEqual([
+      { name: "Ali Traders", orders: 1, revenue: 300 },
+      { name: "Ali Traders", orders: 1, revenue: 100 },
+    ]);
+  });
+
+  it("a customer renamed between months is counted once, under the newest name", () => {
+    const pages = monthsOf({ first: "2026-01", count: 2 }).map(empty);
+    pages[0] = { ...pages[0], orders: 1, units: 1, revenue: 100, customers: [{ id: 7, name: "Old Name Store", orders: 1, units: 1, revenue: 100 }] };
+    pages[1] = { ...pages[1], orders: 1, units: 1, revenue: 50, customers: [{ id: 7, name: "New Name Store", orders: 1, units: 1, revenue: 50 }] };
+    expect(buildSummary({ first: "2026-01", count: 2 }, pages).top_customers).toEqual([{ name: "New Name Store", orders: 2, revenue: 150 }]);
+  });
+
+  it("end to end: two same-name customers of one company get separate totals in a saved report", async () => {
+    const owner = await connect({ email: uniqueEmail("same-name"), name: "Same Name", signUp: true });
+    await loadFixture(owner.orgId);
+    const ctx = { orgId: owner.orgId, ...(await placementOf(owner.orgId)) };
+    await sqlAs("owner", owner.orgId, "UPDATE customers SET name = 'Ali Traders' WHERE org_id = $1", [owner.orgId]);
+    const reportId = crypto.randomUUID();
+    const period = { first: "2026-01", count: 2 };
+    await recordReport({ ...ctx, userId: owner.userId }, reportId, period);
+    const pages = [await readMonth(ctx, reportId, period, 0), await readMonth(ctx, reportId, period, 1)];
+    const customers = buildSummary(period, pages).top_customers;
+    const distinct = (await sqlAs<{ n: number }>("owner", owner.orgId,
+      `SELECT count(DISTINCT o.customer_id)::int AS n FROM orders o WHERE o.org_id = $1 AND o.order_date >= '2026-01-01' AND o.order_date < '2026-03-01'`, [owner.orgId]))[0].n;
+    expect(distinct).toBeGreaterThan(1);
+    expect(customers).toHaveLength(distinct);
+    expect(customers.every((c) => c.name === "Ali Traders")).toBe(true);
+  }, 30_000);
 });
 
 describe("the report Workflow, end to end", () => {

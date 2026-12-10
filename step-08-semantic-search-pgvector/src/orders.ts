@@ -115,7 +115,7 @@ const IN_RANGE = `o.org_id = $1 AND ($2::date IS NULL OR o.order_date >= $2::dat
 
 // Which column becomes the group, and how the groups are ordered. Months read in
 // date order; products and customers biggest first.
-const GROUP_SQL: Record<Group, { key: string; join: string; order: string }> = {
+const GROUP_SQL: Record<Group, { key: string; groupBy?: string; join: string; order: string }> = {
   month: { key: `to_char(date_trunc('month', o.order_date), 'YYYY-MM')`, join: "", order: "1" },
   product: {
     key: "p.name",
@@ -123,7 +123,10 @@ const GROUP_SQL: Record<Group, { key: string; join: string; order: string }> = {
     order: "revenue DESC, 1",
   },
   customer: {
+    // Names aren't unique (only emails are), so the group is the customer ID;
+    // the name is only what is shown.
     key: "cu.name",
+    groupBy: "cu.customer_id, cu.name",
     join: "JOIN customers cu ON cu.org_id = o.org_id AND cu.customer_id = o.customer_id",
     order: "revenue DESC, 1",
   },
@@ -152,7 +155,7 @@ export async function salesSummary(
        FROM orders o JOIN order_items i ON i.org_id = o.org_id AND i.order_id = o.order_id
        ${g.join}
       WHERE ${IN_RANGE}
-      GROUP BY 1 ORDER BY ${g.order} LIMIT $4`,
+      GROUP BY ${g.groupBy ?? "1"} ORDER BY ${g.order} LIMIT $4`,
     [orgId, range.from ?? null, range.to ?? null, limit],
   );
   const total = await db.query<SummaryRow>(

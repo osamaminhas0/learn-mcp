@@ -92,11 +92,19 @@ Both companies were seeded on production first: `db:seed` for user 1 (shared tie
   - "Can I give 7% off without asking anyone?" The answer: no, citing the enterprise discount policy rule 1 (up to 5% without asking anyone). For user 1 the same question falls under the standard 10% limit (discounts rule 1 above), so the same question gets a different answer per company. This shows that each company searches only its own policies.
 
 
+## Audit remediation (2026-12-10)
+
+An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Each fix below has a regression test that failed before the fix and passes after it. The Results above are unchanged: they record what the screenshots showed on the day they were taken.
+
+- **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
+
+After the fixes: typecheck passes, and **136 tests pass**. Not redeployed yet, so the live Worker still runs the earlier code.
+
 1 A, 2 D, 3 B, 4 C, 5 B, 6 A, 7 D, 8 B, 9 C, 10 D
 Practice: (write your own answers here, without AI, before opening the answers)
 
 ## Reflection
 
-- What I learned: how search policy run, how AI retrive it.
-- What was hard and how I got past it: n/a
-- What I will learn next on my own: n/a
+- What I learned: Search can match the meaning of a question, and the answer should cite the policy it found.
+- What was hard and how I got past it: I did not encounter a major blocker, but I still need more practice understanding similarity scores.
+- What I will learn next on my own: I want to try harder questions and check when the server should return no answer.

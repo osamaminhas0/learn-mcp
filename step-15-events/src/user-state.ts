@@ -40,13 +40,26 @@ export interface Draft {
   customer_email: string | null;
   lines: DraftLine[];
   updated_at: string;
+  /**
+   * Audit fix D: the order this draft becomes, fixed at the FIRST submit and kept
+   * until the draft is cleared or changed. order_ref is unique per company in
+   * Neon, so it is the submit's idempotency key: a retry after a crash between
+   * the commit and the clean-up finds the order it already saved instead of
+   * placing a second one. Any change to the draft drops it (a new order).
+   */
+  pending?: PendingSubmit;
+}
+
+export interface PendingSubmit {
+  order_ref: string;
+  order_date: string;
 }
 
 export type RateResult = { allowed: true; remaining: number } | { allowed: false; retryAfterSeconds: number };
 
 export type DraftChange = { ok: true; draft: Draft } | { ok: false; message: string };
 
-export type SubmitClaim = { ok: true; token: string; draft: Draft } | { ok: false; message: string };
+export type SubmitClaim = { ok: true; token: string; draft: Draft; pending: PendingSubmit } | { ok: false; message: string };
 
 // Step 15: event subscriptions. One storage key per subscription ("sub:<id>"),
 // in the object of the user who made it, so a subscription belongs to exactly one
@@ -162,15 +175,20 @@ export class UserState extends DurableObject<Env> {
   /**
    * Claims the draft for one submit. A second submit_draft at the same moment
    * gets "already being submitted" instead of placing the same order twice.
+   * `proposal` is the order reference and date to use if this draft has none yet;
+   * a draft that was submitted before keeps its first one (audit fix D).
    */
-  async claimSubmit(now = Date.now()): Promise<SubmitClaim> {
+  async claimSubmit(proposal: PendingSubmit, now = Date.now()): Promise<SubmitClaim> {
     if (await this.locked(now)) return { ok: false, message: "This draft is already being submitted. Wait a moment, then call view_draft." };
     const draft = await this.getDraft();
     if (!draft || draft.lines.length === 0) return { ok: false, message: "The draft is empty. Add products with add_to_draft first." };
     if (!draft.customer_email) return { ok: false, message: "The draft has no customer yet. Call add_to_draft with customer_email, then submit again." };
+    const pending = draft.pending ?? proposal;
+    // Stored BEFORE any order is written, so a retry always reuses the same key.
+    if (!draft.pending) await this.ctx.storage.put<Draft>("draft", { ...draft, pending });
     const token = crypto.randomUUID();
     await this.ctx.storage.put<SubmitLock>("submit", { token, until: now + SUBMIT_LOCK_MS });
-    return { ok: true, token, draft };
+    return { ok: true, token, draft: { ...draft, pending }, pending };
   }
 
   /** The order is saved: only now is the draft cleared. */
@@ -180,10 +198,23 @@ export class UserState extends DurableObject<Env> {
     await this.clearDraft();
   }
 
-  /** The order was NOT saved: keep the draft, so the user can fix it and try again. */
-  async abandonSubmit(token: string): Promise<void> {
+  /**
+   * The order was NOT saved (or we can't tell): keep the draft, so the user can fix
+   * it and try again. Its pending order reference is kept too, so if the save did
+   * commit after all, the retry finds it. `forgetReference` drops it, only when the
+   * reference turned out to belong to a different order.
+   */
+  async abandonSubmit(token: string, forgetReference = false): Promise<void> {
     const lock = await this.ctx.storage.get<SubmitLock>("submit");
-    if (lock?.token === token) await this.ctx.storage.delete("submit");
+    if (lock?.token !== token) return;
+    await this.ctx.storage.delete("submit");
+    if (forgetReference) {
+      const draft = await this.getDraft();
+      if (draft?.pending) {
+        const { pending: _dropped, ...rest } = draft;
+        await this.ctx.storage.put<Draft>("draft", rest);
+      }
+    }
   }
 
   /** Runs when the alarm fires, even if no request has arrived for a day. */

@@ -72,11 +72,22 @@ Connect `https://learn-mcp-step-12.osama-minhas333.workers.dev/mcp`, sign up, an
 - Claude: _(to fill after screenshots)_
 - ChatGPT: _(to fill after screenshots)_
 
+## Audit remediation (2026-12-10)
+
+An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Each fix below has a regression test that failed before the fix and passes after it. The Results above are unchanged: they record what the screenshots showed on the day they were taken.
+
+- **Import batches can't be lost (B).** The producer and the queue consumer now share one limit (500 characters per field, 20 columns). A bad row fails alone with a clear reason, and a batch the consumer can't read marks its rows failed instead of being dropped, so an import never stays "running" forever. Tests: `imports.test.ts` (501-character field, 30 columns, unreadable batch).
+- **Authority at run time (C).** Membership is re-checked before each imported row, so a user removed mid-run has the rest refused; a demoted member can still import, since members may create orders. Tests: `imports.test.ts`.
+- **`submit_draft` can't create two orders (D).** The order reference is fixed in the draft before the database commit, so a retry after a crash between the commit and the Durable Object cleanup returns the same order. Tests: `user-state.test.ts` (crash after the commit, concurrent retries, a changed draft).
+- **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
+
+After the fixes: typecheck passes, and **193 tests pass**. Not redeployed yet, so the live Worker still runs the earlier code.
+
 ## Practice
 
 1 B, 2 D, 3 A, 4 C, 5 D, 6 B, 7 A, 8 C, 9 D, 10 A
 ## Reflection
 
-- What I learned: how to align bulk taks in queue so it may complete without crashing.
-- What was hard and how I got past it: n/a
-- What I will learn next on my own: n/a 
+- What I learned: Queues let bulk work continue after the tool has returned a response.
+- What was hard and how I got past it: I did not record a major blocker, but retries and duplicate delivery need more practice.
+- What I will learn next on my own: I want to test malformed CSV rows and interrupted imports.

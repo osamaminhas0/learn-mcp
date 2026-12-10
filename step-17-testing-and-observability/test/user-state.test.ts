@@ -1,7 +1,9 @@
 import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { beforeAll, describe, expect, it } from "vitest";
-import { tenantObjectName } from "../src/tenant";
+import { placementOf } from "../src/placement";
+import { submitDraft } from "../src/submit-draft";
+import { tenantObjectName, type TenantContext } from "../src/tenant";
 import { DRAFT_TTL_MS, RATE_LIMIT, userStateFor, type Draft } from "../src/user-state";
 import { loadFixture, sqlAs } from "./db";
 import { callTool, connect, uniqueEmail, type Connection } from "./helpers";
@@ -150,6 +152,80 @@ describe("draft order tools", () => {
     const other = await connect({ email: uniqueEmail("draft-other"), name: "Other", signUp: true });
     expect((await draftOf(other)).lines).toEqual([]);
   });
+});
+
+// Audit fix D: the order commits in Neon and the draft is cleared in the Durable
+// Object, two separate systems. A crash between them used to leave the draft
+// behind, and a retry (once the submit lock expired) placed the order again.
+describe("draft submission across a crash after the commit", () => {
+  let sara: Connection;
+  let ctx: TenantContext;
+  const orderCount = async () => (await sqlAs<{ n: number }>("owner", sara.orgId, "SELECT count(*)::int AS n FROM orders WHERE org_id = $1", [sara.orgId]))[0].n;
+  const newestRef = async () =>
+    (await sqlAs<{ order_ref: string }>("owner", sara.orgId, "SELECT order_ref FROM orders WHERE org_id = $1 ORDER BY order_id DESC LIMIT 1", [sara.orgId]))[0].order_ref;
+  /** The submit lock expires, as it would after a minute. */
+  const expireLock = (stub: ReturnType<typeof stubFor>) =>
+    runInDurableObject(stub, async (_instance, state) => {
+      const lock = await state.storage.get<{ token: string; until: number }>("submit");
+      if (lock) await state.storage.put("submit", { ...lock, until: 0 });
+    });
+
+  beforeAll(async () => {
+    sara = await connect({ email: uniqueEmail("crash"), name: "Crash Sara", signUp: true });
+    await loadFixture(sara.orgId);
+    ctx = { orgId: sara.orgId, userId: sara.userId, role: "admin", requestId: "t", scopes: [], ...(await placementOf(sara.orgId)) };
+  });
+
+  it("a crash right after the commit, then a retry after the lock expires: exactly one order, and the retry returns it", async () => {
+    await callTool(sara.token, "add_to_draft", { customer: "asim@example.pk", product: "Tea", quantity: 3 });
+    const stub = stubFor(sara.orgId, sara.userId);
+    const before = await orderCount();
+
+    // The Worker dies right after the commit: nothing after that point runs.
+    await expect(submitDraft(ctx, stub, { afterCommit: async () => { throw new Error("simulated crash"); } })).rejects.toThrow("simulated crash");
+    expect(await orderCount()).toBe(before + 1);
+    const saved = await newestRef();
+    expect((await stub.getDraft())?.lines).toHaveLength(1); // the clean-up never ran
+
+    // While the lock holds, a retry is refused and saves nothing.
+    const early = await callTool(sara.token, "submit_draft", {});
+    expect(early.result.isError).toBe(true);
+    expect(await orderCount()).toBe(before + 1);
+
+    await expireLock(stub);
+    const retry = await callTool(sara.token, "submit_draft", {});
+    expect(retry.result.isError, JSON.stringify(retry.result)).toBeFalsy();
+    expect(retry.result.structuredContent).toMatchObject({ order_ref: saved, lines: [expect.objectContaining({ product: "Tea", quantity: 3 })] });
+    expect(await orderCount()).toBe(before + 1);
+    expect(await stub.getDraft()).toBeNull();
+  }, 60_000);
+
+  it("concurrent retries after the lock expired, racing in Neon: still exactly one order", async () => {
+    await callTool(sara.token, "add_to_draft", { customer: "bina@example.pk", product: "Rice", quantity: 1 });
+    const stub = stubFor(sara.orgId, sara.userId);
+    const before = await orderCount();
+    await expect(submitDraft(ctx, stub, { afterCommit: async () => { throw new Error("simulated crash"); } })).rejects.toThrow();
+    await expireLock(stub);
+    // Two retries, each claiming in turn while the other is still in Neon.
+    const first = submitDraft(ctx, stub);
+    await expireLock(stub);
+    const second = submitDraft(ctx, stub);
+    const outcomes = await Promise.all([first, second]);
+    expect(await orderCount()).toBe(before + 1);
+    const refs = outcomes.flatMap((o) => (o.ok ? [o.order.order_ref] : []));
+    expect(new Set(refs).size).toBeLessThanOrEqual(1);
+  }, 60_000);
+
+  it("a draft changed after a submit that failed before committing is a new order, not the old one", async () => {
+    await callTool(sara.token, "add_to_draft", { customer: "asim@example.pk", product: "No Such Product", quantity: 1 });
+    const failed = await callTool(sara.token, "submit_draft", {});
+    expect(failed.result.isError).toBe(true);
+    await callTool(sara.token, "clear_draft", {});
+    await callTool(sara.token, "add_to_draft", { customer: "asim@example.pk", product: "Tea", quantity: 2 });
+    const before = await orderCount();
+    expect((await callTool(sara.token, "submit_draft", {})).result.isError).toBeFalsy();
+    expect(await orderCount()).toBe(before + 1);
+  }, 60_000);
 });
 
 describe("rate limit through the tools", () => {

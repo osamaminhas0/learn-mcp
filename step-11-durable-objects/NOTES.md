@@ -86,12 +86,21 @@ Connect `https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp`, sign up, an
   - "What's in my draft?" answered empty: no customer, no products. User 1's draft is not visible to user 2, because each user has their own Durable Object.
   - "Add 1 Basmati Rice 5kg to my draft 25 times, one call each": 20 calls succeeded and 5 were blocked by the limit of 20 changes a minute. The draft then held Basmati Rice 5kg × 20, and ChatGPT said to continue after 32 seconds, using the `retryAfterSeconds` the server returned.
 
+## Audit remediation (2026-12-10)
+
+An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Each fix below has a regression test that failed before the fix and passes after it. The Results above are unchanged: they record what the screenshots showed on the day they were taken.
+
+- **`submit_draft` can't create two orders (D).** The order reference is fixed in the draft before the database commit, so a retry after a crash between the commit and the Durable Object cleanup returns the same order. Tests: `user-state.test.ts` (crash after the commit, concurrent retries, a changed draft).
+- **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
+
+After the fixes: typecheck passes, and **174 tests pass**. Not redeployed yet, so the live Worker still runs the earlier code.
+
 ## Practice
 
 1 A, 2 D, 3 B, 4 C, 5 B, 6 D, 7 A, 8 B, 9 C, 10 C
 
 ## Reflection
 
-- What I learned: building objects which have persistant for same user.
-- What was hard and how I got past it: coding part was hard to understand.
-- What I will learn next on my own:n/a
+- What I learned: Durable Objects can keep a user’s draft available across separate requests and chats
+- What was hard and how I got past it: A renamed input broke a client using the old schema. Keeping the old field as an alias restored compatibility.
+- What I will learn next on my own: I want to test draft recovery when submission fails halfway through.

@@ -19,6 +19,7 @@ import {
   PUBLISH_STEP,
   publishAuthority,
   readMonth,
+  ReportCancelled,
   saveReport,
   SAVE_STEP,
   UnknownReport,
@@ -93,15 +94,26 @@ export class SalesReportWorkflow extends WorkflowEntrypoint<Env, ReportParams> {
       if (!check.ok) return { report_id: reportId, decision: "cancelled", reason: check.reason };
     }
 
+    // Audit fix E: a cancellation in Neon is final even if terminate() failed or
+    // raced, so every month step and the save step check it, and the run ends here
+    // as "cancelled" instead of going on to save a result.
     const pages: MonthPage[] = [];
     for (let i = 0; i < months.length; i++) {
       // Deterministic names ("read month 2026-03"): the name is how a resumed run finds a saved result.
-      pages.push(await step.do(monthStep(months[i]), DB_STEP, async () => readMonth(await where(), reportId, period, i).catch(fatal)));
+      const page: MonthPage | { cancelled: string } = await step.do(monthStep(months[i]), DB_STEP, async () =>
+        readMonth(await where(), reportId, period, i).catch((error: unknown) => {
+          if (error instanceof ReportCancelled) return { cancelled: error.message };
+          return fatal(error);
+        }),
+      );
+      if ("cancelled" in page) return { report_id: reportId, decision: "cancelled", reason: page.cancelled };
+      pages.push(page);
     }
 
     // Pure arithmetic on saved step results, so it gives the same answer on every replay.
     const summary = buildSummary(period, pages);
-    await step.do(SAVE_STEP, DB_STEP, async () => saveReport(await where(), reportId, summary));
+    const saved = await step.do(SAVE_STEP, DB_STEP, async () => saveReport(await where(), reportId, summary));
+    if (!saved.saved) return { report_id: reportId, decision: "cancelled", reason: saved.reason };
 
     // The instance hibernates here: no CPU, no memory, no cost, for up to 7 days.
     // approve_report wakes it with sendEvent. If nobody approves in time,

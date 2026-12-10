@@ -114,12 +114,25 @@ After seeding, each company has the 141 sample orders, all in 2026. Any report t
 - **ChatGPT** (user 2, Arman, dedicated tier), `chatgpt.png` to `chatgpt-10.png`, every answer through the step 14 tools, by the fallback (ChatGPT has no Tasks support, see Client support): its own report `b1d79583-768c-43cf-bb6b-b9abf78c4464`, "Awaiting confirmation" for 18 months. After "Yes", the TaskStatus card showed it **running, 7 of 21 steps (7 of 18 months read, reading January 2026)**, then **finished**: the same sample totals (141 orders, 4,337,000 PKR, 2,094 units, best month September 2026 at 487,120) and the month table. A second report, January 2025 to June 2026 (`72a6d983-acab-4063-b680-c1291b65249a`), waited for confirmation, and "cancel the report" made it **Cancelled**: "No report data was read". The dedicated database records the cancellation, "Cancelled by the user who started it.", with no result saved.
 - **Tenant isolation:** each company's reports have their own IDs and live in different databases (shared and dedicated). Neither client saw the other's report. The cross-tenant `tasks/get`, `tasks/update` and `tasks/cancel` refusals are covered by the tests above.
 
+## Audit remediation (2026-12-10)
+
+An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Each fix below has a regression test that failed before the fix and passes after it. The Results above are unchanged: they record what the screenshots showed on the day they were taken.
+
+- **Import batches can't be lost (B).** The producer and the queue consumer now share one limit (500 characters per field, 20 columns). A bad row fails alone with a clear reason, and a batch the consumer can't read marks its rows failed instead of being dropped, so an import never stays "running" forever. Tests: `imports.test.ts` (501-character field, 30 columns, unreadable batch).
+- **Authority at run time (C).** Membership is re-checked before each imported row, so a user removed mid-run has the rest refused; a demoted member can still import, since members may create orders. Tests: `imports.test.ts`.
+- **`submit_draft` can't create two orders (D).** The order reference is fixed in the draft before the database commit, so a retry after a crash between the commit and the Durable Object cleanup returns the same order. Tests: `user-state.test.ts` (crash after the commit, concurrent retries, a changed draft).
+- **Cancellation is the database's decision (E).** Save and cancel take the same advisory lock, so a report is never both cancelled and saved; a cancelled run reads and saves nothing more, and a failed Workflow `terminate()` is logged instead of ignored. Tests: `tasks.test.ts` (4 race cases).
+- **Reports total customers by ID (F).** Two customers with the same name stay separate, and a renamed customer is counted once. Tests: `reports.test.ts`.
+- **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
+
+After the fixes: typecheck passes, and **230 tests pass**. Not redeployed yet, so the live Worker still runs the earlier code.
+
 ## Practice
 
 1 B, 2 D, 3 A, 4 B, 5 C, 6 A, 7 D, 8 C, 9 D, 10 A
 
 ## Reflection
 
-- What I learned: handling loaded work (request for task and monitor/get later)
-- What was hard and how I got past it: understanding flow of work in a task.
-- What I will learn next on my own: try own later.
+- What I learned: Tasks let a client start work, check its progress and collect the result later.
+- What was hard and how I got past it: Following the task lifecycle was confusing. Watching confirmation, progress and cancellation made it clearer.
+- What I will learn next on my own: I want to test cancellation while a report is already running.

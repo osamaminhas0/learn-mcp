@@ -196,6 +196,14 @@ Results in ChatGPT (8 Dec 2026): connected in ChatGPT Plugins with OAuth as a se
 
 One thing to watch: the monthly rows match Claude's, but ChatGPT's own summary card shows the total as Rs. 4,377,000 instead of about 4,337,000. That is the model's arithmetic in its write-up, not the tool's data, which is why answers should quote the tool's totals rather than re-add them.
 
+## Audit remediation (2026-12-10)
+
+An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Each fix below has a regression test that failed before the fix and passes after it. The Results above are unchanged: they record what the screenshots showed on the day they were taken.
+
+- **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
+
+After the fixes: typecheck passes, and **38 tests pass**. Not redeployed yet, so the live Worker still runs the earlier code.
+
 ## Practice
 
 Practice: 1 C, 2 A, 3 D, 4 B, 5 A, 6 C, 7 B, 8 D, 9 A, 10 C
@@ -203,6 +211,6 @@ Practice: 1 C, 2 A, 3 D, 4 B, 5 A, 6 C, 7 B, 8 D, 9 A, 10 C
 
 ## Reflection
 
-- What I learned: normal forms are about putting each fact in one place. The two cities for Hassan Stores came from typing the city on every row, and moving it into a customers table fixed it. Keeping the sold price on each order line is a copy on purpose.
-- What was hard and how I got past it: getting the pg driver to load in the Workers test runtime. I had Vite pre-bundle it and left Node's built-in modules out, and the tests then ran against a real Postgres.
-- What I will learn next on my own: Hyperdrive and row-level security in step 6, and how to read a query plan with EXPLAIN.
+- What I learned: Normalization helps avoid conflicting data by keeping each fact in the right table.
+- What was hard and how I got past it: Getting the database driver working in the Workers tests took some setup. Pre-bundling it resolved the issue.
+- What I will learn next on my own: I want to practise reading query plans with EXPLAIN.

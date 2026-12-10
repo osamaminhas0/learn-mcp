@@ -57,12 +57,20 @@ The step 6 sales server, made multi-tenant by design. The full decision record, 
   - These were taken at 22:46, before user 1's order existed (22:53).
   - `chatgpt-4.png` (22:59, after the order): "List my orders from today" returned 0 orders. User 1's SO-20261208-WFR9ZS, dated the same day in the other company, did not appear. This is the production proof of isolation.
 
+## Audit remediation (2026-12-10)
+
+An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Each fix below has a regression test that failed before the fix and passes after it. The Results above are unchanged: they record what the screenshots showed on the day they were taken.
+
+- **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
+
+After the fixes: typecheck passes, and **120 tests pass**. Not redeployed yet, so the live Worker still runs the earlier code.
+
 ## Practice
 
 Practice: 1 D, 2 B, 3 A, 4 C, 5 B, 6 D, 7 C, 8 A, 9 B, 10 C (10/10 against the answer key)
 
 ## Reflection
 
-- What I learned: i learnt isolation test of claude and chatgpt , both user operate differently.
-- What was hard and how I got past it: n/a
-- What I will learn next on my own: n/a
+- What I learned:Two users can use the same server while seeing completely separate company data.
+- What was hard and how I got past it: I did not record a major blocker; comparing the two companies’ results made isolation easier to understand.
+- What I will learn next on my own: I want to test what happens when someone is removed from a company.

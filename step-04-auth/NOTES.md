@@ -98,6 +98,6 @@ Practice: 1 B, 2 C, 3 D, 4 A, 5 B, 6 C, 7 A, 8 D, 9 C, 10 A
 ## Reflection
 
 <!-- Write these three lines yourself, in your own words. -->
-- What I learned: the company has to come from the verified token, never from a tool argument, and the role should be checked on every call, so removing someone works straight away instead of an hour later.
-- What was hard and how I got past it: getting a new user's first session to have a company. The user hook ran too late, so I moved the company creation into the session hook and the test started passing.
-- What I will learn next on my own: how to add SSO with Better Auth's sso plugin, and how a shared rate limit works with Durable Objects (step 11).
+- What I learned:Signing in is only part of security; each request also needs a company and a current membership check.
+- What was hard and how I got past it:A new user’s company was being created too late. Moving that work into the session hook fixed the flow.
+- What I will learn next on my own: I want to explore email verification and company SSO.

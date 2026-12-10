@@ -116,7 +116,7 @@ const IN_RANGE = `o.org_id = $1 AND ($2::date IS NULL OR o.order_date >= $2::dat
 
 // Which column becomes the group, and how the groups are ordered. Months read in
 // date order; products and customers biggest first.
-const GROUP_SQL: Record<Group, { key: string; join: string; order: string }> = {
+const GROUP_SQL: Record<Group, { key: string; groupBy?: string; join: string; order: string }> = {
   month: { key: `to_char(date_trunc('month', o.order_date), 'YYYY-MM')`, join: "", order: "1" },
   product: {
     key: "p.name",
@@ -124,7 +124,10 @@ const GROUP_SQL: Record<Group, { key: string; join: string; order: string }> = {
     order: "revenue DESC, 1",
   },
   customer: {
+    // Names aren't unique (only emails are), so the group is the customer ID;
+    // the name is only what is shown.
     key: "cu.name",
+    groupBy: "cu.customer_id, cu.name",
     join: "JOIN customers cu ON cu.org_id = o.org_id AND cu.customer_id = o.customer_id",
     order: "revenue DESC, 1",
   },
@@ -153,7 +156,7 @@ export async function salesSummary(
        FROM orders o JOIN order_items i ON i.org_id = o.org_id AND i.order_id = o.order_id
        ${g.join}
       WHERE ${IN_RANGE}
-      GROUP BY 1 ORDER BY ${g.order} LIMIT $4`,
+      GROUP BY ${g.groupBy ?? "1"} ORDER BY ${g.order} LIMIT $4`,
     [orgId, range.from ?? null, range.to ?? null, limit],
   );
   const total = await db.query<SummaryRow>(
@@ -189,7 +192,7 @@ export interface CreatedOrder {
 }
 
 /** A readable, hard-to-guess reference, such as SO-20261208-K7Q2XD. */
-function newOrderRef(orderDate: string): string {
+export function newOrderRef(orderDate: string): string {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I to misread
   const bytes = crypto.getRandomValues(new Uint8Array(6));
   return `SO-${orderDate.replaceAll("-", "")}-${[...bytes].map((b) => alphabet[b % alphabet.length]).join("")}`;
@@ -205,7 +208,7 @@ function newOrderRef(orderDate: string): string {
  * transaction, so an order and its events commit together or not at all.
  * `causedBy` is the user whose action created it.
  */
-export async function createOrder(db: Client, orgId: string, order: NewOrder, causedBy: string): Promise<CreatedOrder> {
+export async function createOrder(db: Client, orgId: string, order: NewOrder, causedBy: string, orderRef: string = newOrderRef(order.orderDate)): Promise<CreatedOrder> {
   // The customer, by email. A customer of another company is invisible here (the
   // org_id filter and row-level security both hide it), so the answer is the
   // same "not found" whether the email is unknown or belongs to someone else.
@@ -235,7 +238,7 @@ export async function createOrder(db: Client, orgId: string, order: NewOrder, ca
 
   const header = await db.query<{ order_id: number; order_ref: string }>(
     `INSERT INTO orders (org_id, order_ref, customer_id, order_date) VALUES ($1, $2, $3, $4::date) RETURNING order_id, order_ref`,
-    [orgId, newOrderRef(order.orderDate), customer.rows[0].customer_id, order.orderDate],
+    [orgId, orderRef, customer.rows[0].customer_id, order.orderDate],
   );
   const orderId = header.rows[0].order_id;
 
@@ -267,6 +270,31 @@ export async function createOrder(db: Client, orgId: string, order: NewOrder, ca
   const created: CreatedOrder = { order_ref: header.rows[0].order_ref, order_date: order.orderDate, customer: customer.rows[0].name, lines: lines.rows, total };
   await recordOrderEvents(db, orgId, causedBy, created);
   return created;
+}
+
+/**
+ * An order already saved under this reference, read back in createOrder's shape,
+ * with its customer's email so a caller can check it is the order it expects.
+ * Null if there is none. Used by submit_draft's retry (audit fix D).
+ */
+export async function findOrderByRef(db: Client, orgId: string, orderRef: string): Promise<(CreatedOrder & { customer_email: string }) | null> {
+  const header = await db.query<{ order_id: number; order_date: string; customer: string; customer_email: string }>(
+    `SELECT o.order_id, o.order_date::text AS order_date, cu.name AS customer, cu.email AS customer_email
+       FROM orders o JOIN customers cu ON cu.org_id = o.org_id AND cu.customer_id = o.customer_id
+      WHERE o.org_id = $1 AND o.order_ref = $2`,
+    [orgId, orderRef],
+  );
+  const h = header.rows[0];
+  if (!h) return null;
+  const lines = await db.query<{ product: string; quantity: number; unit_price: number; line_total: number }>(
+    `SELECT p.name AS product, i.quantity, i.unit_price::float8 AS unit_price, round(i.quantity * i.unit_price, 2)::float8 AS line_total
+       FROM order_items i JOIN products p ON p.org_id = i.org_id AND p.product_id = i.product_id
+      WHERE i.org_id = $1 AND i.order_id = $2
+      ORDER BY p.name`,
+    [orgId, h.order_id],
+  );
+  const total = Math.round(lines.rows.reduce((sum, l) => sum + l.line_total, 0) * 100) / 100;
+  return { order_ref: orderRef, order_date: h.order_date, customer: h.customer, customer_email: h.customer_email, lines: lines.rows, total };
 }
 
 // ---------------------------------------------------------------------------

@@ -2,6 +2,8 @@ import { skillEntry, SkillsExtension, type Skill, type SkillSource } from "@mode
 import { SHARED_SKILL_FILES } from "../dist/skills.generated";
 import { getCompanyPlaybook, type CompanyPlaybook } from "./playbook";
 import type { TenantContext } from "./tenant";
+import { READ_SCOPE } from "./auth-config";
+import { requireScope } from "./scopes";
 
 // Skills over MCP (step 10, the io.modelcontextprotocol/skills extension).
 //
@@ -102,12 +104,18 @@ ${data}
  * either shared (the same for every company) or built from THIS caller's
  * company, so the cross-tenant tests can prove nothing else ever appears.
  */
-export function skillSourceFor(ctx: Pick<TenantContext, "orgId" | "tier" | "database">): SkillSource {
+export function skillSourceFor(ctx: Pick<TenantContext, "orgId" | "tier" | "database" | "scopes">): SkillSource {
   // One playbook read per request, made only when a skill call needs it.
   let playbook: Promise<Built> | undefined;
   const companyPlaybook = () =>
     (playbook ??= getCompanyPlaybook(ctx).then((p) => build(PLAYBOOK_SKILL, { "SKILL.md": renderPlaybookSkill(p) })));
-  const all = async () => [...(await sharedSkills()), await companyPlaybook()];
+  // Skills are extension methods, not tools, so the tool wrapper's scope check
+  // doesn't cover them. The playbook is company data, so every skill call needs
+  // the read scope, checked here before anything is read.
+  const all = async () => {
+    requireScope(ctx, READ_SCOPE);
+    return [...(await sharedSkills()), await companyPlaybook()];
+  };
 
   return {
     async list() {
@@ -126,6 +134,9 @@ export function skillSourceFor(ctx: Pick<TenantContext, "orgId" | "tier" | "data
     // Listed in resources/list too, so a client without the Skills extension can
     // still show the playbooks as resources the user may attach.
     async listResources() {
+      // resources/list also lists the widget pages (no company data), so a token
+      // without the read scope still gets that list, just without the skills.
+      if (!ctx.scopes.includes(READ_SCOPE)) return [];
       return (await all()).map((s) => ({
         uri: s.entry.uri,
         name: String(s.entry.frontmatter.name),
@@ -137,6 +148,6 @@ export function skillSourceFor(ctx: Pick<TenantContext, "orgId" | "tier" | "data
 }
 
 /** The extension for one request. Private cache scope and no TTL: every answer depends on the caller. */
-export function skillsFor(ctx: Pick<TenantContext, "orgId" | "tier" | "database">): SkillsExtension {
+export function skillsFor(ctx: Pick<TenantContext, "orgId" | "tier" | "database" | "scopes">): SkillsExtension {
   return new SkillsExtension({ source: skillSourceFor(ctx), cacheHint: { cacheScope: "private", ttlMs: 0 } });
 }

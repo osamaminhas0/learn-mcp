@@ -2,8 +2,10 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   consumeDeadImports,
   consumeImports,
+  currentRole,
   messagesFor,
   parseCsv,
+  parseImportMessage,
   prepareImport,
   processImportMessage,
   recordImport,
@@ -94,7 +96,9 @@ describe("the queue consumer", () => {
     expect(status.content[0].text).toMatch(/finished\. 2 of 7 rows imported, 5 failed/);
   });
 
-  it("is idempotent: the same message delivered twice, even at once, creates each order once", async () => {
+  // Three deliveries of 10 rows, two at once, with a membership check before each row
+  // (authority at run time): slower than the 5 s default under a full suite's load.
+  it("is idempotent: the same message delivered twice, even at once, creates each order once", { timeout: 20_000 }, async () => {
     const { importId, messages } = await startImport(Array.from({ length: 10 }, (_, i) => goodRow(i)));
     const before = await ordersOf(ali.orgId);
     await Promise.all([processImportMessage(messages[0]), processImportMessage(messages[0])]);
@@ -161,6 +165,96 @@ describe("the queue consumer", () => {
     const wrongUser: ImportMessage = { ...messages[0], envelope: { ...messages[0].envelope, userId: other.userId } };
     expect(await processImportMessage(wrongUser)).toBe("unknown-import");
   });
+
+  // Audit fix B: the producer accepted rows the consumer's message schema refused
+  // (a 501-character field, more than 20 columns). The consumer then dropped the
+  // WHOLE batch as "not ours", acked it, and the import stayed "running" forever.
+  it("every message the producer builds is one the consumer accepts, whatever the rows hold", async () => {
+    const { messages } = await startImport([`asim@example.pk,2026-03-01,${"x".repeat(501)},1`, Array.from({ length: 30 }, () => "a").join(","), goodRow(1)]);
+    for (const m of messages) expect(parseImportMessage(JSON.parse(JSON.stringify(m)))).not.toBeNull();
+  });
+
+  it("a 501-character field fails only its own row; its valid neighbours import and the import finishes", async () => {
+    const before = await ordersOf(ali.orgId);
+    const { importId, messages } = await startImport([goodRow(1), `asim@example.pk,2026-03-01,${"x".repeat(501)},1`, goodRow(2)]);
+    const { batch, messages: delivered } = fakeBatch("learn-mcp-step-15-order-imports", messages);
+    await consumeImports(batch);
+    expect(delivered[0].ack).toHaveBeenCalled();
+    expect(await ordersOf(ali.orgId)).toBe(before + 2);
+    const status = (await callTool(ali.token, "get_import_status", { import_id: importId })).result.structuredContent;
+    expect(status).toMatchObject({ state: "finished", total_rows: 3, rows_done: 2, rows_failed: 1, rows_waiting: 0 });
+    expect(status.failures).toEqual([{ row: 2, reason: expect.stringMatching(/longer than 500 characters/) }]);
+  });
+
+  it("a row with too many columns fails alone, with the real column count", async () => {
+    const { importId, messages } = await startImport([goodRow(1), Array.from({ length: 30 }, () => "a").join(","), goodRow(2)]);
+    await consumeImports(fakeBatch("learn-mcp-step-15-order-imports", messages).batch);
+    const status = (await callTool(ali.token, "get_import_status", { import_id: importId })).result.structuredContent;
+    expect(status).toMatchObject({ state: "finished", rows_done: 2, rows_failed: 1, rows_waiting: 0 });
+    expect(status.failures[0]).toEqual({ row: 2, reason: "expected 4 columns, found 30" });
+  });
+
+  it("a batch of ours whose rows can't be read is not dropped silently: its rows are marked failed and the import finishes", async () => {
+    const { importId, messages } = await startImport([goodRow(1), goodRow(2)]);
+    const broken = { ...messages[0], rows: messages[0].rows.map((r) => ({ row: r.row, fields: [42] })) };
+    const { batch, messages: delivered } = fakeBatch("learn-mcp-step-15-order-imports", [broken]);
+    await consumeImports(batch);
+    expect(delivered[0].ack).toHaveBeenCalled();
+    const status = (await callTool(ali.token, "get_import_status", { import_id: importId })).result.structuredContent;
+    expect(status).toMatchObject({ state: "finished", rows_done: 0, rows_failed: 2, rows_waiting: 0 });
+    expect(status.failures[0].reason).toMatch(/could not be read/);
+  });
+
+  // Audit fix C: the member's role was read once per BATCH, so a removal during a
+  // 50-row batch let the rest of that batch run on stale authority.
+  it("authority before EACH row: a member removed after the first row of a batch has the batch's later rows refused", async () => {
+    const owner = await connect({ email: uniqueEmail("import-owner2"), name: "Owner", signUp: true });
+    await loadFixture(owner.orgId);
+    const own = await connect({ email: uniqueEmail("import-member2"), name: "Member", signUp: true });
+    await db()
+      .prepare("INSERT INTO member (id, organizationId, userId, role, createdAt) VALUES (?, ?, ?, 'member', ?)")
+      .bind(crypto.randomUUID(), owner.orgId, own.userId, new Date().toISOString())
+      .run();
+    const memberCtx: TenantContext = { orgId: owner.orgId, userId: own.userId, role: "member", requestId: "t", ...(await placementOf(owner.orgId)) };
+    const { importId, messages } = await startImport(Array.from({ length: 5 }, (_, i) => goodRow(i)), memberCtx);
+    const before = await ordersOf(owner.orgId);
+
+    // A deterministic pause: the removal lands right after the first row's check.
+    let checks = 0;
+    const outcome = await processImportMessage(messages[0], {
+      roleNow: async (envelope) => {
+        checks++;
+        if (checks === 2) await db().prepare("DELETE FROM member WHERE userId = ? AND organizationId = ?").bind(own.userId, owner.orgId).run();
+        return currentRole(envelope);
+      },
+    });
+    expect(outcome).toMatchObject({ done: 1, refused: 4 });
+    expect(await ordersOf(owner.orgId)).toBe(before + 1);
+    const status = (await callTool(owner.token, "get_import_status", { import_id: importId })).result.structuredContent;
+    expect(status).toMatchObject({ state: "stopped", rows_done: 1, rows_refused: 4, rows_waiting: 0 });
+  }, 60_000);
+
+  it("a demotion mid-batch does not stop an import: any current member may create orders", async () => {
+    const owner = await connect({ email: uniqueEmail("import-owner3"), name: "Owner", signUp: true });
+    await loadFixture(owner.orgId);
+    const own = await connect({ email: uniqueEmail("import-admin3"), name: "Second admin", signUp: true });
+    await db()
+      .prepare("INSERT INTO member (id, organizationId, userId, role, createdAt) VALUES (?, ?, ?, 'admin', ?)")
+      .bind(crypto.randomUUID(), owner.orgId, own.userId, new Date().toISOString())
+      .run();
+    const adminCtx: TenantContext = { orgId: owner.orgId, userId: own.userId, role: "admin", requestId: "t", ...(await placementOf(owner.orgId)) };
+    const { messages } = await startImport(Array.from({ length: 4 }, (_, i) => goodRow(i)), adminCtx);
+    let checks = 0;
+    const outcome = await processImportMessage(messages[0], {
+      roleNow: async (envelope) => {
+        checks++;
+        if (checks === 2) await db().prepare("UPDATE member SET role = 'member' WHERE userId = ? AND organizationId = ?").bind(own.userId, owner.orgId).run();
+        return currentRole(envelope);
+      },
+    });
+    expect(outcome).toMatchObject({ done: 4, refused: 0 });
+    expect(checks).toBe(4);
+  }, 60_000);
 
   it("the dead-letter consumer marks a dead message's rows failed, so the import finishes", async () => {
     const { importId, messages } = await startImport([goodRow(1), goodRow(2)]);

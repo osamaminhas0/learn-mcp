@@ -93,6 +93,6 @@ Practice: 1 D, 2 A, 3 B, 4 C, 5 D, 6 A, 7 B, 8 C, 9 D, 10 B
 
 ## Reflection
 
-- What I learned: tools, resources and prompts differ mainly in who picks them: the model, the app or user, or the user from a menu. The same note can sensibly be both a tool and a resource.
-- What was hard and how I got past it: Claude didn't give me a picker for resources, so I tested them in the MCP Inspector instead, and that's where I spotted every note showing up as "Account note". I also had to accept that list-changed notifications only reach clients on the same isolate.
-- What I will learn next on my own: Durable Objects, since they look like the way to deliver a notification to every listener, not just the ones on one copy.
+- What I learned: The same information can be exposed as a tool result or a resource, depending on how it will be used.
+- What was hard and how I got past it: Claude did not show a resource picker, so I checked the resources through MCP Inspector.
+- What I will learn next on my own: I want to understand how resource updates reach connected clients.

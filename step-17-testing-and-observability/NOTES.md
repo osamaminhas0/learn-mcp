@@ -95,9 +95,23 @@ The misses led to six description changes (one commit, tested and deployed): `ge
 
 Not needed: step 17 is not a milestone (the milestones are steps 4, 8, 10, 15, 18 and 21).
 
+## Audit remediation (2026-12-10)
+
+An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Each fix below has a regression test that failed before the fix and passes after it. The Results above are unchanged: they record what the screenshots showed on the day they were taken.
+
+- **Scopes on protocol methods (A).** `tasks/get` now needs `stockroom:read`; `tasks/update` and `tasks/cancel` need `stockroom:write` and are rate-limited and written to the audit log; listing or reading the company's skills needs `stockroom:read`. Before, these ran with any token. Test: `security.test.ts`, every token kind x every method.
+- **Import batches can't be lost (B).** The producer and the queue consumer now share one limit (500 characters per field, 20 columns). A bad row fails alone with a clear reason, and a batch the consumer can't read marks its rows failed instead of being dropped, so an import never stays "running" forever. Tests: `imports.test.ts` (501-character field, 30 columns, unreadable batch).
+- **Authority at run time (C).** Membership is re-checked before each imported row and before each webhook send, so a user removed mid-run has the rest refused; a demoted member can still import, since members may create orders. Tests: `imports.test.ts` and `events.test.ts`.
+- **`submit_draft` can't create two orders (D).** The order reference is fixed in the draft before the database commit, so a retry after a crash between the commit and the Durable Object cleanup returns the same order. Tests: `user-state.test.ts` (crash after the commit, concurrent retries, a changed draft).
+- **Cancellation is the database's decision (E).** Save and cancel take the same advisory lock, so a report is never both cancelled and saved; a cancelled run reads and saves nothing more, and a failed Workflow `terminate()` is logged instead of ignored. Tests: `tasks.test.ts` (4 race cases).
+- **Reports total customers by ID (F).** Two customers with the same name stay separate, and a renamed customer is counted once. Tests: `reports.test.ts`.
+- **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
+
+After the fixes: typecheck passes, the architecture check passes, and **359 tests pass**. Not redeployed yet, so the live Worker still runs the earlier code.
+
 ## Practice
 1 B, 2 C, 3 B, 4 D, 5 A, 6 D, 7 C, 8 A, 9 B, 10 D
 ## Reflection
-1- learnt how we test and do evaluation and monitor them.
-2- nothing was quite tough
-3- can do more practice on other projects.
+1- Tests check behavior, evals check tool selection, and traces help explain what happened inside a request.
+2- Nothing felt especially difficult, but the review showed me that passing tests can still miss important scenarios.
+3- I want to practise writing failure tests that challenge my assumptions.

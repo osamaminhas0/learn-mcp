@@ -74,11 +74,19 @@ Connect `https://learn-mcp-step-09.osama-minhas333.workers.dev/mcp` as a custom 
 - **Claude** (`claude.png` to `claude-3.png`, signed in as user 1, after the fix below): asked "I want to place an order for Hassan Stores, 3 bags of Basmati Rice", Claude called `find_products`, then `list_orders` and `open_order_form` on step 9. Both widgets rendered in the chat: the orders table (Hassan Stores' 11 orders, PKR 401,550, 5 shown, with **Load more**) and the order form, filled in with Basmati Rice 5kg and quantity 3, with an estimated total of PKR 8,070. The customer was left as "Choose a customer…", so the user picks Hassan Stores before pressing Place order. Nothing was saved.
 - **Found while testing:** the first `open_order_form` call left the form empty. The model passed "Basmati Rice" while the catalog name is "Basmati Rice 5kg", and it passed no customer email. The tool then dropped the unmatched line as designed, and a second call with the exact names worked. **Fixed:** `open_order_form` now also takes a `customer` name, and matches a partial product or customer name when exactly one entry of the company's own list contains it ("Basmati Rice" becomes "Basmati Rice 5kg"). A name that fits two entries, a name of under 3 letters, or a longer name such as "Brown Rice" for "Rice" is left for the user to pick. Matching only picks from the caller's own lists, and the data matrix checks that another company's customer name matches nothing and is never echoed back. The orders dated after today (9 to 28 December 2026) come from the step 5 sample data, not from this step.
 
+## Audit remediation (2026-12-10)
+
+An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Each fix below has a regression test that failed before the fix and passes after it. The Results above are unchanged: they record what the screenshots showed on the day they were taken.
+
+- **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
+
+After the fixes: typecheck passes, and **145 tests pass**. Not redeployed yet, so the live Worker still runs the earlier code.
+
 ## Practice
 1 A, 2 B, 3 C, 4 D, 5 A, 6 B, 7 D, 8 C, 9 B, 10 C
 
 ## Reflection
 
-- What I learned: how to generate UI for MCP apps
-- What was hard and how I got past it: everything is new for me
-- What I will learn next on my own: n/a
+- What I learned: MCP tools can return interactive widgets as well as text.
+- What was hard and how I got past it: The order form missed shortened product names. Matching an unambiguous partial name made it easier to use.
+- What I will learn next on my own: I want to test widget loading, errors and interactions more thoroughly.
