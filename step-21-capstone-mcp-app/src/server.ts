@@ -210,7 +210,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Show stock on hand",
       description:
-        "Shows how much of each product the company has, its reorder point and whether it is low (below the reorder point), lowest first. Use it when the user asks what is in stock, what is running low, or needs a product's SKU. Filter with search (part of a SKU or name) or low_only.",
+        "Shows how much of each product the company has, its reorder point and whether it is low (below the reorder point), lowest first. Use it when the user asks what is in stock, what is running low, or needs a product's SKU. Call it again for each such question, even if an earlier answer is in the chat: stock changes between calls. Filter with search (part of a SKU or name) or low_only.",
       inputSchema: z.object({
         search: z.string().trim().min(1).max(60).optional().describe("Part of a SKU or product name, e.g. 'rice'."),
         low_only: z.boolean().default(false).describe("Only products below their reorder point."),
@@ -237,7 +237,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "List suppliers",
       description:
-        "Lists the company's suppliers with their email, usual delivery time in days and the products each sells at its current price. Use it before creating a purchase order, to pick the supplier that sells a product.",
+        "Lists the company's suppliers with their email, usual delivery time in days and the products each sells at its current price. Use it when the user asks who sells a product or at what price, or when an order's supplier is not named.",
       inputSchema: z.object({}),
       outputSchema: z.object({ suppliers: z.array(supplierSchema) }),
       annotations: { readOnlyHint: true, openWorldHint: false },
@@ -260,7 +260,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Record a stock adjustment or count",
       description:
-        "Records a change in stock that isn't a delivery. kind 'count': quantity is what was counted on the shelf, and the difference from the stock on hand is recorded (a matching count records nothing). kind 'adjustment': quantity is the change itself, e.g. -2 for two broken bottles. A reason is required. Stock can't go below zero. Deliveries are recorded with confirm_delivery, not here.",
+        "Records a change in stock that isn't a delivery. kind 'count': quantity is what was counted on the shelf, and the difference from the stock on hand is recorded (a matching count records nothing). kind 'adjustment': quantity is the change itself, e.g. -2 for two broken bottles. A reason is required. Stock can't go below zero. For a count, call it directly with what was counted: the server works out the difference, so there is no need to read the stock first. For more than one product at once (a pasted list or CSV), use import_csv instead of one call per row. Deliveries are recorded with confirm_delivery, not here.",
       inputSchema: z.object({
         sku: skuArg,
         kind: z.enum(["count", "adjustment"]).describe("count: quantity is the shelf count. adjustment: quantity is the change (+ or -)."),
@@ -289,7 +289,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Import a stock count or a price list (CSV)",
       description:
-        "Imports up to 500 rows in the background. kind 'stock_count': header sku,counted, one product per row with the quantity counted on the shelf; the difference from stock on hand is recorded as a count. kind 'price_list' (managers only): header sku,unit_price, plus supplier (a name or email from list_suppliers); each price becomes that supplier's current price. Bad rows are skipped with a reason and the rest still import. It returns an import ID at once: call get_import_status with it to see progress and each failed row's reason. Calling it twice imports twice.",
+        "Imports up to 500 rows in the background. Use it whenever the user pastes or uploads a shelf count or a price list with several rows, even a short one. kind 'stock_count': header sku,counted, one product per row with the quantity counted on the shelf; the difference from stock on hand is recorded as a count. kind 'price_list' (managers only): header sku,unit_price, plus supplier (its name or email, as the user gave it; no need to look it up first); each price becomes that supplier's current price. Bad rows are skipped with a reason and the rest still import. It returns an import ID at once: call get_import_status with it to see progress and each failed row's reason. Calling it twice imports twice.",
       inputSchema: z.object({
         kind: z.enum(IMPORT_KINDS).describe("stock_count or price_list."),
         csv: z.string().min(1).max(MAX_CSV_CHARS).describe("The CSV text, header line first."),
@@ -345,7 +345,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
         "Searches the suppliers' terms (minimum orders, delivery days, payment, returns, damaged goods, discounts) by MEANING and returns up to three matching rules, each with its supplier, document and rule number. Use it whenever the user asks what a supplier allows or charges. Answer ONLY from the passages returned and cite each as '<supplier>, <document> rule <line>'. If abstained is true, the stored terms don't cover the question: say so, and suggest asking the supplier. Never guess a term.",
       inputSchema: z.object({
         question: z.string().trim().min(3).max(500).describe("The user's question in their own words."),
-        supplier: z.string().trim().min(1).max(200).optional().describe("Only this supplier's terms (a name or email from list_suppliers). Leave out to search all."),
+        supplier: z.string().trim().min(1).max(200).optional().describe("Only this supplier's terms (its name or email, as the user gave it). Leave out to search all."),
       }),
       outputSchema: termsSearchSchema,
       annotations: { readOnlyHint: true, openWorldHint: false },
@@ -371,7 +371,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
       description:
         "Saves a supplier's terms so search_supplier_terms can find them, or replaces a document with the same document_id. Write the terms as numbered rules, one per line ('1. ...', '2. ...'); each rule becomes one searchable passage. Replacing keeps the old version, but searches use only the newest. Only managers may use it. The server itself asks the user to confirm before anything changes, so call it as soon as the user asks and don't ask for a separate confirmation in chat first.",
       inputSchema: z.object({
-        supplier: z.string().trim().min(1).max(200).describe("The supplier's name or email from list_suppliers."),
+        supplier: z.string().trim().min(1).max(200).describe("The supplier's name or email, as the user gave it."),
         document_id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/).describe("A short id in lower-case letters, digits and dashes, e.g. 'karachi-grains-terms'. The same id replaces that document."),
         title: z.string().trim().min(1).max(200),
         content: z.string().min(1).max(20000).describe("The rules, numbered one per line. At most 50 rules."),
@@ -472,9 +472,9 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Create a purchase order",
       description:
-        "Creates a purchase order to one supplier, at each product's current price from that supplier, waiting for a manager's approval (pending_approval). Nothing is sent to the supplier until a manager approves it. Use list_suppliers first to pick a supplier that sells every product. Calling it again with the same supplier and lines on the same day returns the order already made (already_created) instead of a second one.",
+        "Creates a purchase order to one supplier, at each product's current price from that supplier, waiting for a manager's approval (pending_approval). Nothing is sent to the supplier until a manager approves it. supplier is a name or email: when the user names the supplier, call this directly; it refuses a supplier that doesn't sell a product, saying which. Use list_suppliers first only when the user hasn't said who to order from. Calling it again with the same supplier and lines on the same day returns the order already made (already_created) instead of a second one.",
       inputSchema: z.object({
-        supplier: z.string().trim().min(1).max(200).describe("The supplier's name or email, as list_suppliers shows it."),
+        supplier: z.string().trim().min(1).max(200).describe("The supplier's name or email, as the user gave it (it is matched without regard to case)."),
         lines: z
           .array(z.object({ sku: skuArg, quantity: z.number().int().min(1).max(100000) }))
           .min(1)
@@ -553,7 +553,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Approve a purchase order (managers only)",
       description:
-        "Approves a purchase order that is pending_approval. About a minute later the server sends it to the supplier (status sent), after checking the approver is still a manager; cancelling within that minute stops it. Its due date starts now (plus the supplier's delivery days), and the server records a reminder if the delivery is late. Only managers may use it. Approving an order that is already approved changes nothing, but restarts the sending if it had not started.",
+        "Approves a purchase order that is pending_approval. About a minute later the server sends it to the supplier (status sent), after checking the approver is still a manager; cancelling within that minute stops it. Its due date starts now (plus the supplier's delivery days), and the server records a reminder if the delivery is late. Only managers may use it. It returns the whole order, so there is no need to get_purchase_order first; when the user describes the order instead of giving its reference, find it with list_purchase_orders (status pending_approval). Approving an order that is already approved changes nothing, but restarts the sending if it had not started.",
       inputSchema: z.object({ ref: poRefArg }),
       outputSchema: z.object({ po: purchaseOrderSchema, changed: z.boolean() }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
@@ -590,7 +590,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Cancel a purchase order (managers only)",
       description:
-        "Cancels a purchase order that has not been received yet. It can't be undone: to order again, create a new purchase order. Only managers may use it. The server itself asks the user to confirm before anything changes, so call it as soon as the user asks and don't ask for a separate confirmation in chat first.",
+        "Cancels a purchase order that has not been received yet. It can't be undone: to order again, create a new purchase order. When the user describes the order ('the oil order') instead of giving its reference, find it with list_purchase_orders first. Only managers may use it. The server itself asks the user to confirm before anything changes, so call it as soon as the user asks and don't ask for a separate confirmation in chat first.",
       inputSchema: z.object({
         ref: poRefArg,
         reason: z.string().trim().max(500).optional().describe("Why it is cancelled, kept with the order's history."),
@@ -625,7 +625,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Confirm a delivery (managers only)",
       description:
-        "Records that a purchase order already sent to the supplier was delivered in full (an order that is only approved has not been sent yet, and is refused): every line is added to the stock and the order becomes received. Only managers may use it. Confirming the same delivery twice adds nothing the second time. Partial deliveries are not supported: record a difference afterwards with record_stock_movement.",
+        "Use it as soon as the user says an order's goods arrived: call it even if you think the order may not be sent yet, because the server checks and explains. Records that a purchase order already sent to the supplier was delivered in full (an order that is only approved has not been sent yet, and is refused): every line is added to the stock and the order becomes received. When the user describes the order instead of giving its reference, find it with list_purchase_orders first. Only managers may use it. Confirming the same delivery twice adds nothing the second time. Partial deliveries are not supported: record a difference afterwards with record_stock_movement.",
       inputSchema: z.object({ ref: poRefArg }),
       outputSchema: z.object({ po: purchaseOrderSchema, changed: z.boolean() }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },

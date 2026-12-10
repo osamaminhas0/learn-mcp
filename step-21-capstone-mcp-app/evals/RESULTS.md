@@ -39,3 +39,19 @@ _Filled from the audit log, not from memory._
 **Rerun of Claude's three misses** (2026-12-10, 18:59 to 19:00 UTC, same server, no description changed): S06 and M03 now pass, S04 still starts with the wrong tool (it was run in a new chat, so `show_stock` was the model's own first call). Since nothing was fixed between the runs, this shows how much the model's choice varies from run to run, not an improvement. The score of record stays the first pass.
 
 **Totals:** Claude 22/25 (staff 10/12, manager 12/13); the rerun of its misses gave 2 of 3, ChatGPT 18/25 (staff 9/12, manager 9/13). ChatGPT is below the 80 percent baseline, so the release gate would block until the misses are fixed in the tool descriptions and run again. Record them for the release gate with `npm run release:gate -- --record claude=N/25 chatgpt=N/25`.
+
+## Fixes after the first pass (2026-12-11)
+
+The misses were traced to the tool descriptions, and two of them to our own wording: `create_purchase_order` said "Use list_suppliers first" (S07) and `import_csv` asked for a supplier "from list_suppliers" (M07). Changed in `src/server.ts`, with no change to what any tool does:
+
+| Miss | Change |
+| --- | --- |
+| S02 (no call), S01 | `show_stock`: call it again for each stock question, since stock changes between calls |
+| S04 (`show_stock` before the count) | `record_stock_movement`: for a count, call it directly; the server works out the difference |
+| S09 (one call per row) | `record_stock_movement` and `import_csv`: several rows go to `import_csv`, even a short list |
+| S07, M07 (`list_suppliers` first) | `create_purchase_order`, `import_csv` and the supplier arguments: the supplier is matched by the name the user gave; `list_suppliers` only when none is named |
+| M03 (`get_purchase_order` first) | `approve_purchase_order`: it returns the whole order; find a described order with `list_purchase_orders` |
+| M05 (no call) | `confirm_delivery`: call it as soon as the user says goods arrived; the server checks whether the order was sent |
+| M06 (no call) | `cancel_purchase_order`, `confirm_delivery`: find a described order with `list_purchase_orders` first |
+
+195 tests pass. Production and staging were redeployed, and the staging isolation check passes. The tools changed, so the first pass no longer describes what the server serves. Both clients run all 25 prompts again, and that pass becomes the score of record.

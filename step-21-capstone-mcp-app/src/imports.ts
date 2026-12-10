@@ -157,7 +157,7 @@ export async function startImport(ctx: StartCtx, input: { kind: ImportKind; csv:
   if (IMPORT_ROLE[input.kind] === "manager" && ctx.role !== "manager") {
     throw new ToolProblem("Only a manager can import a supplier's price list. A stock count can be imported by anyone.");
   }
-  if (input.kind === "price_list" && !input.supplier) throw new ToolProblem("A price list needs the supplier: pass supplier (a name or email from list_suppliers).");
+  if (input.kind === "price_list" && !input.supplier) throw new ToolProblem("A price list needs the supplier: pass supplier (its name or email; list_suppliers shows them).");
   if (input.kind === "stock_count" && input.supplier) throw new ToolProblem("A stock count has no supplier: leave supplier out.");
   const rows = prepareImport(input.kind, input.csv);
   const importId = crypto.randomUUID();
