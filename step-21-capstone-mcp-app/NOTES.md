@@ -246,10 +246,10 @@ The app shows stock tables, reorder forms, purchase-order cards, and a dashboard
 Each company has separate data, with different permissions for staff and managers.
 I also added CSV imports, a purchase-order approval workflow, and supplier-terms search.
 
+## Practice 
+1 B, 2 C, 3 A, 4 D, 5 A, 6 B, 7 C, 8 D, 9 D, 10 A
+
 ## Reflection
 I learned that a product becomes valuable when it solves a clear customer problem.
 Choosing which features to include was difficult; focusing on the client’s needs helped me decide.
 Next, I want to learn more about pricing and using customer feedback to improve my products.
-
-## Practice 
-1 B, 2 C, 3 A, 4 D, 5 A, 6 B, 7 C, 8 D, 9 D, 10 A

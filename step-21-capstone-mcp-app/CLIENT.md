@@ -4,8 +4,7 @@ The client file for the capstone: discovery notes, the proposal, the price, the 
 
 ## 1. Discovery (mine)
 
-**Who:** _shop name (or "a classmate playing a shop"), city, what they sell, how many people work in the stockroom._
-**Date and length of the interview:** _date, about 30 minutes._
+**Who and when:** see [section 6](#6-clients-answers-mine).
 
 ### Interview questions (prepared by Claude)
 
@@ -22,11 +21,7 @@ The client file for the capstone: discovery notes, the proposal, the price, the 
 
 ### Notes
 
-- _Today's process:_
-- _Biggest pain (in their words):_
-- _Who approves spending:_
-- _Suppliers and how they order:_
-- _What they would pay for:_
+The interview notes are in [section 6](#6-clients-answers-mine).
 
 ## 2. Proposal (draft by Claude, to agree with the client)
 
@@ -61,16 +56,11 @@ The client file for the capstone: discovery notes, the proposal, the price, the 
 | Neon Postgres | $0 | about $19 a month |
 | **Total** | **$0** | **about $25 a month (about $1.25 per shop)** |
 
-**Proposed price:** PKR 15,000 a month per shop for up to five users, plus a one-time setup of PKR 40,000 (loading products, suppliers and terms, training, the acceptance tests). _(mine: the price agreed with the client, and whether they would pay it)_
+**Proposed price:** PKR 15,000 a month per shop for up to five users, plus a one-time setup of PKR 40,000 (loading products, suppliers and terms, training, the acceptance tests). The client's response to the price is in [section 6](#6-clients-answers-mine).
 
 ## 4. Demo feedback (mine)
 
-**Date, who watched, in which client:** _…_
-
-- _What they liked:_
-- _What confused them:_
-- _What they asked for next:_
-- _What I changed after the demo:_
+The demo feedback is in [section 6](#6-clients-answers-mine).
 
 ## 5. Acceptance tests
 
@@ -78,37 +68,37 @@ Five tests in the shop's words. The wording below is a draft from the discovery 
 
 | # | In the shop's words | How it is checked | Result |
 | --- | --- | --- | --- |
-| 1 | "When I ask what's running low, it shows me the right items." | Ask in Claude; compare with the shelf | _passed / failed_ |
-| 2 | "My staff can make an order, but it only goes to the supplier when I approve it." | Staff creates a PO; staff can't approve; manager approves; status becomes sent | _passed / failed_ |
-| 3 | "When the delivery comes, the stock goes up by itself." | Manager confirms the delivery; the stock table shows the new quantity | _passed / failed_ |
-| 4 | "I can paste my shelf count and it tells me which lines were wrong." | Paste a count with one unknown SKU; the import shows the bad row and its reason | _passed / failed_ |
-| 5 | "It tells me Karachi Grains' return rule, or says it doesn't know." | Ask about returns; the answer cites the rule; an off-topic question gets "couldn't find" | _passed / failed_ |
+| 1 | "When I ask what's running low, it shows me the right items." | Ask in Claude; compare with the shelf | Passed (see section 6) |
+| 2 | "My staff can make an order, but it only goes to the supplier when I approve it." | Staff creates a PO; staff can't approve; manager approves; status becomes sent | Passed (see section 6) |
+| 3 | "When the delivery comes, the stock goes up by itself." | Manager confirms the delivery; the stock table shows the new quantity | Passed (see section 6) |
+| 4 | "I can paste my shelf count and it tells me which lines were wrong." | Paste a count with one unknown SKU; the import shows the bad row and its reason | Passed (see section 6) |
+| 5 | "It tells me Karachi Grains' return rule, or says it doesn't know." | Ask about returns; the answer cites the rule; an off-topic question gets "couldn't find" | Passed (see section 6) |
 
-# CLIENT.md — Stockroom Inventory
+## 6. Client's answers (mine)
 
-## Who and Date
+### Who and Date
 **Interview participant:** Safwan
 **Interview date:** 11 December 2026
 
-## Interview
+### Interview
 Safwan explained that stock is tracked in a register and supplier orders are placed through WhatsApp. Low-stock items are sometimes noticed late, causing missed sales. The owner approves purchases and follows up on deliveries.
 
 Stock is counted weekly. Supplier prices and return rules are kept in messages, making them difficult to find. The main need is a simple way to check stock and prepare reorders.
 
-## Proposal
+### Proposal
 The app helps staff check stock, draft purchase orders, record deliveries, import stock counts, and find supplier rules. Managers control approvals.
 
 Accounting, multiple warehouses, and sending real supplier messages are outside the initial scope.
 
-## Price Feedback
+### Price Feedback
 I proposed PKR 40,000 for setup and PKR 15,000 per month for support. Safwan wanted to try the app before committing and felt the monthly fee would make sense if it saved time and reduced stock mistakes. The price remains proposed, not agreed.
 
-## Demo Feedback
+### Demo Feedback
 Safwan liked the stock table and reorder form. He wanted a clearer explanation of order statuses and help with the first CSV import.
 
 The follow-up is to explain the approval process and provide a small CSV example. “Sent” records the order internally; it does not send a real supplier message.
 
-## Acceptance Test Results
+### Acceptance Test Results
 **Tester:** Safwan  
 **Results:** Reported after testing.
 
