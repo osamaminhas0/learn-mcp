@@ -51,9 +51,12 @@ rewrites, no production deploys, no secrets in commits.
 - **Practice answers and reflections** are the user's own work. Step 16's reflection
   still says fixes are pending (they are done), and step 20's is short; only the user
   may change them.
-- **Old `step-NN-done` tags** point at pre-audit code; `step-NN-done-v2` tags exist for
-  the fixed code. Moving the old tags would be a force-push of tags, which the user
-  ruled out. Stray tags `step-08-donee` (origin) and `step-11-done,` (local) also stay.
+- **Old `step-NN-done` tags** pointed at pre-audit code overnight, because moving them
+  needs a force-push, which the user had ruled out. In the morning the user asked in
+  words to move them, so `step-01-done` to `step-20-done` were re-tagged on `7c5d5b7`
+  (the same commit as `step-21-done`) and pushed as tags only. Each tag's message
+  records where it first pointed, and those commits are all in main's history.
+  Stray tags `step-08-donee` (origin) and `step-11-done,` (local) still stay.
 - **Wrangler, not the `cf` CLI:** AGENTS.md now prefers `cf`, but converting 21 working,
   graded steps the night before submission was judged riskier than the mark it might
   earn.

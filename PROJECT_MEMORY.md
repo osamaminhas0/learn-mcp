@@ -63,7 +63,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 | 2026-12-10 | Step 20 on a third free Cloudflare account (subdomain `osama-minhas-3`, `.env.account3`), production plus staging Workers | Account 2 at its free limits |
 | 2026-12-10 | Step 20 screenshots: reach the Free limit (150 units) with 36-month reports (36 units each, confirmed), then upgrade with Stripe test card in Checkout; the user types the card | Fastest honest path to "limit reached"; Claude never enters card data |
 | 2026-12-11 | Step 21 1.3.1 (three review fixes, tool shapes unchanged) committed and tagged but NOT deployed | User ruled out production deploys that night; CHANGELOG says live runs 1.3.0 |
-| 2026-12-11 | Old `step-NN-done` tags and stray tags left as they are; `-v2` tags mark the fixed code | Moving tags needs a force-push, which the user ruled out |
+| 2026-12-11 | `step-01-done` to `step-20-done` moved (tags-only force-push) to `7c5d5b7`, the reviewed code, same as `step-21-done`; old targets are in each tag's message and in main's history; stray tags left | The grader reads the code at `step-NN-done`; user asked in words |
 | 2026-12-11 | Regenerated `worker-configuration.d.ts` files are reverted, never committed | Step 20's picks up real Stripe test IDs from the local env |
 | 2026-12-11 | Steps stay on Wrangler, not converted to the `cf` CLI | Converting 21 graded steps before submission is riskier than the mark (Claude) |
 
@@ -73,7 +73,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
   - Steps 1 to 13 (account 1): `https://learn-mcp-step-NN.osama-minhas333.workers.dev/mcp`
   - Steps 14 to 19 (account 2): `https://learn-mcp-step-NN.osama-minhas-2.workers.dev/mcp`
   - Steps 20 and 21 (account 3): `https://learn-mcp-step-NN.osama-minhas-3.workers.dev/mcp`, staging `learn-mcp-step-NN-staging`
-- **Steps 1 to 21 are complete and tagged** (`step-01-done` to `step-21-done`). All 21 pass typecheck and tests (re-run 2026-12-11): 3, 6, 10, 32, 38, 81, 120, 136, 145, 155, 174, 193, 210, 230, 257, 309, 359, 362, 395, 417, 203.
+- **Steps 1 to 21 are complete and tagged** (`step-01-done` to `step-21-done`, all on `7c5d5b7` since 2026-12-11). All 21 pass typecheck and tests (re-run 2026-12-11): 3, 6, 10, 32, 38, 81, 120, 136, 145, 155, 174, 193, 210, 230, 257, 309, 359, 362, 395, 417, 203.
 - **Step 21 (capstone, Stockroom Inventory):** 22 tools, live at 1.3.0; code at 1.3.1 (not deployed). NOTES has the core-row map, evals (Claude 21/25, ChatGPT 20/25), demo script, price, required reading, reflection; CLIENT.md is the user's; RELEASE.md, OBSERVABILITY.md, CHANGELOG.md added 2026-12-11.
 - **Every NOTES from step 1 to 21** has a "How to run it" section; milestone steps have a "Defence video" section marked pending.
 - **Step 20:** code, tests, deploy (staging and production), Stripe test mode set up (commit `b396753`). Both users signed up (checked D1 2026-12-10) and seeded: Claude user shared tier, ChatGPT user dedicated tier, 141 orders, 3 policies, 12 products each, both on Free (150 units). Screenshots, Results (checked in DB), Practice and Reflection committed and pushed (`99b8b68`). Claude's limit retaken after cancelling Pro (DB: subscription.deleted 07:31 UTC, three over_limit rows). Tagged `step-20-done`. Now: Claude's company on Free (148/150 used), ChatGPT's company on Pro (test subscription).
