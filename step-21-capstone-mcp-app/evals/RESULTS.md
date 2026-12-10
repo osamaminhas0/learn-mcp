@@ -40,7 +40,7 @@ _Filled from the audit log, not from memory._
 
 **Totals:** Claude 22/25 (staff 10/12, manager 12/13); the rerun of its misses gave 2 of 3, ChatGPT 18/25 (staff 9/12, manager 9/13). ChatGPT is below the 80 percent baseline, so the release gate would block until the misses are fixed in the tool descriptions and run again. Record them for the release gate with `npm run release:gate -- --record claude=N/25 chatgpt=N/25`.
 
-## Fixes after the first pass (2026-12-11)
+## Fixes after the first pass (2026-12-10, deployed 19:14 UTC)
 
 The misses were traced to the tool descriptions, and two of them to our own wording: `create_purchase_order` said "Use list_suppliers first" (S07) and `import_csv` asked for a supplier "from list_suppliers" (M07). Changed in `src/server.ts`, with no change to what any tool does:
 

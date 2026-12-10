@@ -13,9 +13,12 @@ and the eval gate compare versions, and a restart would make an older build look
 
 ## 1.3.1 (2026-12-11), fixes from a code review
 
-**Not deployed yet:** this patch is in the code at `step-21-done`; the live staging and
-production Workers still run 1.3.0 until it goes out through the release path in
-[RELEASE.md](RELEASE.md).
+**Released 2026-12-10, 21:30 UTC (2026-12-11 in Pakistan)** through the release path in
+[RELEASE.md](RELEASE.md), by hand: architecture check, typecheck and 203 tests passed;
+staging (Worker version `b9be7400`) passed the cross-tenant check 16 of 16 and the eval
+gate (same `tools/list` fingerprint as the recorded pass); then production (Worker
+version `0d3e64f6`), whose `/mcp` answers 401 without a token with
+`X-Stockroom-Release: 1.3.1`. No D1 or Neon migration.
 
 A patch: no tool, argument, field or description changed, so `tools/list` (and the
 eval gate's fingerprint) is the same as 1.3.0's. Each fix has a regression test.

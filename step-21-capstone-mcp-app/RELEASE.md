@@ -54,8 +54,9 @@ names it. By hand: `npm run db:d1:staging && npm run deploy:staging`.
 two brand-new users in two companies, and B must see none of A's settings, members,
 audit entries, import, purchase orders or stock, a replayed confirmation token must be
 refused, production must refuse a staging token, and both must refuse no token. Any
-FAIL blocks the release. Last run 2026-12-10: 16 of 16 PASS; with `--self-test` (B is
-secretly A) 6 checks FAIL, as they must, so the check can see a leak.
+FAIL blocks the release. Last run 2026-12-10 at about 21:30 UTC, on 1.3.1: 16 of 16 PASS. On
+2026-12-10, with `--self-test` (B is secretly A), 6 checks FAILED, as they must, so the
+check can see a leak.
 
 ## 5. Eval gate (CI)
 
@@ -117,7 +118,9 @@ step 18 (2026-12-09: canary at 10 percent, 100 percent, rollback in about 6 seco
 roll forward), recorded in
 [step 18's RELEASE.md](../step-18-deploy-and-test/RELEASE.md#practice-rollback-2026-12-09-release-110).
 The deployments behind this step are listed by `npx wrangler deployments list` (staging:
-1.3.0 first deployed 2026-12-10 13:13 UTC, the eval fixes at 19:14 UTC).
+1.3.0 first deployed 2026-12-10 13:13 UTC, the eval fixes at 19:14 UTC; 1.3.1 to staging
+and then production at about 21:30 UTC the same day, Worker versions `b9be7400` and
+`0d3e64f6`, see [CHANGELOG.md](CHANGELOG.md)).
 
 ## 8. Watch it (the first hour)
 
