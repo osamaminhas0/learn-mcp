@@ -122,6 +122,20 @@ Both users signed up first (checked in D1: `osama.minhas333@gmail.com` in "Osama
 - "Can we return damaged cartons to Karachi Grains?" → cited rule
 - "What do we have in stock?" → stock table
 
+## Results in Claude and ChatGPT (2026-12-10)
+
+Each screenshot was checked, then confirmed in the production audit log (company, tool, outcome; times in UTC).
+
+| Client, user | Screens shown | Audit log (that company only) |
+| --- | --- | --- |
+| **Claude**, `osama.minhas333@gmail.com` (Osama Minhas's company): `claude.png` to `claude-6.png` | KPI dashboard (stock value PKR 152,680, 4 of 10 below reorder point, nothing waiting or late), stock table with the 4 low items and the "Reorder" action, reorder form (all four from Karachi Grains, estimated PKR 105,550), and a supplier-terms answer quoting Karachi Grains rule 5 with its document and rule number | 13:21:20 `show_inventory_dashboard` ok, 13:21:23 `show_stock` ok, 13:21:55 `open_reorder_form` ok, 13:22:10 `list_purchase_orders` ok, 13:22:58 `search_supplier_terms` ok |
+| **ChatGPT**, `armanbusinesses9@gmail.com` (Arman Businesses's company): `chatgpt.png` to `chatgpt-9.png` | Stock table (all 10 products, 4 low), reorder form (same suggestions), KPI dashboard | 13:24:28 `show_stock` ok, 13:24:45 `open_reorder_form` ok, 13:24:53 `show_inventory_dashboard` ok |
+
+- Stock value checked by hand from the seed: 7×1,200 + 9×5,600 + 12×600 + 3×2,850 + 80×165 + 15×1,350 + 9×320 + 60×450 + 22×520 + 48×70 = PKR 152,680, as both clients show.
+- **The search abstained honestly where it should:** the terms speak of damaged *bags*, not cartons, and Claude said so instead of inventing a carton rule.
+- **"Approve that order" found nothing to approve:** the reorder form's Create button had not been pressed, so no purchase order existed (0 in both companies). Claude checked with `list_purchase_orders` and asked, rather than approving something that didn't exist. The PO card and the approval Workflow are shown by the tests (`test/po-workflow.test.ts`), not by these screenshots.
+- **Tenant isolation:** each user's calls appear only in their own company's audit log, and each sees only their own seeded stock. The staging cross-tenant check (16 of 16) is above.
+
 ## Architecture
 
 ```mermaid
