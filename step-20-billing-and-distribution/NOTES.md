@@ -85,16 +85,19 @@ rows in each company's own database; times UTC).
 | ChatGPT | `chatgpt-2.png` | The model's summary: 150/150 used, resets 1 January 2027 | as above |
 | ChatGPT | `chatgpt-3.png`, `chatgpt-4.png` | After the test-mode Checkout: `get_my_plan` widget on **Pro**, 150 used, 2,850 left of 3,000, $19, reset 2027-01-01 | Checkout session recorded 07:22:14; `checkout.session.completed` applied once; plan change to `pro`, active, with a real test subscription, event time 07:22:58 |
 | Claude | `claude-2.png` | After the test-mode Checkout: `get_my_plan` widget on **Pro**, 93 used, 2,907 left of 3,000, reset 2027-01-01 | Two Checkout sessions recorded (07:03, 07:04; the first was left unpaid), one `checkout.session.completed` applied, plan change to `pro`, active, event time 07:05:48 |
-| Claude | `claude.png` | Claude declined to run a fifth identical report ("each new run just adds another copy … There are already five") and summarised the five it had run | Five report runs in the audit log; **no `over_limit` row** for this company |
+| Claude | `claude.png` | After the Pro subscription was cancelled in the Stripe portal: a 2023 to 2025 report refused, "148 of the 150 units on your Free plan are used … all three requests were turned down and nothing ran", reset 2027-01-01, with the upgrade, wait and lighter-query options | `customer.subscription.deleted` applied at 07:31:32 (plan change to `free`, `canceled`, same subscription); two reports run after it; three `over_limit` audit rows for `generate_sales_report` at 07:37:37, 07:39:23 and 07:39:29 |
 
 **Tenant isolation:** each company's units were counted separately: ChatGPT's company used
 its 150 and was refused, while Claude's company, the same day, had used 93. Each company's
 Checkout, webhook event and plan change carry only its own `org_id`, and ChatGPT's upgrade
 did not change Claude's company or the other way round.
 
-**What is not shown yet:** the usage limit being reached **in Claude**. Claude's company
-never hit its limit before the upgrade (no `over_limit` row), because Claude chose not to
-repeat the same report. That screenshot is still owed.
+**Order in Claude:** the upgrade (`claude-2.png`) came first. On the first try Claude would
+not repeat an identical report, so the company never reached its limit. The Pro
+subscription was then cancelled in the Stripe portal (opened by `upgrade_plan` for a paying
+company). The webhook moved the company back to Free, which kept its 93 units used, and
+two more reports reached the limit (`claude.png`). This also checks the cancellation path:
+the plan follows Stripe's newest event, and that company's usage counter is not reset.
 
 ## Practice
 1 D, 2 B, 3 A, 4 C, 5 B, 6 A, 7 C, 8 D, 9 D, 10 A

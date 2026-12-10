@@ -1,6 +1,6 @@
 # learn-mcp (my fork of the CCDV-F Bootcamp Part I)
 
-Last updated: 2026-12-10, step 20 results checked and pushed; tag waits for Claude's usage-limit screenshot
+Last updated: 2026-12-10, step 20 complete, tagged and pushed
 
 **Start here in a new account:** `HANDOFF.md` (what the user does), then this file, then `journal/2026-12-09-handoff-steps-01-to-16.md`.
 
@@ -67,8 +67,8 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
   - Steps 1 to 13 (account 1): `https://learn-mcp-step-NN.osama-minhas333.workers.dev/mcp`
   - Steps 14 to 19 (account 2): `https://learn-mcp-step-NN.osama-minhas-2.workers.dev/mcp`
   - Step 20 (account 3): `https://learn-mcp-step-20.osama-minhas-3.workers.dev/mcp`, staging `learn-mcp-step-20-staging`
-- **Steps 1 to 19 are complete and tagged** (`step-01-done` to `step-19-done`). Test counts: step 16: 283, 18: 335, 19: 369, 20: 391.
-- **Step 20:** code, tests, deploy (staging and production), Stripe test mode set up (commit `b396753`). Both users signed up (checked D1 2026-12-10) and seeded: Claude user shared tier, ChatGPT user dedicated tier, 141 orders, 3 policies, 12 products each, both on Free (150 units). Screenshots, Results (checked in DB), Practice and Reflection committed and pushed (`99b8b68`). Both companies are now on Pro (test subscriptions). Missing: Claude's usage-limit screenshot (no `over_limit` row for that company); `step-20-done` not tagged yet.
+- **Steps 1 to 20 are complete and tagged** (`step-01-done` to `step-20-done`). Test counts: step 16: 283, 18: 335, 19: 369, 20: 391.
+- **Step 20:** code, tests, deploy (staging and production), Stripe test mode set up (commit `b396753`). Both users signed up (checked D1 2026-12-10) and seeded: Claude user shared tier, ChatGPT user dedicated tier, 141 orders, 3 policies, 12 products each, both on Free (150 units). Screenshots, Results (checked in DB), Practice and Reflection committed and pushed (`99b8b68`). Claude's limit retaken after cancelling Pro (DB: subscription.deleted 07:31 UTC, three over_limit rows). Tagged `step-20-done`. Now: Claude's company on Free (148/150 used), ChatGPT's company on Pro (test subscription).
 - **Stray tags:** `step-08-donee` (also on origin) and `step-11-done,` (local only).
 - **Git:** origin is up to date with main as of 2026-12-10 (`99b8b68`, which also pushed the earlier handoff commits); push only when the user asks. `step-01`/`step-02` NOTES.md have uncommitted edits that are the user's; don't commit or revert them unasked.
 - **Secrets on this computer (git-ignored):** `.env.account2`, `.env.account3` at the root; `.dev.vars` and `.env` in the step folders.
@@ -81,16 +81,14 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 
 ## Waiting on (the user)
 
-- Step 20: Claude's usage-limit screenshot (cancel Pro in the Stripe portal via `upgrade_plan`, then two 36-month reports with different ranges), then tag `step-20-done`.
 - Defence videos for steps 4, 8, 10, 15 and 18, at the end.
 - Step 21 capstone decisions after step 20.
 
 ## Next session starts at
 
 1. Check `git status` and this file's state against step 20's NOTES.
-2. When step 20 screenshots arrive: check the right tool and user on screen, confirm in the database (plan row, Stripe subscription, `over_limit` in the audit log), then write NOTES Results.
-3. After the user's Practice and Reflection, commit; tag `step-20-done` and push only when asked.
-4. Then step 21 (capstone).
+2. Remind the user to update the submission form (last step 20, its live URL).
+3. Step 21 (capstone): settle the product (Stockroom Inventory by default) and the two extras with the user, then plan resources.
 
 ## Where to look
 
