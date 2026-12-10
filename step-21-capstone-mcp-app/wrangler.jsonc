@@ -16,7 +16,6 @@
   //
   // Cloudflare account 3 (subdomain osama-minhas-3). Every resource below is this
   // step's own, made new for it; nothing is shared with step 20.
-  // The IDs marked REPLACE are placeholders until the resources are created.
   "name": "learn-mcp-step-21",
   "main": "src/index.ts",
   // The day this step was created, in UTC. No nodejs_compat flag: Node.js
@@ -43,7 +42,7 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "REPLACE-step-21-hyperdrive"
+      "id": "58b23cb567d84807b4e02f9c27b44dd4"
     }
   ],
   // Per-company cache: settings, always under "org:<orgId>:..." keys built by
@@ -114,7 +113,7 @@
         }
       ],
       // Neon project stockroom-inventory, branch staging.
-      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE-step-21-staging-hyperdrive" }],
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "2591871c7f0f4a548ed46777c87726ec" }],
       "kv_namespaces": [{ "binding": "TENANT_KV", "id": "ae755a1f6c7249a5b0a573de350d6fd5" }],
       "vars": {
         "BETTER_AUTH_URL": "https://learn-mcp-step-21-staging.osama-minhas-3.workers.dev",

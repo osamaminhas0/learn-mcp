@@ -1,7 +1,7 @@
 # Step 21: Stockroom Inventory (capstone)
 
-**Live `/mcp` URL:** _not deployed yet_ (will be `https://learn-mcp-step-21.osama-minhas-3.workers.dev/mcp`)
-**Staging:** _not deployed yet_ (will be `learn-mcp-step-21-staging`)
+**Live `/mcp` URL:** https://learn-mcp-step-21.osama-minhas-3.workers.dev/mcp
+**Staging:** https://learn-mcp-step-21-staging.osama-minhas-3.workers.dev/mcp
 
 Stockroom Inventory is Stockroom's next product: an inventory and purchasing app for small distributors and retailers. Staff run the stockroom by asking Claude or ChatGPT, and the right screen appears in the chat. It is a new product, not the sales assistant from steps 1 to 20: it starts from a copy of step 20 (with the 2026-12-10 audit fixes merged in) for the auth, tenant, widget-build, security and test plumbing, and replaces all the sales code.
 
@@ -102,6 +102,14 @@ The pages hold no data and use versioned `ui://stockroom-inventory/v1/...` URIs,
 
 - **Claude:** the code, tests, evals, resources, deploys, SECURITY.md, ARCHITECTURE.md and the technical parts of NOTES.md and CLIENT.md, plus the interview questions for the client.
 - **Me:** the interview with a real shop, the screenshots, the demo and defence videos, the practice questions, the required-reading paragraph and the Reflection.
+
+## Deployed (2026-12-10)
+
+- Production and staging Workers deployed on Cloudflare account 3; `/mcp` answers 401 without a token and the protected-resource metadata answers 200 on both.
+- Neon project `stockroom-inventory` (`calm-union-77114294`, aws-us-east-2): branches `production` and `staging`, migrations 0001 to 0005 applied to each, a separate `app_connector` password per branch (only inside Hyperdrive).
+- Hyperdrive `learn-mcp-step-21` and `learn-mcp-step-21-staging` (query caching off); D1 sign-in databases migrated; KV, queues and DLQs, and the two Workflows created on deploy.
+- Fresh `BETTER_AUTH_SECRET` and `CONFIRM_SECRET` for each environment, never printed or stored in files.
+- **Cross-tenant check on staging** (`npm run check:staging`, 2026-12-10): 16 of 16 PASS (two new users, settings, members, audit log, an import by its real ID, a replayed confirmation token, purchase orders and stock; production refuses a staging token; both refuse no token). With `--self-test` (B secretly A) 6 checks FAIL, as they must, so the checks catch a leak. The first run of the day stopped at sign-in with HTTP 400 seconds after the secrets were set; the run right after passed.
 
 ## Architecture
 
@@ -208,3 +216,9 @@ _My paragraph: which service I would sell first, to whom, and at what price per 
 ## Reflection
 
 _My three lines: what I learned, what was hard and how I got past it, and what I will learn next on my own._
+1- how to add value to my product so it can compete in live market.
+2- deciding which feature add more or not
+3- try to study more so i can make more valuable and competitive products.
+
+## Practice 
+1 B, 2 C, 3 A, 4 D, 5 A, 6 B, 7 C, 8 D, 9 D, 10 A
