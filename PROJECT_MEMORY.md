@@ -1,6 +1,6 @@
 # learn-mcp (my fork of the CCDV-F Bootcamp Part I)
 
-Last updated: 2026-12-10, step 20 seeded on production; waiting for the step 20 screenshots
+Last updated: 2026-12-10, step 20 results checked and pushed; tag waits for Claude's usage-limit screenshot
 
 **Start here in a new account:** `HANDOFF.md` (what the user does), then this file, then `journal/2026-12-09-handoff-steps-01-to-16.md`.
 
@@ -68,9 +68,9 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
   - Steps 14 to 19 (account 2): `https://learn-mcp-step-NN.osama-minhas-2.workers.dev/mcp`
   - Step 20 (account 3): `https://learn-mcp-step-20.osama-minhas-3.workers.dev/mcp`, staging `learn-mcp-step-20-staging`
 - **Steps 1 to 19 are complete and tagged** (`step-01-done` to `step-19-done`). Test counts: step 16: 283, 18: 335, 19: 369, 20: 391.
-- **Step 20:** code, tests, deploy (staging and production), Stripe test mode set up (commit `b396753`). Both users signed up (checked D1 2026-12-10) and seeded: Claude user shared tier, ChatGPT user dedicated tier, 141 orders, 3 policies, 12 products each, both on Free (150 units). Results, Practice, Reflection, screenshots and tag still to do.
+- **Step 20:** code, tests, deploy (staging and production), Stripe test mode set up (commit `b396753`). Both users signed up (checked D1 2026-12-10) and seeded: Claude user shared tier, ChatGPT user dedicated tier, 141 orders, 3 policies, 12 products each, both on Free (150 units). Screenshots, Results (checked in DB), Practice and Reflection committed and pushed (`99b8b68`). Both companies are now on Pro (test subscriptions). Missing: Claude's usage-limit screenshot (no `over_limit` row for that company); `step-20-done` not tagged yet.
 - **Stray tags:** `step-08-donee` (also on origin) and `step-11-done,` (local only).
-- **Git:** main is ahead of origin by local commits; push only when the user asks. `step-01`/`step-02` NOTES.md have uncommitted edits that are the user's; don't commit or revert them unasked.
+- **Git:** origin is up to date with main as of 2026-12-10 (`99b8b68`, which also pushed the earlier handoff commits); push only when the user asks. `step-01`/`step-02` NOTES.md have uncommitted edits that are the user's; don't commit or revert them unasked.
 - **Secrets on this computer (git-ignored):** `.env.account2`, `.env.account3` at the root; `.dev.vars` and `.env` in the step folders.
 - **Local test database:** Docker container `learn-mcp-test-pg` (`npm run test:db`, port 54329).
 
@@ -81,7 +81,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 
 ## Waiting on (the user)
 
-- Step 20 screenshots `claude.png` and `chatgpt.png` (limit reached + get_my_plan after a test upgrade), then Practice and Reflection.
+- Step 20: Claude's usage-limit screenshot (cancel Pro in the Stripe portal via `upgrade_plan`, then two 36-month reports with different ranges), then tag `step-20-done`.
 - Defence videos for steps 4, 8, 10, 15 and 18, at the end.
 - Step 21 capstone decisions after step 20.
 
