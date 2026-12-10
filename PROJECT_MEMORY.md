@@ -73,8 +73,8 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
   - Steps 1 to 13 (account 1): `https://learn-mcp-step-NN.osama-minhas333.workers.dev/mcp`
   - Steps 14 to 19 (account 2): `https://learn-mcp-step-NN.osama-minhas-2.workers.dev/mcp`
   - Steps 20 and 21 (account 3): `https://learn-mcp-step-NN.osama-minhas-3.workers.dev/mcp`, staging `learn-mcp-step-NN-staging`
-- **Steps 1 to 21 are complete and tagged** (`step-01-done` to `step-21-done`, all on `7c5d5b7` since 2026-12-11). All 21 pass typecheck and tests (re-run 2026-12-11): 3, 6, 10, 32, 38, 81, 120, 136, 145, 155, 174, 193, 210, 230, 257, 309, 359, 362, 395, 417, 203.
-- **Step 21 (capstone, Stockroom Inventory):** 22 tools, live at 1.3.1 on staging and production (Worker versions `b9be7400`, `0d3e64f6`). The `step-21-done` tag is still on `7c5d5b7` (same code; its CHANGELOG still says "not deployed"). CLIENT.md's results table (the user's) lists 4 of the 5 acceptance tests; test 5 (supplier return rule) is missing. NOTES has the core-row map, evals (Claude 21/25, ChatGPT 20/25), demo script, price, required reading, reflection; CLIENT.md is the user's; RELEASE.md, OBSERVABILITY.md, CHANGELOG.md added 2026-12-11.
+- **Steps 1 to 21 are complete and tagged** (`step-01-done` to `step-20-done` on `7c5d5b7`; `step-21-done` on `2d75eda`, the 1.3.1 release record, same code). All 21 pass typecheck and tests (re-run 2026-12-11): 3, 6, 10, 32, 38, 81, 120, 136, 145, 155, 174, 193, 210, 230, 257, 309, 359, 362, 395, 417, 203.
+- **Step 21 (capstone, Stockroom Inventory):** 22 tools, live at 1.3.1 on staging and production (Worker versions `b9be7400`, `0d3e64f6`). `step-21-done` moved from `7c5d5b7` to `2d75eda` and force-pushed on 2026-12-11 at the user's request (old target in the tag message). CLIENT.md's results table (the user's) lists 4 of the 5 acceptance tests; test 5 (supplier return rule) is missing. NOTES has the core-row map, evals (Claude 21/25, ChatGPT 20/25), demo script, price, required reading, reflection; CLIENT.md is the user's; RELEASE.md, OBSERVABILITY.md, CHANGELOG.md added 2026-12-11.
 - **Every NOTES from step 1 to 21** has a "How to run it" section; milestone steps have a "Defence video" section marked pending.
 - **Step 20:** code, tests, deploy (staging and production), Stripe test mode set up (commit `b396753`). Both users signed up (checked D1 2026-12-10) and seeded: Claude user shared tier, ChatGPT user dedicated tier, 141 orders, 3 policies, 12 products each, both on Free (150 units). Screenshots, Results (checked in DB), Practice and Reflection committed and pushed (`99b8b68`). Claude's limit retaken after cancelling Pro (DB: subscription.deleted 07:31 UTC, three over_limit rows). Tagged `step-20-done`. Now: Claude's company on Free (148/150 used), ChatGPT's company on Pro (test subscription).
 - **Stray tags:** `step-08-donee` (also on origin) and `step-11-done,` (local only).
@@ -99,8 +99,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 
 1. Check `git status` and `git log origin/main..HEAD`.
 2. When the user sends video links: add them to the NOTES "Defence video" sections (and the step 21 demo link), commit, push.
-3. Remind the user: submission form (step 21 URL), enable Actions.
-4. Only if the user asks: move `step-21-done` to the commit that records the 1.3.1 release, and push.
+3. Remind the user: submission form (step 21 URL) before Sunday 2026-12-13, 11:59 PM PKT; enable Actions.
 
 ## Where to look
 
