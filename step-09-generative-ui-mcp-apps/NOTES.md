@@ -38,8 +38,7 @@ How it fits together:
 
 The pages are bigger than their own code because `ext-apps` validates every host message with Zod, and the bundle carries both React and Zod. Production mode didn't change this, because almost all of the size is those two libraries. It is fetched once per page and then cached, and the tool results themselves stay small. `test/widgets.test.ts` fails the build if a page goes over 600 KB, so a heavy new dependency is caught. A smaller bundle (Preact, or the plain `App` class without React) would be the next step if a host ever sets a size limit.
 
-## Tests (141 passing)
-
+## Tests (141 passing when built; 145 after the 2026-12-10 audit fixes, run again 2026-12-11)
 - `test/widgets.test.ts`: every widget tool links to its page in both the current `ui.resourceUri` key and the older flat key; every page is served with the MCP Apps MIME type, has no external script or stylesheet (the iframe sandbox would block them), and stays under the size limit; the text fallback works; `open_order_form` offers only the company's own customers and products, saves nothing, and filters its prefill; the order the form places still goes through `create_order`'s checks.
 - `test/data-matrix.test.ts`: a new row for `open_order_form`. Called by company A with company B's customer email and product name, it shows only A's lists and drops both.
 - `test/tenancy/cross-tenant.test.ts`: the old "no resources at all" test became "the only resources are the widget pages, the same for every company, with no data in them"; a guessed `ui://` URI with B's company ID is unknown.
@@ -73,6 +72,29 @@ Connect `https://learn-mcp-step-09.osama-minhas333.workers.dev/mcp` as a custom 
 - **ChatGPT** (`chatgpt.png` to `chatgpt-4.png`, signed in as user 2): all three widgets rendered in the chat. The sales chart showed 12 products (141 orders, PKR 4,337,000). The orders table showed 141 matching orders, 20 per page, and **Load more** loaded the next 20. The order form opened already filled in with Hassan Stores (Karachi), Basmati Rice 5kg and quantity 3, with an estimated total of PKR 8,070. Nothing was saved because Place order was not pressed.
 - **Claude** (`claude.png` to `claude-3.png`, signed in as user 1, after the fix below): asked "I want to place an order for Hassan Stores, 3 bags of Basmati Rice", Claude called `find_products`, then `list_orders` and `open_order_form` on step 9. Both widgets rendered in the chat: the orders table (Hassan Stores' 11 orders, PKR 401,550, 5 shown, with **Load more**) and the order form, filled in with Basmati Rice 5kg and quantity 3, with an estimated total of PKR 8,070. The customer was left as "Choose a customer…", so the user picks Hassan Stores before pressing Place order. Nothing was saved.
 - **Found while testing:** the first `open_order_form` call left the form empty. The model passed "Basmati Rice" while the catalog name is "Basmati Rice 5kg", and it passed no customer email. The tool then dropped the unmatched line as designed, and a second call with the exact names worked. **Fixed:** `open_order_form` now also takes a `customer` name, and matches a partial product or customer name when exactly one entry of the company's own list contains it ("Basmati Rice" becomes "Basmati Rice 5kg"). A name that fits two entries, a name of under 3 letters, or a longer name such as "Brown Rice" for "Rice" is left for the user to pick. Matching only picks from the caller's own lists, and the data matrix checks that another company's customer name matches nothing and is never echoed back. The orders dated after today (9 to 28 December 2026) come from the step 5 sample data, not from this step.
+
+## How to run it
+
+From this folder, with Node 24 and Docker. The secrets are set once per Worker with `npx wrangler secret put <NAME>`, typed at the prompt, never in a file that is committed.
+
+```bash
+npm install                                     # the pinned dependencies
+npm run test:db                                 # the local test Postgres in Docker, port 54329
+npm run typecheck                               # wrangler types && tsc
+npm test                                        # 145 tests in the Workers runtime, including the cross-tenant suite
+npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
+
+cp .dev.vars.example .dev.vars                  # then put a random BETTER_AUTH_SECRET in it
+cp .env.example .env                            # Neon owner connection strings: scripts only, never the Worker
+npx wrangler d1 migrations apply learn-mcp-step-09-auth --local  # the sign-in tables for npm run dev
+npm run dev                                     # http://localhost:8795/mcp (widgets are rebuilt first)
+
+npm run db:migrate:all -- --production          # Neon migrations on every tenant database, as the owner role
+npm run db:make-dedicated -- <admin-email> "<company>" --production  # move one company to its own database (enterprise tier)
+npm run db:seed -- <your-sign-in-email> --production  # demo data into your company, after you sign up
+npm run embed -- --production                   # policies and their bge-m3 embeddings
+npm run deploy                                  # learn-mcp-step-09 on Cloudflare
+```
 
 ## Audit remediation (2026-12-10)
 

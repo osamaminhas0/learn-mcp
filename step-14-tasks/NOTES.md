@@ -60,8 +60,7 @@ A "no" cancels the report at once and terminates the run. No answer within a day
 - Every run carries the tenant envelope (`orgId`, `userId`, `requestId`) and re-checks the starter in D1 before reading data.
 - Within a company, only the starter may answer the size question; the starter or a company admin may cancel.
 
-## Tests (210 passing)
-
+## Tests (210 passing when built; 230 after the 2026-12-10 audit fixes, run again 2026-12-11)
 `test/tasks.test.ts` (new, 13 tests):
 
 - a Tasks client gets a task handle with the right fields; `tasks/get` ends `completed` with the report (530 PKR from the fixture) as its result;
@@ -113,6 +112,32 @@ After seeding, each company has the 141 sample orders, all in 2026. Any report t
 - **Claude** (user 1, shared tier), `claude.png` to `claude-7.png`, every answer through the step 14 tools: `generate_sales_report` opened the **TaskStatus card**: "Sales report 2025-07 to 2026-12, 18 months, waiting for confirmation… Nothing has been read yet", with **Run the 18-month report** / **Don't run it**. After the confirmation (`confirm_report_size`, report `238a2190-9245-4b83-b067-10ef08c9eb7a`), `get_report_status` showed the card finished at **waiting for approval**: **4,337,000 PKR from 141 orders (2,094 units), best month 2026-09**, top product Sella Rice 10kg (815,900), top customer Lahore Mart (715,460), with July to December 2025 at zero (the sample data is all in 2026). The shared database holds the saved result.
 - **ChatGPT** (user 2, Arman, dedicated tier), `chatgpt.png` to `chatgpt-10.png`, every answer through the step 14 tools, by the fallback (ChatGPT has no Tasks support, see Client support): its own report `b1d79583-768c-43cf-bb6b-b9abf78c4464`, "Awaiting confirmation" for 18 months. After "Yes", the TaskStatus card showed it **running, 7 of 21 steps (7 of 18 months read, reading January 2026)**, then **finished**: the same sample totals (141 orders, 4,337,000 PKR, 2,094 units, best month September 2026 at 487,120) and the month table. A second report, January 2025 to June 2026 (`72a6d983-acab-4063-b680-c1291b65249a`), waited for confirmation, and "cancel the report" made it **Cancelled**: "No report data was read". The dedicated database records the cancellation, "Cancelled by the user who started it.", with no result saved.
 - **Tenant isolation:** each company's reports have their own IDs and live in different databases (shared and dedicated). Neither client saw the other's report. The cross-tenant `tasks/get`, `tasks/update` and `tasks/cancel` refusals are covered by the tests above.
+
+## How to run it
+
+From this folder, with Node 24 and Docker. The secrets are set once per Worker with `npx wrangler secret put <NAME>`, typed at the prompt, never in a file that is committed.
+
+```bash
+npm install                                     # the pinned dependencies
+npm run test:db                                 # the local test Postgres in Docker, port 54329
+npm run typecheck                               # wrangler types && tsc
+npm test                                        # 230 tests in the Workers runtime, including the cross-tenant suite
+npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
+
+cp .dev.vars.example .dev.vars                  # then put a random BETTER_AUTH_SECRET in it
+cp .env.example .env                            # Neon owner connection strings: scripts only, never the Worker
+npx wrangler d1 migrations apply learn-mcp-step-14-auth --local  # the sign-in tables for npm run dev
+npm run dev                                     # http://localhost:8800/mcp (widgets and skills are rebuilt first)
+
+set -a; . ../.env.account2; set +a              # this fork's Cloudflare account 2 (token never committed)
+npm run db:migrate:all -- --production          # Neon migrations on every tenant database, as the owner role
+npm run db:make-dedicated -- <admin-email> "<company>" --production  # move one company to its own database (enterprise tier)
+npm run db:seed -- <your-sign-in-email> --production  # demo data into your company, after you sign up
+npm run embed -- --production                   # policies and their bge-m3 embeddings
+npm run deploy                                  # learn-mcp-step-14 on Cloudflare
+```
+
+This fork keeps no Neon dev branches from step 10 on (Neon's free plan allows 10 branches), so local work runs against the Docker test database through `npm test`; `npm run dev` needs `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` in `.env` pointed at a branch you can write to.
 
 ## Audit remediation (2026-12-10)
 

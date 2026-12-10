@@ -21,8 +21,7 @@ The `/mcp` handler is still stateless: `createMcpHandler` builds a fresh server 
 
 **Why the name never comes from input:** a name built from tool input would let a caller pick another user's or another company's object. Built from the verified token's company and user, it can only be your own.
 
-## Tests (166 passing)
-
+## Tests (166 passing when built; 174 after the 2026-12-10 audit fixes, run again 2026-12-11)
 `test/user-state.test.ts` (new, 11 tests):
 - The same user ID in two companies gets two objects, with no shared draft.
 - 30 truly simultaneous `hit()` calls on one object let exactly 20 through, because the object runs one request at a time.
@@ -85,6 +84,31 @@ Connect `https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp`, sign up, an
 - ChatGPT (user 2, "Arman Businesses's company", dedicated tier), `chatgpt.png`:
   - "What's in my draft?" answered empty: no customer, no products. User 1's draft is not visible to user 2, because each user has their own Durable Object.
   - "Add 1 Basmati Rice 5kg to my draft 25 times, one call each": 20 calls succeeded and 5 were blocked by the limit of 20 changes a minute. The draft then held Basmati Rice 5kg × 20, and ChatGPT said to continue after 32 seconds, using the `retryAfterSeconds` the server returned.
+
+## How to run it
+
+From this folder, with Node 24 and Docker. The secrets are set once per Worker with `npx wrangler secret put <NAME>`, typed at the prompt, never in a file that is committed.
+
+```bash
+npm install                                     # the pinned dependencies
+npm run test:db                                 # the local test Postgres in Docker, port 54329
+npm run typecheck                               # wrangler types && tsc
+npm test                                        # 174 tests in the Workers runtime, including the cross-tenant suite
+npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
+
+cp .dev.vars.example .dev.vars                  # then put a random BETTER_AUTH_SECRET in it
+cp .env.example .env                            # Neon owner connection strings: scripts only, never the Worker
+npx wrangler d1 migrations apply learn-mcp-step-11-auth --local  # the sign-in tables for npm run dev
+npm run dev                                     # http://localhost:8797/mcp (widgets and skills are rebuilt first)
+
+npm run db:migrate:all -- --production          # Neon migrations on every tenant database, as the owner role
+npm run db:make-dedicated -- <admin-email> "<company>" --production  # move one company to its own database (enterprise tier)
+npm run db:seed -- <your-sign-in-email> --production  # demo data into your company, after you sign up
+npm run embed -- --production                   # policies and their bge-m3 embeddings
+npm run deploy                                  # learn-mcp-step-11 on Cloudflare
+```
+
+This fork keeps no Neon dev branches from step 10 on (Neon's free plan allows 10 branches), so local work runs against the Docker test database through `npm test`; `npm run dev` needs `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` in `.env` pointed at a branch you can write to.
 
 ## Audit remediation (2026-12-10)
 

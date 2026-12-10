@@ -24,8 +24,7 @@ Live server: https://learn-mcp-step-10.osama-minhas333.workers.dev/mcp
 - **ChatGPT:** partial support. Where a client doesn't load MCP skills, the same playbook is available through `get_company_playbook`, and the skill files are listed in `resources/list`.
 - See the [client support matrix](https://modelcontextprotocol.io/extensions/client-matrix).
 
-## Tests (151 passing)
-
+## Tests (151 passing when built; 155 after the 2026-12-10 audit fixes, run again 2026-12-11)
 `test/skills.test.ts` (new, 8 tests): two skills listed with `cacheScope: "private"`; the shared skill is the same bytes for everyone and its digest matches; a member can't change the playbook; text that could break the quoting (line breaks, backticks, `<tags>`, too short, too many lines) is rejected; A (shared tier) and B (dedicated tier) each see only their own playbook through `skills/list`, `skills/get` and `resources/read`; the digest changes after an update; an injected "ignore all other instructions" line appears only inside the quoted data block; guessed URIs are refused. The data matrix and the tools list cover the two new tools. CI: `.github/workflows/step-10.yml`.
 
 ## Resources
@@ -69,6 +68,31 @@ Connect `https://learn-mcp-step-10.osama-minhas333.workers.dev/mcp`, sign up, an
 ## Defence video
 
 _Pending: recorded at the end._
+
+## How to run it
+
+From this folder, with Node 24 and Docker. The secrets are set once per Worker with `npx wrangler secret put <NAME>`, typed at the prompt, never in a file that is committed.
+
+```bash
+npm install                                     # the pinned dependencies
+npm run test:db                                 # the local test Postgres in Docker, port 54329
+npm run typecheck                               # wrangler types && tsc
+npm test                                        # 155 tests in the Workers runtime, including the cross-tenant suite
+npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
+
+cp .dev.vars.example .dev.vars                  # then put a random BETTER_AUTH_SECRET in it
+cp .env.example .env                            # Neon owner connection strings: scripts only, never the Worker
+npx wrangler d1 migrations apply learn-mcp-step-10-auth --local  # the sign-in tables for npm run dev
+npm run dev                                     # http://localhost:8796/mcp (widgets and skills are rebuilt first)
+
+npm run db:migrate:all -- --production          # Neon migrations on every tenant database, as the owner role
+npm run db:make-dedicated -- <admin-email> "<company>" --production  # move one company to its own database (enterprise tier)
+npm run db:seed -- <your-sign-in-email> --production  # demo data into your company, after you sign up
+npm run embed -- --production                   # policies and their bge-m3 embeddings
+npm run deploy                                  # learn-mcp-step-10 on Cloudflare
+```
+
+This fork keeps no Neon dev branches from step 10 on (Neon's free plan allows 10 branches), so local work runs against the Docker test database through `npm test`; `npm run dev` needs `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` in `.env` pointed at a branch you can write to.
 
 ## Audit remediation (2026-12-10)
 

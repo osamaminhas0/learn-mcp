@@ -96,6 +96,29 @@ Both companies were seeded on production first: `db:seed` for user 1 (shared tie
 
 _Pending: step 8 is a milestone (steps 4, 8, 10, 15, 18 and 21). Recorded at the end, with its link added here._
 
+## How to run it
+
+From this folder, with Node 24 and Docker. The secrets are set once per Worker with `npx wrangler secret put <NAME>`, typed at the prompt, never in a file that is committed.
+
+```bash
+npm install                                     # the pinned dependencies
+npm run test:db                                 # the local test Postgres in Docker, port 54329
+npm run typecheck                               # wrangler types && tsc
+npm test                                        # 136 tests in the Workers runtime, including the cross-tenant suite
+npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
+
+cp .dev.vars.example .dev.vars                  # then put a random BETTER_AUTH_SECRET in it
+cp .env.example .env                            # Neon owner connection strings: scripts only, never the Worker
+npx wrangler d1 migrations apply learn-mcp-step-08-auth --local  # the sign-in tables for npm run dev
+npm run dev                                     # http://localhost:8794/mcp
+
+npm run db:migrate:all -- --production          # Neon migrations on every tenant database, as the owner role
+npm run db:make-dedicated -- <admin-email> "<company>" --production  # move one company to its own database (enterprise tier)
+npm run db:seed -- <your-sign-in-email> --production  # demo data into your company, after you sign up
+npm run embed -- --production                   # policies and their bge-m3 embeddings
+npm run deploy                                  # learn-mcp-step-08 on Cloudflare
+```
+
 ## Audit remediation (2026-12-10)
 
 An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Each fix below has a regression test that failed before the fix and passes after it. The Results above are unchanged: they record what the screenshots showed on the day they were taken.

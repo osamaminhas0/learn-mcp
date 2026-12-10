@@ -198,6 +198,40 @@ extra text beyond a short summary. ChatGPT added its own written copy of the das
 under the widget. Neither needed a hint beyond "Use the Stockroom sales dashboard" to
 pick `show_sales_dashboard`.
 
+## How to run it
+
+From this folder, with Node 24 and Docker. The secrets are set once per Worker with `npx wrangler secret put <NAME>`, typed at the prompt, never in a file that is committed.
+
+```bash
+npm install                                     # the pinned dependencies
+npm run test:db                                 # the local test Postgres in Docker, port 54329
+npm run typecheck                               # wrangler types && tsc
+npm test                                        # 395 tests in the Workers runtime, including the cross-tenant suite
+npm run check:architecture                      # the ARCHITECTURE.md rules (CI runs it too)
+npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
+npm run evals                                   # the tool-choice eval set (needs an API key; the manual pass is in NOTES)
+npm run preview                                 # the widgets in a local MCP Apps host, no server needed
+
+cp .dev.vars.example .dev.vars                  # then put a random BETTER_AUTH_SECRET in it
+cp .env.example .env                            # Neon owner connection strings: scripts only, never the Worker
+npx wrangler d1 migrations apply learn-mcp-step-19-auth --local  # the sign-in tables for npm run dev
+npm run dev                                     # http://localhost:8803/mcp (widgets and skills are rebuilt first)
+
+set -a; . ../.env.account2; set +a              # this fork's Cloudflare account 2 (token never committed)
+npm run db:migrate:all -- --production         # Neon migrations on every tenant database, as the owner role (--staging for staging)
+npm run db:make-dedicated -- <admin-email> "<company>" --production  # move one company to its own database (enterprise tier)
+npm run db:seed -- <your-sign-in-email> --production  # demo data into your company, after you sign up
+npm run embed -- --production                   # policies and their bge-m3 embeddings
+npm run db:seed-event-target -- <email> --production# makes the step 15 threshold event easy to trigger
+npm run db:seed-injection -- <email> --production# plants one prompt-injection attempt to test against
+npm run db:d1:staging && npm run deploy:staging # learn-mcp-step-19-staging
+npm run check:staging                           # live cross-tenant check against staging
+npm run release:gate                            # the eval gate before production
+npm run db:d1:production && npm run deploy:production  # learn-mcp-step-19
+```
+
+This fork keeps no Neon dev branches from step 10 on (Neon's free plan allows 10 branches), so local work runs against the Docker test database through `npm test`; `npm run dev` needs `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` in `.env` pointed at a branch you can write to.
+
 ## Audit remediation (2026-12-10)
 
 An independent review of steps 1 to 19 found bugs that the earlier tests didn't cover. Each fix below has a regression test that failed before the fix and passes after it. The Results above are unchanged: they record what the screenshots showed on the day they were taken.

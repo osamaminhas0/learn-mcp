@@ -212,6 +212,35 @@ All companies share one deployment; a new client is a new company, not a new ser
 
 **Seeding a demo company** (after the user has signed up; check D1 first with `npx wrangler d1 execute learn-mcp-step-21-auth --remote --command "SELECT email FROM user"`): `npm run db:seed -- <their sign-in email> --production` loads the sample products, suppliers, prices, stock and the two supplier terms documents into that user's company.
 
+## How to run it
+
+From this folder, with Node 24 and Docker. The secrets are set once per Worker with `npx wrangler secret put <NAME>`, typed at the prompt, never in a file that is committed.
+
+```bash
+npm install                                     # the pinned dependencies
+npm run test:db                                 # the local test Postgres in Docker, port 54329
+npm run typecheck                               # wrangler types && tsc
+npm test                                        # 203 tests in the Workers runtime, including the cross-tenant suite
+npm run check:architecture                      # the ARCHITECTURE.md rules (CI runs it too)
+npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
+npm run preview                                 # the widgets in a local MCP Apps host, no server needed
+
+cp .dev.vars.example .dev.vars                  # then put a random BETTER_AUTH_SECRET in it
+cp .env.example .env                            # Neon owner connection strings: scripts only, never the Worker
+npx wrangler d1 migrations apply learn-mcp-step-21-auth --local  # the sign-in tables for npm run dev
+npm run dev                                     # http://localhost:8803/mcp (widgets are rebuilt first)
+
+set -a; . ../.env.account3; set +a              # this fork's Cloudflare account 3 (token never committed)
+npm run db:migrate:all -- --production         # Neon migrations on every tenant database, as the owner role (--staging for staging)
+npm run db:seed -- <your-sign-in-email> --production  # demo data into your company, after you sign up
+npm run db:d1:staging && npm run deploy:staging # learn-mcp-step-21-staging
+npm run check:staging                           # live cross-tenant check against staging
+npm run release:gate                            # the eval gate before production
+npm run db:d1:production && npm run deploy:production  # learn-mcp-step-21
+```
+
+This fork keeps no Neon dev branches from step 10 on (Neon's free plan allows 10 branches), so local work runs against the Docker test database through `npm test`; `npm run dev` needs `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` in `.env` pointed at a branch you can write to.
+
 ## Known limits and fallbacks
 
 - **No partial deliveries:** `confirm_delivery` receives the whole PO. A short delivery is recorded as a receipt plus a stock adjustment with a reason.

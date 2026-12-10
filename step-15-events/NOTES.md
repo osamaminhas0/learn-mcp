@@ -105,8 +105,7 @@ I keep subscriptions **per user, in their `UserState` object**, not in one objec
 - **The cross-company test:** company B subscribes a webhook and polls. After both companies create orders, B's webhook and B's poll get B's order and never A's, nor the demo company's, and B's `list_recent_events` never shows A's.
 - The data matrix also checks `list_recent_events`, and adds every demo event ID and customer name to the leak markers.
 
-## Tests (236 passing)
-
+## Tests (236 passing when built; 257 after the 2026-12-10 audit fixes, run again 2026-12-11)
 `test/events.test.ts` has 25 tests:
 
 - **The extension's surface:**
@@ -202,6 +201,33 @@ Seeding, after both have signed up. Run in `step-15-events` with `../.env.accoun
 ## Defence video
 
 _Pending: recorded at the end (step 15 is a milestone)._
+
+## How to run it
+
+From this folder, with Node 24 and Docker. The secrets are set once per Worker with `npx wrangler secret put <NAME>`, typed at the prompt, never in a file that is committed.
+
+```bash
+npm install                                     # the pinned dependencies
+npm run test:db                                 # the local test Postgres in Docker, port 54329
+npm run typecheck                               # wrangler types && tsc
+npm test                                        # 257 tests in the Workers runtime, including the cross-tenant suite
+npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
+
+cp .dev.vars.example .dev.vars                  # then put a random BETTER_AUTH_SECRET in it
+cp .env.example .env                            # Neon owner connection strings: scripts only, never the Worker
+npx wrangler d1 migrations apply learn-mcp-step-15-auth --local  # the sign-in tables for npm run dev
+npm run dev                                     # http://localhost:8801/mcp (widgets and skills are rebuilt first)
+
+set -a; . ../.env.account2; set +a              # this fork's Cloudflare account 2 (token never committed)
+npm run db:migrate:all -- --production          # Neon migrations on every tenant database, as the owner role
+npm run db:make-dedicated -- <admin-email> "<company>" --production  # move one company to its own database (enterprise tier)
+npm run db:seed -- <your-sign-in-email> --production  # demo data into your company, after you sign up
+npm run embed -- --production                   # policies and their bge-m3 embeddings
+npm run db:seed-event-target -- <email> --production# makes the step 15 threshold event easy to trigger
+npm run deploy                                  # learn-mcp-step-15 on Cloudflare
+```
+
+This fork keeps no Neon dev branches from step 10 on (Neon's free plan allows 10 branches), so local work runs against the Docker test database through `npm test`; `npm run dev` needs `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` in `.env` pointed at a branch you can write to.
 
 ## Audit remediation (2026-12-10)
 

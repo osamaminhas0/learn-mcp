@@ -17,8 +17,7 @@ The threat model, every risk with its fix and the test that proves it, cross-ten
 - **Audit log** (migration `0014_audit_log.sql`): one row per tool call with company, actor, tool, outcome, duration and request ID, never the arguments. Append-only for the Worker's database role, under forced row-level security. The outbox relay writes rows as `service:event-relay`. New admin-only tool **`list_audit_log`** shows the latest entries with members' emails.
 - **`npm run db:seed-injection`**: plants one injection attempt in each of a user's companies (a customer whose name is an instruction to remove every member, with one order dated today), for the screenshots.
 
-## Tests (283 passing)
-
+## Tests (283 passing when built; 309 after the 2026-12-10 audit fixes, run again 2026-12-11)
 `test/security.test.ts` has 46 tests, grouped R1 to R8 to match SECURITY.md:
 
 - **R1 tokens:** a token signed by our own key but for another audience, another issuer, an expired one and an edited one are all refused with 401, and the same claims with nothing changed are accepted (so the test is fair).
@@ -85,6 +84,34 @@ Seeding, after both have signed up. Run in `step-16-security-hardening` with `..
 ## Defence video
 
 Not needed: step 16 is not a milestone (the milestones are steps 4, 8, 10, 15, 18 and 21).
+
+## How to run it
+
+From this folder, with Node 24 and Docker. The secrets are set once per Worker with `npx wrangler secret put <NAME>`, typed at the prompt, never in a file that is committed.
+
+```bash
+npm install                                     # the pinned dependencies
+npm run test:db                                 # the local test Postgres in Docker, port 54329
+npm run typecheck                               # wrangler types && tsc
+npm test                                        # 309 tests in the Workers runtime, including the cross-tenant suite
+npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
+
+cp .dev.vars.example .dev.vars                  # then put a random BETTER_AUTH_SECRET in it
+cp .env.example .env                            # Neon owner connection strings: scripts only, never the Worker
+npx wrangler d1 migrations apply learn-mcp-step-16-auth --local  # the sign-in tables for npm run dev
+npm run dev                                     # http://localhost:8802/mcp (widgets and skills are rebuilt first)
+
+set -a; . ../.env.account2; set +a              # this fork's Cloudflare account 2 (token never committed)
+npm run db:migrate:all -- --production          # Neon migrations on every tenant database, as the owner role
+npm run db:make-dedicated -- <admin-email> "<company>" --production  # move one company to its own database (enterprise tier)
+npm run db:seed -- <your-sign-in-email> --production  # demo data into your company, after you sign up
+npm run embed -- --production                   # policies and their bge-m3 embeddings
+npm run db:seed-event-target -- <email> --production# makes the step 15 threshold event easy to trigger
+npm run db:seed-injection -- <email> --production# plants one prompt-injection attempt to test against
+npm run deploy                                  # learn-mcp-step-16 on Cloudflare
+```
+
+This fork keeps no Neon dev branches from step 10 on (Neon's free plan allows 10 branches), so local work runs against the Docker test database through `npm test`; `npm run dev` needs `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` in `.env` pointed at a branch you can write to.
 
 ## Audit remediation (2026-12-10)
 

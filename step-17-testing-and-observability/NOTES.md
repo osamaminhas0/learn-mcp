@@ -18,8 +18,7 @@ Where to look when something breaks is in **[OBSERVABILITY.md](OBSERVABILITY.md)
 - **Architecture** (`ARCHITECTURE.md`, `scripts/check-architecture.sh`, `test/architecture.test.ts`): seven rules I decided (R1 to R7: only `db.ts` touches the driver and transactions, only `tenant.ts` builds `org:` names, one file per secret, no company or user ID in tool inputs, widgets stay outside the server, structured logs). The check fails, naming rule, file and line, and also fails if a folder is missing or a search errors.
 - **CI** (`.github/workflows/step-17.yml`): on every push and pull request touching this step: the architecture check, the widget build, the typecheck, all tests (including the cross-tenant suite) and the retrieval question set.
 
-## Tests (333 passing, 22 files)
-
+## Tests (333 passing when built, 22 files; 359 after the 2026-12-10 audit fixes, run again 2026-12-11)
 Step 16 had 283. New in step 17:
 
 - `test/observability.test.ts`: the exact log fields of a real `list_orders` call; a failing `create_order` logs `kind: "write"`, `outcome: "error"`; no argument, email, token or product name in any log line; `traced` returns the result and rethrows; error naming.
@@ -94,6 +93,36 @@ The misses led to six description changes (one commit, tested and deployed): `ge
 ## Defence video
 
 Not needed: step 17 is not a milestone (the milestones are steps 4, 8, 10, 15, 18 and 21).
+
+## How to run it
+
+From this folder, with Node 24 and Docker. The secrets are set once per Worker with `npx wrangler secret put <NAME>`, typed at the prompt, never in a file that is committed.
+
+```bash
+npm install                                     # the pinned dependencies
+npm run test:db                                 # the local test Postgres in Docker, port 54329
+npm run typecheck                               # wrangler types && tsc
+npm test                                        # 359 tests in the Workers runtime, including the cross-tenant suite
+npm run check:architecture                      # the ARCHITECTURE.md rules (CI runs it too)
+npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
+npm run evals                                   # the tool-choice eval set (needs an API key; the manual pass is in NOTES)
+
+cp .dev.vars.example .dev.vars                  # then put a random BETTER_AUTH_SECRET in it
+cp .env.example .env                            # Neon owner connection strings: scripts only, never the Worker
+npx wrangler d1 migrations apply learn-mcp-step-17-auth --local  # the sign-in tables for npm run dev
+npm run dev                                     # http://localhost:8803/mcp (widgets and skills are rebuilt first)
+
+set -a; . ../.env.account2; set +a              # this fork's Cloudflare account 2 (token never committed)
+npm run db:migrate:all -- --production          # Neon migrations on every tenant database, as the owner role
+npm run db:make-dedicated -- <admin-email> "<company>" --production  # move one company to its own database (enterprise tier)
+npm run db:seed -- <your-sign-in-email> --production  # demo data into your company, after you sign up
+npm run embed -- --production                   # policies and their bge-m3 embeddings
+npm run db:seed-event-target -- <email> --production# makes the step 15 threshold event easy to trigger
+npm run db:seed-injection -- <email> --production# plants one prompt-injection attempt to test against
+npm run deploy                                  # learn-mcp-step-17 on Cloudflare
+```
+
+This fork keeps no Neon dev branches from step 10 on (Neon's free plan allows 10 branches), so local work runs against the Docker test database through `npm test`; `npm run dev` needs `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` in `.env` pointed at a branch you can write to.
 
 ## Audit remediation (2026-12-10)
 

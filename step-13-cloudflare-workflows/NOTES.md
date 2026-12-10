@@ -62,8 +62,7 @@ Tested for real, not mocked: `test/reports.test.ts` approves a report, demotes t
 
 **How to test that a failed step is retried.** `test/reports.test.ts` ("a failed step is retried") uses the Workflows test API: `introspectWorkflow(env.SALES_REPORT)`, then `mockStepError({ name: "read month 02" }, error, 2)` makes February's read fail twice, and `disableRetryDelays()` skips the waits. The run still finishes, with February's 300 in the report. Another test uses `forceEventTimeout` to check that an unapproved report expires.
 
-## Tests (194 passing)
-
+## Tests (194 passing when built; 210 after the 2026-12-10 audit fixes, run again 2026-12-11)
 `test/reports.test.ts` (new, 11 tests): the summary arithmetic; a full run through the three tools (start, 12 months read, saved, waiting, approved, published, decision stored with the approver); a year with no orders; a future year refused; a member can start and read but not approve; the demoted approver; the removed starter; another company's report invisible to both tools; the envelope and ownership of every run; a failed step retried; an expired report. The data matrix has rows for the three new tools, and the tools-list test their annotations. CI is in `.github/workflows/step-13.yml`.
 
 ## Resources
@@ -100,6 +99,31 @@ After seeding, each company has the 141 sample orders, all in 2026. The 2026 rep
 - **Claude** (user 1, shared tier), `claude.png` to `claude-6.png`, every answer through the step 13 tools: `start_sales_report` returned report `c13ab5fa-fc9f-47c7-bbb1-e07c7a7af0b2` while it was still running (1 of 15 steps done). `get_report_status` then showed it waiting for an admin's approval with **141 orders, 2,094 units, 4,337,000 PKR**, best month September (487,120), top product Sella Rice 10kg (815,900) and top customer Lahore Mart (715,460), all as expected. `approve_report` re-checked that the user is an admin, and the last status check says **published**. The database records the decision `published` at 2026-12-09 08:00:51 UTC.
 - **ChatGPT** (user 2, Arman, dedicated tier), `chatgpt.png` to `chatgpt-9.png`, every answer through the step 13 tools: its own report `6f2822a9-1c18-4668-8f58-e879ace3a197`, a different ID from user 1's. The status went from 0 to 5 of 15 steps, then to waiting for admin approval, with the same sample totals (141 orders, 4,337,000 PKR, 2,094 units, best month September; same top 10). "Approval submitted", then the check about 15 seconds later caught it at **publishing** (14 of 15, re-checking admin rights before it publishes). The dedicated database records the decision `published` at 2026-12-09 08:04:47 UTC, so the run finished. ChatGPT's screenshot only stops one check before the final state.
 - **Tenant isolation:** each company's report has its own ID, and they live in different databases (shared and dedicated). Each client only ever saw its own report.
+
+## How to run it
+
+From this folder, with Node 24 and Docker. The secrets are set once per Worker with `npx wrangler secret put <NAME>`, typed at the prompt, never in a file that is committed.
+
+```bash
+npm install                                     # the pinned dependencies
+npm run test:db                                 # the local test Postgres in Docker, port 54329
+npm run typecheck                               # wrangler types && tsc
+npm test                                        # 210 tests in the Workers runtime, including the cross-tenant suite
+npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
+
+cp .dev.vars.example .dev.vars                  # then put a random BETTER_AUTH_SECRET in it
+cp .env.example .env                            # Neon owner connection strings: scripts only, never the Worker
+npx wrangler d1 migrations apply learn-mcp-step-13-auth --local  # the sign-in tables for npm run dev
+npm run dev                                     # http://localhost:8799/mcp (widgets and skills are rebuilt first)
+
+npm run db:migrate:all -- --production          # Neon migrations on every tenant database, as the owner role
+npm run db:make-dedicated -- <admin-email> "<company>" --production  # move one company to its own database (enterprise tier)
+npm run db:seed -- <your-sign-in-email> --production  # demo data into your company, after you sign up
+npm run embed -- --production                   # policies and their bge-m3 embeddings
+npm run deploy                                  # learn-mcp-step-13 on Cloudflare
+```
+
+This fork keeps no Neon dev branches from step 10 on (Neon's free plan allows 10 branches), so local work runs against the Docker test database through `npm test`; `npm run dev` needs `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` in `.env` pointed at a branch you can write to.
 
 ## Audit remediation (2026-12-10)
 
