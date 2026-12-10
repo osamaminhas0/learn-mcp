@@ -98,7 +98,7 @@ describe("the queue consumer", () => {
 
   // Three deliveries of 10 rows, two at once, with a membership check before each row
   // (authority at run time): slower than the 5 s default under a full suite's load.
-  it("is idempotent: the same message delivered twice, even at once, creates each order once", { timeout: 20_000 }, async () => {
+  it("is idempotent: the same message delivered twice, even at once, creates each order once", { timeout: 30_000 }, async () => {
     const { importId, messages } = await startImport(Array.from({ length: 10 }, (_, i) => goodRow(i)));
     const before = await ordersOf(ali.orgId);
     await Promise.all([processImportMessage(messages[0]), processImportMessage(messages[0])]);
@@ -108,7 +108,7 @@ describe("the queue consumer", () => {
     expect(rows.n).toBe(10);
     // Step 15 writes each order's event in the same transaction, so the racing
     // second delivery waits longer for the first one's row locks.
-  }, 30_000);
+  });
 
   it("retries a message when the database fails, and drops one that isn't ours", async () => {
     const { messages } = await startImport([goodRow(1)]);
