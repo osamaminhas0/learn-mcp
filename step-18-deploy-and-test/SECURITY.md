@@ -1,4 +1,4 @@
-# Security: Stockroom sales server (step 16)
+# Security: Stockroom sales server (from step 16)
 
 Live server: https://learn-mcp-step-18.osama-minhas-2.workers.dev/mcp (this threat model was written in step 16 and still holds unchanged for this step)
 

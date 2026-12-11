@@ -38,7 +38,7 @@ Different sources use different names for the same three models:
 | Kind of customer | Tier | Model | Why |
 | --- | --- | --- | --- |
 | Small distributors and retailers (most companies) | `shared` | Shared schema with forced row-level security, in the step 6 tables | Near-zero cost per company and one migration run. RLS, the connector role without `BYPASSRLS`, caching off and the data matrix are already built and tested in step 6. |
-| A large retailer that pays for and requires it | `dedicated` | Its own Neon project (database `neondb`, branch `step-12` (shared) and `step-10` (dedicated, shared with step 10)), reached through its own Hyperdrive config | Its data is physically separate. It can be restored and backed up alone, can sit in a region its contract names, and its imports never slow the shared tier. |
+| A large retailer that pays for and requires it | `dedicated` | Its own Neon project (database `neondb`), reached through its own Hyperdrive config | Its data is physically separate. It can be restored and backed up alone, can sit in a region its contract names, and its imports never slow the shared tier. |
 
 **Rules that apply to both tiers**
 
@@ -91,7 +91,7 @@ Today's request path:
   - Tier: from `tenants`, cached in KV for 60 seconds (`src/placement.ts`).
   - Helpers: `tenantKey`, `tenantObjectName`, `TenantEnvelope` with `envelopeFor` and `parseEnvelope`.
 - **Tenant router** (`src/db.ts`). `forTenant(ctx, work)` picks the Hyperdrive binding from an allow-list (`HYPERDRIVE`, `HYPERDRIVE_ENTERPRISE`). It refuses a tier and binding that don't match, then runs the step 6 transaction with `set_config('app.tenant_id', $1, true)`. Tools pass `ctx` and never see the tier.
-- **Dedicated tier.** Neon project `stockroom-enterprise` (branch `step-12` (shared) and `step-10` (dedicated, shared with step 10)), behind Hyperdrive config `learn-mcp-step-12-enterprise` with caching off. It has the same 7 migrations and the same `app_connector` role without `BYPASSRLS`.
+- **Dedicated tier.** Neon project `stockroom-enterprise-17-20`, branch `step-17`, behind Hyperdrive config `learn-mcp-step-17-enterprise` with caching off. It has the same 14 migrations and the same `app_connector` role without `BYPASSRLS`.
   - `npm run db:migrate:all` migrates every tenant database and stops at the first failure.
   - `npm run db:make-dedicated` places a new company on the dedicated tier.
 - **Migration 0007.** `tenants` and `company_settings`, both with RLS enabled and forced. `company_settings` is append-only: an update inserts a new version, so the connector still has no `UPDATE` or `DELETE` right anywhere, and every change records who made it.
@@ -164,7 +164,7 @@ Proof: the data matrix gives the sample company embedded passages and products a
 - **Authority at run time.** If the user has been removed from the company since the import started, the remaining rows are recorded as `refused` with the reason "the user who started this import is no longer a member", and no order is created (tested by removing the user between two batches).
 - **Idempotent writes.** `import_rows` has the key `(org_id, import_id, row_number)`. A redelivered message skips rows already recorded, and each row's order and its record are saved in one savepoint, so a retry never creates a second order.
 - **Tables.** `imports` and `import_rows` carry `org_id`, have row-level security forced, and give the connector role SELECT and INSERT only. `get_import_status` reads through `forTenant`, so another company's import ID returns "not found", the same as a random one.
-- **Dead letters.** A message that fails 3 times goes to `learn-mcp-step-12-order-imports-dlq`. Its consumer records the batch's unrecorded rows as `failed` for that company (in a `forTenant` transaction), so the status reaches `finished` instead of hanging on `running`.
+- **Dead letters.** A message that fails 3 times goes to `learn-mcp-step-17-order-imports-dlq`. Its consumer records the batch's unrecorded rows as `failed` for that company (in a `forTenant` transaction), so the status reaches `finished` instead of hanging on `running`.
 - **Shared Hyperdrive (free-plan limit).** Step 12 uses step 11's shared Hyperdrive config and Neon branch `step-11`, and step 10's enterprise config and branch `step-10`, because the account has 10 of 10 configs. Migration `0010_order_imports.sql` only adds tables, so steps 10 and 11 are unaffected (their own migration runs still report "up to date"). Each step has its own D1, so company IDs never overlap.
 
 ## Step 13 additions: durable report jobs on a Workflow

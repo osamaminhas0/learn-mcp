@@ -1,4 +1,4 @@
-# Architecture: the boundaries of the Stockroom server (step 17)
+# Architecture: the boundaries of the Stockroom server (from step 17)
 
 Coding agents write most of this server's code, and nobody reads every line. So
 the shape of the server is governed by these rules instead, and

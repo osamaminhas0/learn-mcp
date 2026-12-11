@@ -38,7 +38,7 @@ Different sources use different names for the same three models:
 | Kind of customer | Tier | Model | Why |
 | --- | --- | --- | --- |
 | Small distributors and retailers (most companies) | `shared` | Shared schema with forced row-level security, in the step 6 tables | Near-zero cost per company and one migration run. RLS, the connector role without `BYPASSRLS`, caching off and the data matrix are already built and tested in step 6. |
-| A large retailer that pays for and requires it | `dedicated` | Its own Neon project (database `neondb`, branches `step-08` and `step-08-dev`), reached through its own Hyperdrive config | Its data is physically separate. It can be restored and backed up alone, can sit in a region its contract names, and its imports never slow the shared tier. |
+| A large retailer that pays for and requires it | `dedicated` | Its own Neon project (database `neondb`), reached through its own Hyperdrive config | Its data is physically separate. It can be restored and backed up alone, can sit in a region its contract names, and its imports never slow the shared tier. |
 
 **Rules that apply to both tiers**
 
@@ -91,7 +91,7 @@ Today's request path:
   - Tier: from `tenants`, cached in KV for 60 seconds (`src/placement.ts`).
   - Helpers: `tenantKey`, `tenantObjectName`, `TenantEnvelope` with `envelopeFor` and `parseEnvelope`.
 - **Tenant router** (`src/db.ts`). `forTenant(ctx, work)` picks the Hyperdrive binding from an allow-list (`HYPERDRIVE`, `HYPERDRIVE_ENTERPRISE`). It refuses a tier and binding that don't match, then runs the step 6 transaction with `set_config('app.tenant_id', $1, true)`. Tools pass `ctx` and never see the tier.
-- **Dedicated tier.** Neon project `stockroom-enterprise` (branches `step-08` and `step-08-dev`), behind Hyperdrive config `learn-mcp-step-08-enterprise` with caching off. It has the same 7 migrations and the same `app_connector` role without `BYPASSRLS`.
+- **Dedicated tier.** Neon project `stockroom-enterprise`, branch `step-08` (its `step-08-dev` branch was deleted on 2026-12-08 for Neon's free-plan branch limit; local tests use a Docker Postgres), behind Hyperdrive config `learn-mcp-step-08-enterprise` with caching off. It has the same 8 migrations and the same `app_connector` role without `BYPASSRLS`.
   - `npm run db:migrate:all` migrates every tenant database and stops at the first failure.
   - `npm run db:make-dedicated` places a new company on the dedicated tier.
 - **Migration 0007.** `tenants` and `company_settings`, both with RLS enabled and forced. `company_settings` is append-only: an update inserts a new version, so the connector still has no `UPDATE` or `DELETE` right anywhere, and every change records who made it.

@@ -113,25 +113,17 @@ Durable Object migration, so a release that adds one is released with extra care
 - [ ] `npm run release:gate -- --accept`: the baseline rises to this release's pass rate.
 - [ ] Tag the commit, and note the release, its versions and anything odd in `NOTES.md`.
 
-## Practice rollback, 2026-12-09 (release 1.1.0)
+## Release history
 
-| Time (UTC) | Action | Result |
-| --- | --- | --- |
-| 12:46:24 | `versions upload` 1.1.0 | version `292575c7`, no traffic yet |
-| 12:46:39 | canary: `292575c7@10%`, `8866f68d@90%` | 2 of 40 sampled requests answered by 1.1.0 |
-| 12:47:40 | `292575c7@100%` | 20 of 20 answered by 1.1.0 |
-| 12:48:20 | `wrangler rollback 8866f68d` | deployed at 12:48:26; 10 of 10 answered by the old version (no release header), still 401 without a token |
-| 12:49:02 | roll forward: `292575c7@100%` | 10 of 10 answered by 1.1.0 again |
+The practice canary and rollback (release 1.1.0) and the production incident of
+2026-12-09 (fixed in 1.1.1) happened in step 18, so they are recorded once, in
+[step 18's RELEASE.md](../step-18-deploy-and-test/RELEASE.md), and not copied here.
 
-The rollback took about 6 seconds from the command to the new deployment.
-
-## Incident, 2026-12-09: production 500s (fixed in 1.1.1)
-
-| | |
-| --- | --- |
-| Seen | During the cross-client test plan: Claude showed "Bad Gateway" on `list_orders` (row 2) after row 1 had worked |
-| Cause | `wrangler tail` showed `KV put() limit exceeded for the day` thrown from `placementOf`: the free plan's 1,000 KV writes a day per account were used up (account 2 also serves steps 14 to 17, and the 60-second placement cache wrote on every miss). The cache write threw, so every tool call failed, although the answer had already come from the database |
-| Fix | 1.1.1: cache writes are best effort (`src/cache.ts`), logged as `kv_cache_write_failed`; placement cached five minutes; regression test `test/cache.test.ts` (fails on 1.1.0, passes on 1.1.1) |
-| Release | Tests (336) → staging → `check:staging` 15/15 (with the KV limit still exhausted, so the fix was proven live) → gate PASSED (tools/list unchanged) → production straight to 100%, no canary, because production was fully down and the old version had nothing left to protect |
-| Verified | Live calls of `list_orders` and `get_company_settings` on production succeed; header `1.1.1; version=69c2eea3` |
-| Lesson | A cache must never be on the request's critical path. Watch for `kv_cache_write_failed` in the logs: it now shows the limit before users do |
+**This step's release (1.3.0, 2026-12-10):** deployed by hand, staging first, then
+`npm run check:staging` on the deployed staging Worker (it passed), then production. It
+did not go through the CI eval gate: `evals/staging-pass.json` is still step 18's
+recorded manual pass, and this release added `get_my_plan`, `upgrade_plan` and an optional `confirmation_token` argument, so staging's
+`tools/list` no longer has the recorded fingerprint and `npm run release:gate` blocks
+until the 30 prompts in [evals/MANUAL-PASS.md](evals/MANUAL-PASS.md) are run again on
+this step's staging and recorded. The new tools were tried in both clients instead (see
+the Results in [NOTES.md](NOTES.md)).

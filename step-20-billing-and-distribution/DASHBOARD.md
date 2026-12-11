@@ -1,4 +1,4 @@
-# The intent-driven sales dashboard (step 19)
+# The intent-driven sales dashboard (from step 19)
 
 A manager asks in plain words ("how did we do last quarter?") and the model builds
 the screen: it picks the panels from a small library of approved, well-described

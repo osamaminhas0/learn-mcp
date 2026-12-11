@@ -1,6 +1,6 @@
-# Manual eval pass: the prompt sheet (steps 17 and 18)
+# Manual eval pass: the prompt sheet (steps 17 to 20)
 
-> **Step 18:** this pass now runs against **staging**, before a release, and its result is
+> **From step 18 on:** this pass runs against **staging**, before a release, and its result is
 > recorded for the release gate with `npm run release:gate -- --record claude=N/30 chatgpt=N/30`
 > (see [../RELEASE.md](../RELEASE.md)). It is needed again only when staging's `tools/list`
 > changes: the gate keeps a fingerprint of it.
@@ -13,8 +13,8 @@ while you run them.
 
 ## How to run it
 
-1. In each client, switch on **only** the step 18 **staging** connector
-   (`https://learn-mcp-step-18-staging.osama-minhas-2.workers.dev/mcp`).
+1. In each client, switch on **only** the step 20 **staging** connector
+   (`https://learn-mcp-step-20-staging.osama-minhas-3.workers.dev/mcp`).
 2. Open a **new chat** for each of the three groups below, and send the prompts of that
    group one after another, in this order, waiting for each answer.
 3. If the assistant asks to confirm a change (M14, M15), **decline**: only the tool it
