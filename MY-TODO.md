@@ -42,12 +42,11 @@ By hand instead: commit in GitHub Desktop, then in **History** right-click the c
 step **21**, live URL `https://learn-mcp-step-21.osama-minhas-3.workers.dev/mcp`, and the
 step 21 defence video link.
 
-## 4. GitHub Actions: one old run is waiting for me (optional)
+## 4. GitHub Actions approvals
 
-Actions → workflow **step-21** → the run on `main` for commit `208a1b7` waits for the
-`production` approval. Production already runs 1.3.1, so either **approve** it (it
-redeploys the same 1.3.1 and the run turns green) or leave it. Don't **reject** it: a
-rejected deployment marks the run as failed.
+When a step 21 run on `main` waits for the `production` approval, **approve** it or leave
+it, but don't **reject** it: a rejected deployment marks the run as failed. (The run for
+`208a1b7` was approved on 2026-12-11 and is green.)
 
 ## 5. After grading
 

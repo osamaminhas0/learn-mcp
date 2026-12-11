@@ -27,6 +27,12 @@ needed because production already ran 1.3.1 from the release above. The redeploy
 staging on Worker version `ba87d5ca` (still 1.3.1). The tests also passed on the
 `step-21-done` tag ([run 48652838786](https://github.com/osamaminhas0/learn-mcp/actions/runs/48652838786)).
 
+**Redeployed by CI, 2026-12-11, same 1.3.1 code:** the next push to `main` (`208a1b7`,
+docs only) ran the whole path again ([run 48728336201](https://github.com/osamaminhas0/learn-mcp/actions/runs/48728336201)):
+staging became Worker version `dfc5fd63`, and the `deploy-production` job, approved at
+08:01 UTC, put production on `88672d5e`. Both answer 401 without a token with
+`X-Stockroom-Release: 1.3.1`.
+
 A patch: no tool, argument, field or description changed, so `tools/list` (and the
 eval gate's fingerprint) is the same as 1.3.0's. Each fix has a regression test.
 
