@@ -2,6 +2,14 @@
 
 **Live MCP URL:** https://learn-mcp-step-05.osama-minhas333.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-2.png](claude-2.png), [claude-3.png](claude-3.png) | More: [chatgpt-2.png](chatgpt-2.png), [chatgpt-3.png](chatgpt-3.png), [chatgpt-4.png](chatgpt-4.png) |
+
+What each screenshot proves is under "How I tested it" below.
+
 ## What I built
 
 The step 4 server (same OAuth sign-in, companies and roles) with its business data moved into **Neon Postgres**. It deploys as its own Worker (`learn-mcp-step-05`) with its own D1 sign-in database (`learn-mcp-step-05-auth`). The KV notes tools and the `NOTES` binding are gone: this step's data is a year of sales.

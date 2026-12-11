@@ -2,6 +2,14 @@
 
 **Live MCP URL:** https://learn-mcp-step-04.osama-minhas333.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+|  | More: [chatgpt-2.png](chatgpt-2.png) |
+
+What each screenshot proves is under "How I tested it" below.
+
 ## What I built
 
 The step 3 notes server, now behind OAuth sign-in. It deploys as its own Worker (`learn-mcp-step-04`) with its own KV namespace (`learn-mcp-step-04-notes`) and a D1 database used only for auth data (`learn-mcp-step-04-auth`).

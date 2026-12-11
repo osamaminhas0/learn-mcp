@@ -2,6 +2,14 @@
 
 **Live MCP URL:** https://learn-mcp-step-14.osama-minhas-2.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-2.png](claude-2.png), [claude-3.png](claude-3.png), [claude-4.png](claude-4.png), [claude-5.png](claude-5.png), [claude-6.png](claude-6.png), [claude-7.png](claude-7.png) | More: [chatgpt-10.png](chatgpt-10.png), [chatgpt-2.png](chatgpt-2.png), [chatgpt-3.png](chatgpt-3.png), [chatgpt-4.png](chatgpt-4.png), [chatgpt-5.png](chatgpt-5.png), [chatgpt-6.png](chatgpt-6.png), [chatgpt-7.png](chatgpt-7.png), [chatgpt-8.png](chatgpt-8.png), [chatgpt-9.png](chatgpt-9.png) |
+
+What each screenshot proves is under Results below.
+
 ## What I built
 
 The step 13 sales report Workflow, now exposed as an **MCP task** (the Tasks extension, `io.modelcontextprotocol/tasks`, protocol revision 2026-07-28), with the step 13 tools kept as the fallback.

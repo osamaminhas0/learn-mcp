@@ -2,6 +2,13 @@
 
 **Live MCP URL:** https://learn-mcp-step-08.osama-minhas333.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+
+What each screenshot proves is under Results below.
+
 ## What I built
 
 The step 7 multi-tenant sales server, now able to search by meaning. Everything stays in the same Neon tables, under the same forced row-level security, on both tiers.

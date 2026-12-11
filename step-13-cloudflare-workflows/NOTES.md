@@ -2,6 +2,14 @@
 
 **Live MCP URL:** https://learn-mcp-step-13.osama-minhas333.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-2.png](claude-2.png), [claude-3.png](claude-3.png), [claude-4.png](claude-4.png), [claude-5.png](claude-5.png), [claude-6.png](claude-6.png) | More: [chatgpt-2.png](chatgpt-2.png), [chatgpt-3.png](chatgpt-3.png), [chatgpt-4.png](chatgpt-4.png), [chatgpt-5.png](chatgpt-5.png), [chatgpt-6.png](chatgpt-6.png), [chatgpt-7.png](chatgpt-7.png), [chatgpt-8.png](chatgpt-8.png), [chatgpt-9.png](chatgpt-9.png) |
+
+What each screenshot proves is under Results below.
+
 ## What I built
 
 - **The `generate_sales_report` Workflow** (`SalesReportWorkflow` in `src/report-workflow.ts`, binding `SALES_REPORT`, Workflow name `learn-mcp-step-13-sales-report`). It runs in the same Worker that serves `/mcp`. One run builds one company's report for one calendar year:

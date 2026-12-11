@@ -2,6 +2,14 @@
 
 **Live MCP URL:** https://learn-mcp-step-02.osama-minhas333.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-2.png](claude-2.png) | More: [chatgpt-2.png](chatgpt-2.png), [chatgpt-3.png](chatgpt-3.png) |
+
+What each screenshot proves is under "How I tested it" below.
+
 ## What I built
 
 The step 1 server became Stockroom's account-notes server, for sales reps' notes such as "called Ali at Karachi Foods, wants a price list on Friday". It has four tools, and the notes are stored in a Workers KV namespace (`learn-mcp-step-02-notes`, bound as `NOTES`):

@@ -2,6 +2,14 @@
 
 **Live MCP URL:** https://learn-mcp-step-10.osama-minhas333.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-2.png](claude-2.png), [claude-3.png](claude-3.png), [claude-4.png](claude-4.png), [claude-5.png](claude-5.png), [claude-6.png](claude-6.png) |  |
+
+What each screenshot proves is under Results below.
+
 ## What I built
 
 - **Shared skill `monthly-sales-review`** in `skills/monthly-sales-review/` (`SKILL.md` plus `references/checklist.md`). It walks the model through a monthly review: pick the month, read `get_company_settings` and the company playbook, then `get_sales_summary` (by month, product, customer) and `list_orders`, show the chart and the table, and write a short summary with recommendations. Every number must come from a tool result.

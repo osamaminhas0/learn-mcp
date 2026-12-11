@@ -4,6 +4,14 @@
 
 **Staging:** `https://learn-mcp-step-20-staging.osama-minhas-3.workers.dev/mcp`
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-2.png](claude-2.png) | More: [chatgpt-2.png](chatgpt-2.png), [chatgpt-3.png](chatgpt-3.png), [chatgpt-4.png](chatgpt-4.png) |
+
+What each screenshot proves is under Results below.
+
 ## What I built
 
 - **Three plans** (Free 150, Pro 3,000 for $19, Team 15,000 for $79 usage units a

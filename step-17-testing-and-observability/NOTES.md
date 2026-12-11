@@ -2,6 +2,14 @@
 
 **Live MCP URL:** https://learn-mcp-step-17.osama-minhas-2.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-2.png](claude-2.png), [claude-3.png](claude-3.png), [claude-4.png](claude-4.png), [claude-5.png](claude-5.png), [claude-6.png](claude-6.png) |  |
+
+What each screenshot proves is under Results below.
+
 Where to look when something breaks is in **[OBSERVABILITY.md](OBSERVABILITY.md)**. The server's boundaries and the check that enforces them are in **[ARCHITECTURE.md](ARCHITECTURE.md)**. The eval set and its results are in **[evals/](evals/RESULTS.md)**.
 
 ## What I built

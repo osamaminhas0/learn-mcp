@@ -2,6 +2,14 @@
 
 **Live MCP URL:** https://learn-mcp-step-06.osama-minhas333.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-2.png](claude-2.png), [claude-3.png](claude-3.png) | More: [chatgpt-2.png](chatgpt-2.png), [chatgpt-3.png](chatgpt-3.png) |
+
+What each screenshot proves is under "Deployed and tested (8 Dec 2026)" below.
+
 ## What I built
 
 The step 5 sales server, made ready for paying customers. It deploys as its own Worker (`learn-mcp-step-06`) with its own D1 sign-in database (`learn-mcp-step-06-auth`), its own Neon branches and its own Hyperdrive config.

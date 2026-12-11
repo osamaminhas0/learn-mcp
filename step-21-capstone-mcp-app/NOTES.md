@@ -3,6 +3,14 @@
 **Live `/mcp` URL:** https://learn-mcp-step-21.osama-minhas-3.workers.dev/mcp
 **Staging:** https://learn-mcp-step-21-staging.osama-minhas-3.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-2.png](claude-2.png), [claude-3.png](claude-3.png), [claude-4.png](claude-4.png), [claude-5.png](claude-5.png), [claude-6.png](claude-6.png), [claude-7.png](claude-7.png) | More: [chatgpt-2.png](chatgpt-2.png), [chatgpt-3.png](chatgpt-3.png), [chatgpt-4.png](chatgpt-4.png), [chatgpt-5.png](chatgpt-5.png), [chatgpt-6.png](chatgpt-6.png), [chatgpt-7.png](chatgpt-7.png), [chatgpt-8.png](chatgpt-8.png), [chatgpt-9.png](chatgpt-9.png) |
+
+What each screenshot proves is under Results below.
+
 Stockroom Inventory is Stockroom's next product: an inventory and purchasing app for small distributors and retailers. Staff run the stockroom by asking Claude or ChatGPT, and the right screen appears in the chat. It is a new product, not the sales assistant from steps 1 to 20: it starts from a copy of step 20 (with the 2026-12-10 audit fixes merged in) for the auth, tenant, widget-build, security and test plumbing, and replaces all the sales code.
 
 ## Agreed design (2026-12-10)

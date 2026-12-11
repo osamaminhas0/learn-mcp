@@ -2,6 +2,13 @@
 
 **Live MCP URL:** https://learn-mcp-step-01.osama-minhas333.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+
+What each screenshot proves is under "How I tested it" below.
+
 ## What I built
 
 A minimal remote MCP server for Stockroom, running on Cloudflare Workers and reached over Streamable HTTP at `/mcp`, with no sign-in yet. It has two tools:

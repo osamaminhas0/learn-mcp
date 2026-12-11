@@ -2,6 +2,14 @@
 
 **Live MCP URL:** https://learn-mcp-step-12.osama-minhas333.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-2.png](claude-2.png) | More: [chatgpt-2.png](chatgpt-2.png), [chatgpt-3.png](chatgpt-3.png), [chatgpt-4.png](chatgpt-4.png), [chatgpt-5.png](chatgpt-5.png) |
+
+What each screenshot proves is under Results below.
+
 ## What I built
 
 - **`bulk_import_orders`** takes a CSV of orders as text (header `customer_email,order_date,product,quantity`, at most 500 rows and 50,000 characters). It checks the header and the limits, records the import in Neon, splits the rows into batches of 50, sends one queue message per batch with `sendBatch`, and answers at once with the `import_id`. It never creates orders itself, so the tool call stays fast however big the file is.

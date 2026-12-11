@@ -2,6 +2,14 @@
 
 **Live MCP URL:** https://learn-mcp-step-15.osama-minhas-2.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-2.png](claude-2.png), [claude-3.png](claude-3.png), [claude-4.png](claude-4.png), [claude-5.png](claude-5.png), [claude-6.png](claude-6.png) | More: [chatgpt-2.png](chatgpt-2.png), [chatgpt-3.png](chatgpt-3.png), [chatgpt-4.png](chatgpt-4.png), [chatgpt-5.png](chatgpt-5.png), [chatgpt-6.png](chatgpt-6.png) |
+
+What each screenshot proves is under Results below.
+
 ## What I built
 
 Business events on the **MCP Events extension** (`io.modelcontextprotocol/events`, Beta, protocol revision 2026-07-28), with a plain-tool fallback.

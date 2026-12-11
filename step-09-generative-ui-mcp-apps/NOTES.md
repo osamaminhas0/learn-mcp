@@ -2,6 +2,14 @@
 
 **Live MCP URL:** https://learn-mcp-step-09.osama-minhas333.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-2.png](claude-2.png), [claude-3.png](claude-3.png) | More: [chatgpt-2.png](chatgpt-2.png), [chatgpt-3.png](chatgpt-3.png), [chatgpt-4.png](chatgpt-4.png) |
+
+What each screenshot proves is under Results below.
+
 ## What I built
 
 Three React widgets, served by the step 8 server as MCP Apps `ui://` resources:

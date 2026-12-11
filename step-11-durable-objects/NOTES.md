@@ -2,6 +2,14 @@
 
 **Live MCP URL:** https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-2.png](claude-2.png), [claude-3.png](claude-3.png), [claude-4.png](claude-4.png), [claude-5.png](claude-5.png), [claude-6.png](claude-6.png), [claude-7.png](claude-7.png) | More: [chatgpt-2.png](chatgpt-2.png), [chatgpt-3.png](chatgpt-3.png) |
+
+What each screenshot proves is under Results below.
+
 ## What I built
 
 - **`UserState` Durable Object** (`src/user-state.ts`), one per signed-in user per company, named `org:<orgId>:user:<userId>` with the step 7 `tenantObjectName` helper. It uses the SQLite storage backend (`new_sqlite_classes`, the one the free plan allows), is bound as `USER_STATE` in the same Worker that serves `/mcp`, and is exported from `src/index.ts`.

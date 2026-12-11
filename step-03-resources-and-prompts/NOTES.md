@@ -2,6 +2,14 @@
 
 **Live MCP URL:** https://learn-mcp-step-03.osama-minhas333.workers.dev/mcp
 
+<!-- screenshots -->
+| Claude | ChatGPT |
+| --- | --- |
+| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-2.png](claude-2.png) | More: [chatgpt-2.png](chatgpt-2.png) |
+
+What each screenshot proves is under "How I tested it" below.
+
 ## What I built
 
 The step 2 notes server, now reachable three ways. It has its own KV namespace (`learn-mcp-step-03-notes`), so step 2's data stays separate.
