@@ -14,7 +14,7 @@ and the events, in three chats.
 
 | | Claude (claude.ai and Claude Desktop) | ChatGPT |
 | --- | --- | --- |
-| User | user 1, `osama.minhas333@gmail.com` (shared tier) | user 2, `armanbusinesses9@gmail.com` (dedicated tier) |
+| User | user 1, `<claude-user-email>` (shared tier) | user 2, `<chatgpt-user-email>` (dedicated tier) |
 | Connector | **Settings → Connectors → Add custom connector**, URL above | **Settings → Apps → Create** (developer mode), URL above, OAuth |
 | Only this one on | switch off every other `learn-mcp-step-*` connector | same |
 

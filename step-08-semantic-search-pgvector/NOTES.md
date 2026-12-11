@@ -94,7 +94,7 @@ Both companies were seeded on production first: `db:seed` for user 1 (shared tie
 
 ## Defence video
 
-_Pending: step 8 is a milestone (steps 4, 8, 10, 15, 18 and 21). Recorded at the end, with its link added here._
+- **Defence video** (up to five minutes): _pending: recorded at the end, and its unlisted link goes on this line_
 
 ## How to run it
 

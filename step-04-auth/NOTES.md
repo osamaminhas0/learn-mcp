@@ -92,7 +92,7 @@ Checked: token validation, redirect URIs, secret handling, CORS, and the CIMD fe
 
 ## Defence video
 
-_Pending: step 4 is a milestone (steps 4, 8, 10, 15, 18 and 21). Recorded at the end, with its link added here._
+- **Defence video** (up to five minutes): _pending: recorded at the end, and its unlisted link goes on this line_
 
 ## Practice
 
@@ -101,7 +101,6 @@ Practice: 1 B, 2 C, 3 D, 4 A, 5 B, 6 C, 7 A, 8 D, 9 C, 10 A
 
 ## Reflection
 
-<!-- Write these three lines yourself, in your own words. -->
 - What I learned:Signing in is only part of security; each request also needs a company and a current membership check.
 - What was hard and how I got past it:A new user’s company was being created too late. Moving that work into the session hook fixed the flow.
 - What I will learn next on my own: I want to explore email verification and company SSO.

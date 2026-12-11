@@ -1,8 +1,8 @@
-https://learn-mcp-step-18.osama-minhas-2.workers.dev/mcp
-
 # Step 18 notes: deploying and testing
 
-Staging: `https://learn-mcp-step-18-staging.osama-minhas-2.workers.dev/mcp`
+**Live MCP URL:** https://learn-mcp-step-18.osama-minhas-2.workers.dev/mcp
+
+**Staging:** `https://learn-mcp-step-18-staging.osama-minhas-2.workers.dev/mcp`
 
 ## What I built
 
@@ -92,13 +92,13 @@ Both signed up on **production** (checked in D1 `learn-mcp-step-18-auth`), then 
 
 | Client | User | Company | Tier | Data |
 | --- | --- | --- | --- | --- |
-| Claude | `osama.minhas333@gmail.com` | Osama Minhas's company | shared (`HYPERDRIVE`) | 141 orders, 3 policy documents, 12 products embedded |
-| ChatGPT | `armanbusinesses9@gmail.com` | Arman Businesses's company | dedicated (`HYPERDRIVE_ENTERPRISE`) | 141 orders, 3 policy documents, 12 products embedded |
+| Claude | `<claude-user-email>` | Osama Minhas's company | shared (`HYPERDRIVE`) | 141 orders, 3 policy documents, 12 products embedded |
+| ChatGPT | `<chatgpt-user-email>` | Arman Businesses's company | dedicated (`HYPERDRIVE_ENTERPRISE`) | 141 orders, 3 policy documents, 12 products embedded |
 
 Run in `step-18-deploy-and-test` with `../.env.account2` loaded:
 
-1. `npm run db:seed -- osama.minhas333@gmail.com --production`
-2. `npm run db:make-dedicated -- armanbusinesses9@gmail.com "Arman Businesses's company" --production`
+1. `npm run db:seed -- <claude-user-email> --production`
+2. `npm run db:make-dedicated -- <chatgpt-user-email> "Arman Businesses's company" --production`
 3. `npm run embed -- --production`
 
 CI: the D1 migration steps of the pipeline were checked with the CI credentials against both environments ("No migrations to apply").
@@ -181,7 +181,7 @@ keep each chat short, and check every write in the audit log, never from the rep
 
 ## Defence video
 
-Pending: step 18 is a milestone. Recorded at the end, with its link added here.
+- **Defence video** (up to five minutes): _pending: recorded at the end, and its unlisted link goes on this line_
 
 ## How to run it
 

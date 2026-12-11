@@ -1,8 +1,8 @@
-https://learn-mcp-step-19.osama-minhas-2.workers.dev/mcp
-
 # Step 19 notes: the intent-driven sales dashboard
 
-Staging: `https://learn-mcp-step-19-staging.osama-minhas-2.workers.dev/mcp`
+**Live MCP URL:** https://learn-mcp-step-19.osama-minhas-2.workers.dev/mcp
+
+**Staging:** `https://learn-mcp-step-19-staging.osama-minhas-2.workers.dev/mcp`
 
 ## What I built
 
@@ -92,16 +92,16 @@ two users, one company each), then seeded on 2026-12-10:
 
 | Client | User | Company | Tier | Data |
 | --- | --- | --- | --- | --- |
-| Claude | `osama.minhas333@gmail.com` | Osama Minhas's company | shared (`HYPERDRIVE`) | 141 orders (2026-01-01 to 2026-12-28, so a few sample orders are dated later this month; 5 orders up to 2026-12-09), 3 policy documents, 12 products embedded |
-| ChatGPT | `armanbusinesses9@gmail.com` | Arman Businesses's company | dedicated (`HYPERDRIVE_ENTERPRISE`) | the same sample set, in its own database |
+| Claude | `<claude-user-email>` | Osama Minhas's company | shared (`HYPERDRIVE`) | 141 orders (2026-01-01 to 2026-12-28, so a few sample orders are dated later this month; 5 orders up to 2026-12-09), 3 policy documents, 12 products embedded |
+| ChatGPT | `<chatgpt-user-email>` | Arman Businesses's company | dedicated (`HYPERDRIVE_ENTERPRISE`) | the same sample set, in its own database |
 
 Neither company has a playbook yet, so the target panel says no target is set until an
 admin sets one (`update_company_playbook`).
 
 Run in `step-19-generative-ui-dashboard` with `../.env.account2` loaded:
 
-1. `npm run db:seed -- osama.minhas333@gmail.com --production`
-2. `npm run db:make-dedicated -- armanbusinesses9@gmail.com "Arman Businesses's company" --production`
+1. `npm run db:seed -- <claude-user-email> --production`
+2. `npm run db:make-dedicated -- <chatgpt-user-email> "Arman Businesses's company" --production`
 3. `npm run embed -- --production`
 
 ## Retrospective: where generative UI helps, and where a fixed UI is better

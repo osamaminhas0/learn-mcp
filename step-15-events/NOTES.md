@@ -1,6 +1,6 @@
 # Step 15 notes: Events
 
-Live server: https://learn-mcp-step-15.osama-minhas-2.workers.dev/mcp
+**Live MCP URL:** https://learn-mcp-step-15.osama-minhas-2.workers.dev/mcp
 
 ## What I built
 
@@ -181,16 +181,16 @@ The order total and the December total above assume nothing else was ordered in 
 
 ## Users and data
 
-- User 1 `osama.minhas333@gmail.com`: shared tier, used in Claude. Seeded 2026-12-09 (141 orders, policies embedded).
-- User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier, used in ChatGPT. Seeded 2026-12-09 (141 orders on the dedicated database, policies embedded).
+- User 1 `<claude-user-email>`: shared tier, used in Claude. Seeded 2026-12-09 (141 orders, policies embedded).
+- User 2 `<chatgpt-user-email>`, "Arman Businesses's company": dedicated tier, used in ChatGPT. Seeded 2026-12-09 (141 orders on the dedicated database, policies embedded).
 
 Seeding, after both have signed up. Run in `step-15-events` with `../.env.account2` loaded:
 
-1. `npm run db:seed -- osama.minhas333@gmail.com --production`
-2. `npm run db:make-dedicated -- armanbusinesses9@gmail.com "Arman Businesses's company" --production`
+1. `npm run db:seed -- <claude-user-email> --production`
+2. `npm run db:make-dedicated -- <chatgpt-user-email> "Arman Businesses's company" --production`
 3. `npm run embed -- --production`
-4. `npm run db:seed-event-target -- osama.minhas333@gmail.com --production`
-5. `npm run db:seed-event-target -- armanbusinesses9@gmail.com --production`
+4. `npm run db:seed-event-target -- <claude-user-email> --production`
+5. `npm run db:seed-event-target -- <chatgpt-user-email> --production`
 
 ## Results
 
@@ -200,7 +200,7 @@ Seeding, after both have signed up. Run in `step-15-events` with `../.env.accoun
 
 ## Defence video
 
-_Pending: recorded at the end (step 15 is a milestone)._
+- **Defence video** (up to five minutes): _pending: recorded at the end, and its unlisted link goes on this line_
 
 ## How to run it
 

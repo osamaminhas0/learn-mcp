@@ -1,6 +1,6 @@
 # Step 14 notes: Long-running work with Tasks
 
-Live server: https://learn-mcp-step-14.osama-minhas-2.workers.dev/mcp
+**Live MCP URL:** https://learn-mcp-step-14.osama-minhas-2.workers.dev/mcp
 
 ## What I built
 
@@ -104,8 +104,8 @@ After seeding, each company has the 141 sample orders, all in 2026. Any report t
 
 ## Users and data
 
-- User 1 `osama.minhas333@gmail.com`: shared tier, used in Claude. Seeded 2026-12-09 (141 orders, policies embedded).
-- User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier, used in ChatGPT. Seeded 2026-12-09 (141 orders on the dedicated database, policies embedded).
+- User 1 `<claude-user-email>`: shared tier, used in Claude. Seeded 2026-12-09 (141 orders, policies embedded).
+- User 2 `<chatgpt-user-email>`, "Arman Businesses's company": dedicated tier, used in ChatGPT. Seeded 2026-12-09 (141 orders on the dedicated database, policies embedded).
 
 ## Results
 

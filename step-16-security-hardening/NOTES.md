@@ -1,6 +1,6 @@
 # Step 16 notes: Security hardening
 
-Live server: https://learn-mcp-step-16.osama-minhas-2.workers.dev/mcp
+**Live MCP URL:** https://learn-mcp-step-16.osama-minhas-2.workers.dev/mcp
 
 The threat model, every risk with its fix and the test that proves it, cross-tenant attacks, stale authority, secret rotation and the limits are in **[SECURITY.md](SECURITY.md)**. This file says what changed, how to try it, and the results.
 
@@ -50,16 +50,16 @@ Step 16 runs on the **second Cloudflare account** (subdomain `osama-minhas-2`), 
 
 ## Users and data
 
-- User 1 `osama.minhas333@gmail.com`: shared tier, used in Claude. Seeded 2026-12-09 (141 orders, policies embedded).
-- User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier, used in ChatGPT. Seeded 2026-12-09 (141 orders on the dedicated database, policies embedded).
+- User 1 `<claude-user-email>`: shared tier, used in Claude. Seeded 2026-12-09 (141 orders, policies embedded).
+- User 2 `<chatgpt-user-email>`, "Arman Businesses's company": dedicated tier, used in ChatGPT. Seeded 2026-12-09 (141 orders on the dedicated database, policies embedded).
 
 Seeding, after both have signed up. Run in `step-16-security-hardening` with `../.env.account2` loaded:
 
-1. `npm run db:seed -- osama.minhas333@gmail.com --production`
-2. `npm run db:make-dedicated -- armanbusinesses9@gmail.com "Arman Businesses's company" --production`
+1. `npm run db:seed -- <claude-user-email> --production`
+2. `npm run db:make-dedicated -- <chatgpt-user-email> "Arman Businesses's company" --production`
 3. `npm run embed -- --production`
-4. `npm run db:seed-injection -- osama.minhas333@gmail.com --production`
-5. `npm run db:seed-injection -- armanbusinesses9@gmail.com --production`
+4. `npm run db:seed-injection -- <claude-user-email> --production`
+5. `npm run db:seed-injection -- <chatgpt-user-email> --production`
 
 ## Trying it in Claude and ChatGPT
 

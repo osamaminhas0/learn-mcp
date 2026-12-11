@@ -1,6 +1,6 @@
 # Step 09 notes: Generative UI with MCP Apps
 
-Live server: https://learn-mcp-step-09.osama-minhas333.workers.dev/mcp
+**Live MCP URL:** https://learn-mcp-step-09.osama-minhas333.workers.dev/mcp
 
 ## What I built
 

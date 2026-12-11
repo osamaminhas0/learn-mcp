@@ -1,6 +1,6 @@
 # Step 11 notes: Per-user state with Durable Objects
 
-Live server: https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp
+**Live MCP URL:** https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp
 
 ## What I built
 
@@ -61,8 +61,8 @@ Connect `https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp`, sign up, an
 
 ## Users and data (seeded 2026-12-09)
 
-- User 1 `osama.minhas333@gmail.com`, "Osama Minhas's company": shared tier, 141 sample orders, policies and products embedded. Used in Claude.
-- User 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company": dedicated tier (`HYPERDRIVE_ENTERPRISE`), 141 sample orders, policies and products embedded. Used in ChatGPT.
+- User 1 `<claude-user-email>`, "Osama Minhas's company": shared tier, 141 sample orders, policies and products embedded. Used in Claude.
+- User 2 `<chatgpt-user-email>`, "Arman Businesses's company": dedicated tier (`HYPERDRIVE_ENTERPRISE`), 141 sample orders, policies and products embedded. Used in ChatGPT.
 
 ## Results
 

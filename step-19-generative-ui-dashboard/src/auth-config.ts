@@ -22,7 +22,7 @@ export const WRITE_SCOPE = "stockroom:write";
 export const OAUTH_SCOPES = ["openid", "profile", "email", "offline_access", READ_SCOPE, WRITE_SCOPE];
 
 export interface AuthSettings {
-  /** The public URL of this Worker, e.g. https://learn-mcp-step-14.<you>.workers.dev */
+  /** The public URL of this Worker, e.g. https://learn-mcp-step-19.<you>.workers.dev */
   baseURL: string;
   /** Signs cookies and the OAuth query that travels through the sign-in pages. */
   secret: string;

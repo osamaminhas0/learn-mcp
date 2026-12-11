@@ -115,7 +115,7 @@ The pages hold no data and use versioned `ui://stockroom-inventory/v1/...` URIs,
 
 ## Seeded data (2026-12-10)
 
-Both users signed up first (checked in D1: `osama.minhas333@gmail.com` in "Osama Minhas's company" and `armanbusinesses9@gmail.com` in "Arman Businesses's company", each the company's admin, which counts as manager). Then `npm run db:seed -- <email> --production` loaded each company, and a count per company (filtered by `org_id`) confirmed: 10 products (4 at or below their reorder point), 2 suppliers, 10 prices, the two terms documents as 15 embedded passages (8 + 7).
+Both users signed up first (checked in D1: `<claude-user-email>` in "Osama Minhas's company" and `<chatgpt-user-email>` in "Arman Businesses's company", each the company's admin, which counts as manager). Then `npm run db:seed -- <email> --production` loaded each company, and a count per company (filtered by `org_id`) confirmed: 10 products (4 at or below their reorder point), 2 suppliers, 10 prices, the two terms documents as 15 embedded passages (8 + 7).
 
 **Prompts to try** (switch on only the step 21 connector):
 - "Give me an overview of the stockroom." → KPI dashboard
@@ -130,8 +130,8 @@ Each screenshot was checked, then confirmed in the production audit log (company
 
 | Client, user | Screens shown | Audit log (that company only) |
 | --- | --- | --- |
-| **Claude**, `osama.minhas333@gmail.com` (Osama Minhas's company): `claude.png` to `claude-7.png` | KPI dashboard (stock value PKR 152,680, 4 of 10 below reorder point, nothing waiting or late), stock table with the 4 low items and the "Reorder" action, reorder form (all four from Karachi Grains, estimated PKR 105,550), and a supplier-terms answer quoting Karachi Grains rule 5 with its document and rule number | 13:21:20 `show_inventory_dashboard` ok, 13:21:23 `show_stock` ok, 13:21:55 `open_reorder_form` ok, 13:22:10 `list_purchase_orders` ok, 13:22:58 `search_supplier_terms` ok |
-| **ChatGPT**, `armanbusinesses9@gmail.com` (Arman Businesses's company): `chatgpt.png` to `chatgpt-9.png` | Stock table (all 10 products, 4 low), reorder form (same suggestions), KPI dashboard | 13:24:28 `show_stock` ok, 13:24:45 `open_reorder_form` ok, 13:24:53 `show_inventory_dashboard` ok |
+| **Claude**, `<claude-user-email>` (Osama Minhas's company): `claude.png` to `claude-7.png` | KPI dashboard (stock value PKR 152,680, 4 of 10 below reorder point, nothing waiting or late), stock table with the 4 low items and the "Reorder" action, reorder form (all four from Karachi Grains, estimated PKR 105,550), and a supplier-terms answer quoting Karachi Grains rule 5 with its document and rule number | 13:21:20 `show_inventory_dashboard` ok, 13:21:23 `show_stock` ok, 13:21:55 `open_reorder_form` ok, 13:22:10 `list_purchase_orders` ok, 13:22:58 `search_supplier_terms` ok |
+| **ChatGPT**, `<chatgpt-user-email>` (Arman Businesses's company): `chatgpt.png` to `chatgpt-9.png` | Stock table (all 10 products, 4 low), reorder form (same suggestions), KPI dashboard | 13:24:28 `show_stock` ok, 13:24:45 `open_reorder_form` ok, 13:24:53 `show_inventory_dashboard` ok |
 
 - Stock value checked by hand from the seed: 7×1,200 + 9×5,600 + 12×600 + 3×2,850 + 80×165 + 15×1,350 + 9×320 + 60×450 + 22×520 + 48×70 = PKR 152,680, as both clients show.
 - **The search abstained honestly where it should:** the terms speak of damaged *bags*, not cartons, and Claude said so instead of inventing a carton rule.
@@ -284,8 +284,8 @@ I would first sell an inventory setup service to small retailers. Instead of sel
 
 ## Demo and defence videos
 
-- Demo video: _pending_
-- Defence video: _pending_
+- **Demo video** (up to three minutes, shows the product to a client): _pending: recorded at the end, and its unlisted link goes on this line_
+- **Defence video** (up to ten minutes, explains the code): _pending: recorded at the end, and its unlisted link goes on this line_
 
 ## What I built
 I built Stockroom Inventory to manage stock, suppliers, and purchase orders through Claude and ChatGPT.

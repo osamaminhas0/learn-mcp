@@ -7,8 +7,8 @@ A support session, not a build session: no server code changed. The user took sc
 - **Remaining-work guide** `GUIDE-steps-01-09-remaining.md` (status table for steps 1 to 9 and how to do each item). Its table was a snapshot at the start of the session; `MY-TODO.md` holds the live checklist.
 - **Steps 1 to 3 in ChatGPT: done.** `chatgpt.png` (plus `-2`, `-3`) in each folder, ChatGPT result lines written in each NOTES, step 2's "Results in Claude" filled from `claude.png`. Commits 59966db and the step 3 menu note after it, **pushed** to origin at the user's request.
 - **Step 7 users:**
-  - user 1 `osama.minhas333@gmail.com`, "Osama Minhas's company", shared tier, seeded with 141 orders on the production branch; its currency was set to USD during the user's Claude test;
-  - user 2 `armanbusinesses9@gmail.com`, "Arman Businesses's company", moved to the dedicated tier with `db:make-dedicated` (141 sample orders in `stockroom-enterprise`).
+  - user 1 `<claude-user-email>`, "Osama Minhas's company", shared tier, seeded with 141 orders on the production branch; its currency was set to USD during the user's Claude test;
+  - user 2 `<chatgpt-user-email>`, "Arman Businesses's company", moved to the dedicated tier with `db:make-dedicated` (141 sample orders in `stockroom-enterprise`).
 - **Step 7 NOTES corrected** (commit 0e7fa47): the "Show order E-1" prompt was wrong (see below), replaced by a create-order-then-check-from-user-2 test; the PKR/USD limitation noted.
 
 ## Decisions and why

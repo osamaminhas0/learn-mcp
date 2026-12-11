@@ -13,7 +13,7 @@ import { fetchClientMetadataResource } from "./cimd-fetch";
 export const ORG_CLAIM = "org_id";
 
 export interface AuthSettings {
-  /** The public URL of this Worker, e.g. https://learn-mcp-step-14.<you>.workers.dev */
+  /** The public URL of this Worker, e.g. https://learn-mcp-step-15.<you>.workers.dev */
   baseURL: string;
   /** Signs cookies and the OAuth query that travels through the sign-in pages. */
   secret: string;
