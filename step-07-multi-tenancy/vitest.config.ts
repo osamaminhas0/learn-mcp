@@ -44,6 +44,9 @@ export default defineConfig(async () => {
       }),
     ],
     test: {
+      // Some tests loop over every table, role and company against a real Postgres;
+      // on a slow laptop one can pass 5 s (the default), so allow 30 s.
+      testTimeout: 30_000,
       globalSetup: ["./test/global-setup.ts"],
       setupFiles: ["./test/setup.ts"],
       // pg is CommonJS with relative require()s that the Workers test runtime can't
