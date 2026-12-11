@@ -4,7 +4,7 @@ How a change to Stockroom Inventory gets from a branch to the shops that use it,
 how it is taken back when something goes wrong. It is the step 18 release path, applied
 to this product: `.github/workflows/step-21.yml` runs sections 2 to 5 by itself on every
 push to `main` (once the repo has the deploy secrets and `DEPLOY_ENABLED`), and the same
-commands work by hand from a laptop, which is how 1.3.0 reached production on 2026-12-10.
+commands work by hand from a laptop, which is how 1.3.0 and 1.3.1 reached production on 2026-12-10.
 
 | Environment | Worker | `/mcp` | Neon branch (via Hyperdrive) |
 | --- | --- | --- | --- |

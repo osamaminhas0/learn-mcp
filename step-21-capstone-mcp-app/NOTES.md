@@ -218,6 +218,8 @@ All companies share one deployment; a new client is a new company, not a new ser
 
 From this folder, with Node 24 and Docker. The secrets are set once per Worker with `npx wrangler secret put <NAME>`, typed at the prompt, never in a file that is committed.
 
+**Wrangler, not the `cf` CLI:** every step in this fork (1 to 21) is configured in `wrangler.jsonc` and deployed with Wrangler, because they were built from 2026-12-07 to 2026-12-10 and the bootcamp moved to the Cloudflare CLI (`cf` 1.0, `cloudflare.config.ts`) on 2026-12-10, when the steps were already live and being graded. Converting 21 deployed steps with `cf migrate` just before submission would risk breaking servers the graders test, for no change in what the tools do; a new step would start on `cf`.
+
 ```bash
 npm install                                     # the pinned dependencies
 npm run test:db                                 # the local test Postgres in Docker, port 54329
