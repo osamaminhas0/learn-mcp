@@ -5,6 +5,21 @@ tested, deployed, documented, committed, tagged and pushed: see
 [GRADING-INDEX.md](GRADING-INDEX.md). Only the videos, the form and the clean-up after
 grading are mine.
 
+## 0. New on 2026-12-12 (do these first)
+
+- [ ] **Sign in the `claude` command once:** `claude auth login` in a terminal, finish in
+      the browser. Then Claude can run the evals without an API key and release step 18's
+      fix (1.1.2) to production through the gate (steps 19 and 20 the same).
+- [ ] **Allow Claude to run `npm run check:live-rls`** in step 21 (reads the real Neon
+      catalog, changes nothing), so its result can go in NOTES.
+- [ ] **Retake step 18's row 6 in Claude** after the production release: "Why did the old
+      flat sales spreadsheet give contradictory answers?" must call `compare_designs`.
+- [ ] **Reflections in my own words.** `REFLECTIONS-AND-CLIENT-DRAFT.md` at the root is a
+      draft written by a tool, not by me: don't paste it. Use it only as a list of facts,
+      and keep it out of git.
+- [ ] **Decide on new tags** (`step-NN-done-v4`, `step-21-done-v3`) once the above is done,
+      so the grader reads the new commits; then update `GRADING-INDEX.md`.
+
 ## 1. Record the videos (the only work left)
 
 | Step | Video | Length | Where the link goes |

@@ -45,9 +45,9 @@ Auth); steps 1 to 3 need no sign-in. Steps 7 to 21 keep a cross-tenant suite pas
 | 15 Events (milestone) | [step 15](https://learn-mcp-step-15.osama-minhas-2.workers.dev/mcp) | 257 | 12 | NOTES: delivery modes, duplicates |
 | 16 Security hardening | [step 16](https://learn-mcp-step-16.osama-minhas-2.workers.dev/mcp) | 309 | 8 | `SECURITY.md` |
 | 17 Testing and observability | [step 17](https://learn-mcp-step-17.osama-minhas-2.workers.dev/mcp) | 359 | 7 | `ARCHITECTURE.md`, `scripts/check-architecture.sh`, `evals/RESULTS.md`, `OBSERVABILITY.md` |
-| 18 Deploy and test (milestone) | [step 18](https://learn-mcp-step-18.osama-minhas-2.workers.dev/mcp) | 362 | 17 | `RELEASE.md`, `DEPLOYMENT.md`, `TEST-PLAN.md`, `CHANGELOG.md` |
-| 19 Generative UI dashboard | [step 19](https://learn-mcp-step-19.osama-minhas-2.workers.dev/mcp) | 395 | 9 | `DASHBOARD.md`, `evals/dashboard-cases.json` |
-| 20 Billing and distribution | [step 20](https://learn-mcp-step-20.osama-minhas-3.workers.dev/mcp) | 417 | 6 | `BILLING.md`, `DISTRIBUTION.md` |
+| 18 Deploy and test (milestone) | [step 18](https://learn-mcp-step-18.osama-minhas-2.workers.dev/mcp) | 363 | 17 | `RELEASE.md`, `DEPLOYMENT.md`, `TEST-PLAN.md`, `CHANGELOG.md` |
+| 19 Generative UI dashboard | [step 19](https://learn-mcp-step-19.osama-minhas-2.workers.dev/mcp) | 396 | 9 | `DASHBOARD.md`, `evals/dashboard-cases.json` |
+| 20 Billing and distribution | [step 20](https://learn-mcp-step-20.osama-minhas-3.workers.dev/mcp) | 418 | 6 | `BILLING.md`, `DISTRIBUTION.md` |
 | 21 Capstone (milestone) | [step 21](https://learn-mcp-step-21.osama-minhas-3.workers.dev/mcp) | 203 | 16 | `CLIENT.md`, `RELEASE.md`, `OBSERVABILITY.md`, `CHANGELOG.md`, `SECURITY.md`, `ARCHITECTURE.md` |
 
 Step 21 is a new product (Stockroom Inventory), so its test count starts again.
@@ -74,4 +74,13 @@ and `TENANCY.md` say exactly what it uses and what it shares.
 - **CI:** `.github/workflows/step-08.yml` to `step-21.yml` run the architecture check,
   typecheck, the full suite (including the cross-tenant suite) and the retrieval question
   set on every push that touches the step ([Actions](https://github.com/osamaminhas0/learn-mcp/actions)).
+- **Do the tests guard what they claim?** Steps 18 and 21 have `npm run check:faults`:
+  it breaks one rule at a time (the tenant setting, a role check, authority at run time,
+  the confirmation's user binding, the company prefix on keys) and expects the test file
+  that guards it to fail. 5 of 5 and 6 of 6 caught on 2026-12-11; the tables are in each
+  step's `evals/results/fault-checks-2026-12-11.md`.
+- **Evals without an API key:** steps 17 to 21 run the tool-choice eval through Claude
+  Code on a Claude plan (`npm run evals -- --runner=claude-code`; step 21: `npm run
+  evals`). Step 18's test plan row 6 (`compare_designs`) is fixed in release 1.1.2 and
+  is now an eval case (M21); see step 18's `NOTES.md`.
 - **Session journals:** `journal/` records what was built each day and why.

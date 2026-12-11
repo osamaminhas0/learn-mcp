@@ -1,8 +1,8 @@
 # learn-mcp (my fork of the CCDV-F Bootcamp Part I)
 
-Last updated: 2026-12-11, grading audit of steps 1 to 21, v3 tags
+Last updated: 2026-12-12, step 18 row 6 fixed, evals through Claude Code, fault checks
 
-**Start here in a new account:** `MY-TODO.md` (what the user does), then this file, then `journal/2026-12-11-grading-audit-v3-tags.md`. The grader's page is `GRADING-INDEX.md`.
+**Start here in a new account:** `MY-TODO.md` (what the user does), then this file, then `journal/2026-12-12-row6-fix-evals-fault-checks.md`. The grader's page is `GRADING-INDEX.md`.
 
 ## What this project is
 
@@ -71,6 +71,12 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 | 2026-12-11 | Steps 19 and 20: the copied step 18 release history points to step 18; a note says they were deployed by hand and the eval gate (record still step 18's) would block them | Honesty over re-running a 60-prompt manual pass (Claude) |
 | 2026-12-11 | Regenerated `worker-configuration.d.ts` files are reverted, never committed | Step 20's picks up real Stripe test IDs from the local env |
 | 2026-12-11 | Steps stay on Wrangler, not converted to the `cf` CLI | Converting 21 graded steps before submission is riskier than the mark (Claude) |
+| 2026-12-12 | Only the "safe set" before grading: no `server.ts` split, no schema changes | User chose it |
+| 2026-12-12 | Row 6 fixed by descriptions only (steps 18/19/20 releases 1.1.2/1.2.1/1.3.1), plus eval case M21 (M22 in step 20) | Patch keeps every tool shape; the gate's fingerprint forces a new eval (Claude) |
+| 2026-12-12 | Evals without an API key: `--runner=claude-code` (`scripts/claude-code.ts`): only this server, Claude Code's tools off, settings and skills off, no tool approved in choice runs, token in a temp file | Measures the server's tools, runs nothing, keeps the token off the command line (Claude) |
+| 2026-12-12 | `npm run check:faults` in steps 18 and 21 (one rule broken at a time; the guarding test file must fail) | Proves the tests guard what they claim (Claude) |
+| 2026-12-12 | Production of steps 18 to 20 waits for the Claude Code eval through the gate | The gate rightly BLOCKS on the changed `tools/list`; never deploy past it (Claude) |
+| 2026-12-12 | `REFLECTIONS-AND-CLIENT-DRAFT.md` (written by another tool) stays untracked and is never pasted | Reflections must be the user's own words |
 
 ## Current state
 
@@ -79,14 +85,17 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
   - Steps 14 to 19 (account 2): `https://learn-mcp-step-NN.osama-minhas-2.workers.dev/mcp`
   - Steps 20 and 21 (account 3): `https://learn-mcp-step-NN.osama-minhas-3.workers.dev/mcp`, staging `learn-mcp-step-NN-staging`
 - **Tags to grade:** `step-01-done-v3` to `step-20-done-v3` and `step-21-done-v2`, all on `c3b5235`. Older `step-NN-done` (on `7c5d5b7`, `step-21-done` on `2d75eda`) and `step-NN-done-v2` (on `ecd0c1e`) stay as history.
-- **Tests (2026-12-11, typecheck and `npm test` all passing):** 3, 6, 10, 32, 38, 81, 120, 136, 145, 155, 174, 193, 210, 230, 257, 309, 359, 362, 395, 417, 203.
+- **Tests (typecheck and `npm test` all passing; steps 17 to 21 run again 2026-12-12):** 3, 6, 10, 32, 38, 81, 120, 136, 145, 155, 174, 193, 210, 230, 257, 309, 359, 363, 396, 418, 203.
+- **Releases 1.1.2 / 1.2.1 / 1.3.1 (steps 18 / 19 / 20):** on staging only (versions `000482e4`, `812de675`, `65d5abea`; cross-tenant checks pass). Production still serves the old descriptions until the eval gate passes.
+- **New commits after the v3 tags:** `c58b38e` (row 6, Claude Code runner, fault checks, live RLS script) and `08f9f61` (screenshots at the top of every NOTES). Not pushed, not tagged.
 - **Step 21 (capstone, Stockroom Inventory):** 22 tools, 1.3.1 live. The CI run for `208a1b7` was approved by the user at 08:01 UTC on 2026-12-11 and redeployed the same code: production Worker version `88672d5e`, staging `dfc5fd63` (CHANGELOG has it). NOTES has the core-row map, evals (Claude 21/25, ChatGPT 20/25), demo script, price, required reading, reflection; CLIENT.md (the user's) has all 5 acceptance tests passed.
 - **Step 20:** Claude's company on Free (148/150 used), ChatGPT's company on Pro (Stripe test subscription).
 - **NOTES (steps 1 to 21):** one header format (`**Live MCP URL:**`), "How to run it" everywhere, and on milestone steps one `_pending: ..._` line per video to replace with the link.
 - **CI:** Actions enabled. The `step-21-done-v2` tag push ran all 14 workflows' test jobs on `c3b5235` (result in the journal). Main's later commits carry `[skip ci]`.
 - **Secrets on this computer (git-ignored):** `.env.account2`, `.env.account3` at the root; `.dev.vars` and `.env` in the step folders.
 - **Local test database:** Docker container `learn-mcp-test-pg` (`npm run test:db`, port 54329).
-- `tmp/` at the root is untracked and not from these sessions; don't commit it unasked.
+- `tmp/` and `explainer/` at the root are untracked and not from these sessions; don't commit them unasked. Same for `REFLECTIONS-AND-CLIENT-DRAFT.md`.
+- **`claude` CLI** (`C:/Users/Osama Minhas/.local/bin/claude`): signed out on 2026-12-12; `claude auth login` was started in a terminal tab for the user to finish.
 
 ## Live / urgent items
 
@@ -95,18 +104,24 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 
 ## Waiting on (the user)
 
+- Finish `claude auth login` (then Claude runs the evals and the gated production releases of steps 18 to 20).
+- Go-ahead to run `npm run check:live-rls -- --production` in step 21 (read-only, but production).
+- Retake step 18's row 6 in Claude after the production release.
+- Whether to push and tag `-v4` (and `step-21-done-v3`) for the new commits.
 - Defence videos for steps 4, 8, 10, 15, 18 and 21, and the step 21 demo (up to three minutes).
 - Optional, own words only: the reflections that say nothing was hard (steps 1, 7, 8, 12, 13, 15, 17, 20). Claude points them out, never writes them.
 
 ## Next session starts at
 
 1. Check `git status` and `git log origin/main..HEAD`.
-2. When the user sends video links: put each on its NOTES `_pending: ..._` line, commit, tag the next version (`step-04-done-v4`, `step-08-done-v4`, `step-10-done-v4`, `step-15-done-v4`, `step-18-done-v4`, `step-21-done-v3`), push one tag alone, then the rest together, then `main` with `[skip ci]`. Update `GRADING-INDEX.md` (tag names) in the same commit.
-3. Remind the user about the submission form.
+2. If `claude auth status` shows logged in: in step 18 (account 2 loaded) `npm run release:gate -- --runner=claude-code`; if it passes, `npm run deploy:production`; the same for step 19 (account 2) and step 20 (account 3). Record results in each NOTES (the release 1.1.2 section in step 18). Also run `npm run evals` in step 21 and record it.
+3. When the user sends video links: put each on its NOTES `_pending: ..._` line, commit, tag the next version (`step-04-done-v4`, `step-08-done-v4`, `step-10-done-v4`, `step-15-done-v4`, `step-18-done-v4`, `step-21-done-v3`), push one tag alone, then the rest together, then `main` with `[skip ci]`. Update `GRADING-INDEX.md` (tag names) in the same commit.
+4. Remind the user about the submission form.
+
 ## Where to look
 
 - `GRADING-INDEX.md`: the grader's one page (tags, URLs, tests, evidence per step).
-- `journal/`: session journals. Latest: `2026-12-11-grading-audit-v3-tags.md`. Before that: `2026-12-11-final-review-steps-01-to-21.md`, `2026-12-09-handoff-steps-01-to-16.md` (all 16 steps in one table), `2026-12-09-steps-13-to-16-seeding-and-screenshots.md`, `2026-12-09-steps-13-to-16.md`, `2026-12-09-steps-10-to-12.md`, `2026-12-08-steps-07-to-09.md`, `2026-12-08-chatgpt-steps-01-03-and-step-07-users.md`. Steps 1 to 6 predate the journals: see git history and their NOTES.
+- `journal/`: session journals. Latest: `2026-12-12-row6-fix-evals-fault-checks.md`. Before that: `2026-12-11-grading-audit-v3-tags.md`, `2026-12-11-final-review-steps-01-to-21.md`, `2026-12-09-handoff-steps-01-to-16.md` (all 16 steps in one table), `2026-12-09-steps-13-to-16-seeding-and-screenshots.md`, `2026-12-09-steps-13-to-16.md`, `2026-12-09-steps-10-to-12.md`, `2026-12-08-steps-07-to-09.md`, `2026-12-08-chatgpt-steps-01-03-and-step-07-users.md`. Steps 1 to 6 predate the journals: see git history and their NOTES.
 - `MY-TODO.md`: the user's live checklist (videos, form, clean-up) and what to do on a new account or computer.
 - `step-NN-*/NOTES.md`: per-step results, resources, the seeding block and the prompts to try.
 - `step-16-security-hardening/SECURITY.md`: threat model, risks R1 to R8 and their tests.
