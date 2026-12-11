@@ -71,6 +71,40 @@ limit ran out and the tenant cache write threw on every call. Fixed in 1.1.1 (ca
 are best effort and logged), with a regression test, released through staging, the
 isolation check (15/15 with the limit still exhausted) and the gate. Details in RELEASE.md.
 
+## Release 1.1.2 (2026-12-11): test plan row 6 fixed
+
+Row 6 of the Claude run (below) failed on tool choice: asked why the old flat spreadsheet
+gave contradictory answers, Claude picked `describe_schema` or `answer_business_question`
+instead of `compare_designs`. The fix is in the descriptions only (CHANGELOG 1.1.2):
+
+- `compare_designs` now opens with the question it answers and says to call it, not those
+  two tools, for questions about the old, original or flat spreadsheet;
+- `describe_schema` and `answer_business_question` each send that question to
+  `compare_designs`;
+- eval case **M21** is that prompt, so the fix is measured and a later edit can't undo it
+  quietly (31 cases; `test/evals-contract.test.ts` checks it against the real tools).
+
+Also new: `npm run evals -- --runner=claude-code` runs the eval set through Claude Code on a
+Claude plan, without an API key (`scripts/claude-code.ts`). It attaches this server as
+Claude Code's only tool source with its own tools off; a choice run approves no tool, so the
+first call the model tries is graded and nothing runs. `npm run release:gate --
+--runner=claude-code` uses it against staging with the same baseline.
+
+Done on 2026-12-11: 363 tests pass (one more than before: M21 in the contract); typecheck
+and architecture check pass; staging deployed (version `000482e4`); the live cross-tenant
+check on staging passed 15 of 15. The gate in manual mode then BLOCKED, as it should: the
+descriptions changed staging's `tools/list` (fingerprint `36d8f960`, recorded
+`6a46bb0c`), so the 2026-12-09 manual pass no longer describes what staging serves.
+
+**Do the tests guard what they claim? (`npm run check:faults`, 2026-12-11):** five
+deliberate faults, one at a time; each must make the test file that guards it fail, and the
+file is then restored byte for byte. **5 of 5 caught**
+([evals/results/fault-checks-2026-12-11.md](evals/results/fault-checks-2026-12-11.md)):
+the transaction not setting `app.tenant_id` (the cross-tenant suite fails closed, 5 tests),
+`approve_report` without its admin check, a report published after its approver was
+demoted, a confirmation bound to the company but not the user (3 tests), and KV keys
+without the company prefix.
+
 ## Resources
 
 | Resource | Staging | Production |
@@ -191,10 +225,11 @@ From this folder, with Node 24 and Docker. The secrets are set once per Worker w
 npm install                                     # the pinned dependencies
 npm run test:db                                 # the local test Postgres in Docker, port 54329
 npm run typecheck                               # wrangler types && tsc
-npm test                                        # 362 tests in the Workers runtime, including the cross-tenant suite
+npm test                                        # 363 tests in the Workers runtime, including the cross-tenant suite
 npm run check:architecture                      # the ARCHITECTURE.md rules (CI runs it too)
 npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
-npm run evals                                   # the tool-choice eval set (needs an API key; the manual pass is in NOTES)
+npm run evals                                   # the tool-choice eval set through the Claude API (needs an API key)
+npm run evals -- --runner=claude-code          # the same eval through Claude Code on a Claude plan (claude auth login once); no tool runs
 
 cp .dev.vars.example .dev.vars                  # then put a random BETTER_AUTH_SECRET in it
 cp .env.example .env                            # Neon owner connection strings: scripts only, never the Worker
@@ -210,6 +245,7 @@ npm run db:seed-event-target -- <email> --production# makes the step 15 threshol
 npm run db:seed-injection -- <email> --production# plants one prompt-injection attempt to test against
 npm run db:d1:staging && npm run deploy:staging # learn-mcp-step-18-staging
 npm run check:staging                           # live cross-tenant check against staging
+npm run check:faults                            # five deliberate faults; each must make its test file fail (Docker test database)
 npm run release:gate                            # the eval gate before production
 npm run db:d1:production && npm run deploy:production  # learn-mcp-step-18
 ```

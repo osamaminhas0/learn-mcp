@@ -1,4 +1,4 @@
-// npm run evals [-- --live] [--staging] [--only M01,S03] [--skip-choice] [--gate] [--set dashboard]
+// npm run evals [-- --live] [--staging] [--only M01,S03] [--skip-choice] [--gate] [--set dashboard] [--runner=claude-code]
 //
 // The step 17 tool-selection eval: does the MODEL pick the right tool, with the
 // right arguments, for 30 realistic requests (evals/tool-cases.json)? Tests can't
@@ -27,13 +27,20 @@
 // checks that an array argument (the dashboard's panels) contains those values, in any
 // order, because the model may add a sensible extra panel.
 //
-// Writes evals/results/automated-<date>[-<set>].json and .md, and prints the table.
+// Without an API key (--runner=claude-code, or EVAL_RUNNER=claude-code in .env): the same
+// cases go through Claude Code (`claude -p`) on your Claude plan instead of the API,
+// with this server as its only tool source (scripts/claude-code.ts). Choice runs
+// approve no tool, so nothing executes; --live approves only the read-only tools.
+// On --staging it signs in as a fresh throwaway user, as the release gate does.
+//
+// Writes evals/results/automated-<date>[-<set>][-claude-code].json and .md, and prints the table.
 import Anthropic from "@anthropic-ai/sdk";
 import { randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { askClaudeCode } from "./claude-code.ts";
 import { readEnvFile, writeEnvFile } from "./migrations.ts";
-import { RemoteClient } from "./remote-client.ts";
+import { RemoteClient, throwawayUser } from "./remote-client.ts";
 
 interface EvalCase {
   id: string;
@@ -82,12 +89,19 @@ const EFFORT = setting("EVAL_EFFORT", "low") as "low" | "medium" | "high";
 // Claude Opus 5.5 list prices per million tokens (cache reads 0.05x of input, writes 1.25x).
 const PRICE = { input: 4, output: 20, cacheWrite: 5, cacheRead: 0.2 };
 
-const apiKey = setting("ANTHROPIC_API_KEY");
-if (!apiKey) {
-  console.error("Set ANTHROPIC_API_KEY in this step's .env (never in chat or in a committed file), then run again.");
+const VIA = (argv.find((a) => a.startsWith("--runner="))?.slice("--runner=".length) ?? setting("EVAL_RUNNER", "api")) as string;
+if (VIA !== "api" && VIA !== "claude-code") {
+  console.error(`Unknown --runner=${VIA}: use api or claude-code.`);
   process.exit(1);
 }
-const client = new Anthropic({ apiKey });
+const CONCURRENCY = Math.max(1, Number(setting("EVAL_CONCURRENCY", "3")));
+const apiKey = setting("ANTHROPIC_API_KEY");
+if (VIA === "api" && !apiKey) {
+  console.error("Set ANTHROPIC_API_KEY in this step's .env (never in chat or in a committed file), or run with --runner=claude-code to use Claude Code on your Claude plan instead.");
+  process.exit(1);
+}
+// Only the API path calls this client; the Claude Code path never reads an API key.
+const client = new Anthropic({ apiKey: apiKey ?? "unused-on-the-claude-code-path" });
 
 const SET = option("--set") === "dashboard" ? "dashboard" : "tools";
 const SUFFIX = SET === "dashboard" ? "-dashboard" : "";
@@ -233,10 +247,47 @@ async function liveRun(tools: ListedTool[], token: string): Promise<Row[]> {
 }
 
 // ---------------------------------------------------------------------------
-const token = await signIn();
+// Parts 1 and 2 through Claude Code (--runner=claude-code), a few cases at a time
+// ---------------------------------------------------------------------------
+async function claudeCodeRun(part: Row["part"], list: EvalCase[], token: string, readOnly: string[]): Promise<Row[]> {
+  const rows: Row[] = new Array(list.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < list.length) {
+      const i = next++;
+      const c = list[i];
+      const outcome = await askClaudeCode(`${personaLine(c)} ${c.prompt}`, { server: SERVER, token, model: MODEL, effort: EFFORT, system: SYSTEM, allow: part === "live" ? readOnly : [] });
+      // The FIRST Stockroom call is the model's choice; later ones are its follow-ups.
+      const call = outcome.calls[0];
+      let { verdict, note } = !call && outcome.error ? { verdict: "error" as Verdict, note: outcome.error } : grade(c, call?.name ?? null, call?.input ?? null);
+      if (part === "live" && (verdict === "pass" || verdict === "alt")) {
+        if (call?.isError !== false) {
+          verdict = "error";
+          note = call?.isError ? "the tool ran but returned an error" : "the tool did not run";
+        } else {
+          note = "ran on the real server and returned data";
+        }
+      }
+      rows[i] = { id: c.id, part, expected: c.tool, chosen: call?.name ?? "-", args: call?.input ?? null, verdict, note };
+      process.stdout.write(verdict === "pass" || verdict === "alt" ? "." : "x");
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, list.length) }, worker));
+  process.stdout.write("\n");
+  return rows;
+}
+
+// ---------------------------------------------------------------------------
+// The Claude Code path on staging needs no seeded data for choices, so it signs in as
+// a fresh throwaway user there (like the release gate) instead of the eval user.
+const token = VIA === "claude-code" && flag("--staging") ? (await throwawayUser(SERVER, "eval")).token : await signIn();
 const tools = await listTools(token);
-console.log(`${tools.length} tools on ${SERVER}; model ${MODEL}, effort ${EFFORT}; ${cases.length} cases.`);
-const rows = [...(flag("--skip-choice") ? [] : await choiceRun(tools)), ...(flag("--live") ? await liveRun(tools, token) : [])];
+const readOnlyTools = tools.filter((t) => t.annotations?.readOnlyHint === true).map((t) => t.name);
+console.log(`${tools.length} tools on ${SERVER}; ${VIA === "claude-code" ? "Claude Code" : "Claude API"}, model ${MODEL}, effort ${EFFORT}; ${cases.length} cases.`);
+const rows =
+  VIA === "claude-code"
+    ? [...(flag("--skip-choice") ? [] : await claudeCodeRun("choice", cases, token, readOnlyTools)), ...(flag("--live") ? await claudeCodeRun("live", cases.filter((c) => c.live), token, readOnlyTools) : [])]
+    : [...(flag("--skip-choice") ? [] : await choiceRun(tools)), ...(flag("--live") ? await liveRun(tools, token) : [])];
 
 const summary = (part: Row["part"]) => {
   const mine = rows.filter((r) => r.part === part);
@@ -248,13 +299,18 @@ const table = [
   "| --- | --- | --- | --- | --- | --- |",
   ...rows.map((r) => `| ${r.id} | ${r.part} | \`${r.expected}\` | \`${r.chosen}\` | ${r.verdict} | ${r.note.replace(/\|/g, "/")} |`),
 ].join("\n");
-const header = `# Automated eval run, ${today}\n\nServer \`${SERVER}\`, model \`${MODEL}\` (effort ${EFFORT}), ${tools.length} tools. ${[summary("choice"), summary("live")].filter(Boolean).join("; ")}. Tokens: ${usage.input} input, ${usage.cacheWrite} cache-write, ${usage.cacheRead} cache-read, ${usage.output} output; about $${dollars().toFixed(2)}.\n\n"alt" means the model chose a tool listed as an acceptable alternative.\n\n`;
+const cost =
+  VIA === "claude-code"
+    ? "Run through Claude Code (`claude -p`) on a Claude plan, with Claude Code's own tools off and this server as its only MCP server: no per-token price."
+    : `Tokens: ${usage.input} input, ${usage.cacheWrite} cache-write, ${usage.cacheRead} cache-read, ${usage.output} output; about $${dollars().toFixed(2)}.`;
+const header = `# Automated eval run, ${today}${VIA === "claude-code" ? " (Claude Code)" : ""}\n\nServer \`${SERVER}\`, model \`${MODEL}\` (effort ${EFFORT}), ${tools.length} tools. ${[summary("choice"), summary("live")].filter(Boolean).join("; ")}. ${cost}\n\n"alt" means the model chose a tool listed as an acceptable alternative.\n\n`;
+const name = `automated-${today}${SUFFIX}${VIA === "claude-code" ? "-claude-code" : ""}${flag("--staging") ? "-staging" : ""}`;
 mkdirSync(here("../evals/results"), { recursive: true });
-writeFileSync(here(`../evals/results/automated-${today}${SUFFIX}.md`), header + table + "\n");
-writeFileSync(here(`../evals/results/automated-${today}${SUFFIX}.json`), JSON.stringify({ set: SET, date: today, server: SERVER, model: MODEL, effort: EFFORT, usage, dollars: Number(dollars().toFixed(4)), rows }, null, 2) + "\n");
+writeFileSync(here(`../evals/results/${name}.md`), header + table + "\n");
+writeFileSync(here(`../evals/results/${name}.json`), JSON.stringify({ set: SET, date: today, runner: VIA, server: SERVER, model: MODEL, effort: EFFORT, ...(VIA === "api" ? { usage, dollars: Number(dollars().toFixed(4)) } : {}), rows }, null, 2) + "\n");
 console.log("\n" + table + "\n");
 console.log([summary("choice"), summary("live")].filter(Boolean).join("\n"));
-console.log(`About $${dollars().toFixed(2)} for this run. Written to evals/results/automated-${today}${SUFFIX}.md and .json.`);
+console.log(`${VIA === "api" ? `About $${dollars().toFixed(2)} for this run. ` : ""}Written to evals/results/${name}.md and .json.`);
 // A release gate (step 18) reads the exit code: fail if fewer than 90% of the choices pass,
 // and with --gate also if the pass rate dropped below the last accepted release's
 // (evals/release-baseline.json, which `npm run release:gate -- --accept` raises).

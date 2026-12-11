@@ -48,11 +48,14 @@ release. (`npm run check:staging -- --self-test` shows the checks failing when "
 - with `ANTHROPIC_API_KEY` (an eval-workspace key, as a CI secret): the step 17 eval set
   against staging, blocked if the tool-choice pass rate is below
   `evals/release-baseline.json`;
-- without it: the recorded manual pass (`evals/staging-pass.json`) must meet the baseline
+- by hand, without an API key: `npm run release:gate -- --runner=claude-code` runs the
+  same eval set against staging through Claude Code on a Claude plan (`claude auth login`
+  once), with the same baseline. CI has no Claude login, so CI uses the next rule;
+- without either: the recorded manual pass (`evals/staging-pass.json`) must meet the baseline
   in Claude AND in ChatGPT, and staging's `tools/list` must still have the fingerprint it
   had when the pass was run. A changed tool, description, schema or widget link blocks the
-  release until the 30 prompts in `evals/MANUAL-PASS.md` are run again on staging and
-  recorded: `npm run release:gate -- --record claude=N/30 chatgpt=N/30`.
+  release until the 31 prompts in `evals/MANUAL-PASS.md` are run again on staging and
+  recorded: `npm run release:gate -- --record claude=N/31 chatgpt=N/31`.
 
 If a drop is a real regression, fix it (usually the description) and start again. If the
 team decides a lower baseline is right, that is a reviewed commit to the baseline file,

@@ -37,9 +37,9 @@ beforeAll(async () => {
 });
 
 describe("the eval set matches the server's real tools", () => {
-  it("has 30 cases with unique ids, from both a manager and staff", () => {
-    expect(cases).toHaveLength(30);
-    expect(new Set(cases.map((c) => c.id)).size).toBe(30);
+  it("has 31 cases with unique ids, from both a manager and staff", () => {
+    expect(cases).toHaveLength(31);
+    expect(new Set(cases.map((c) => c.id)).size).toBe(31);
     expect(cases.some((c) => c.persona === "manager")).toBe(true);
     expect(cases.some((c) => c.persona === "staff")).toBe(true);
   });

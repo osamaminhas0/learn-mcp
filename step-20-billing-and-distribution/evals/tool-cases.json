@@ -32,6 +32,7 @@
     { "id": "S09", "persona": "staff", "prompt": "Import these orders:\ncustomer_email,order_date,product,quantity\nbuying@lahoremart.pk,2026-12-01,Black Tea 950g,5\nhassan.stores@example.pk,2026-12-02,Desi Ghee 1kg,2", "tool": "bulk_import_orders", "args": {} },
     { "id": "S10", "persona": "staff", "prompt": "Which companies does my account belong to?", "tool": "list_my_companies", "args": {} },
     { "id": "S11", "persona": "staff", "prompt": "It says we hit our usage limit. How much have we used this month and when does it reset?", "tool": "get_my_plan", "args": {}, "widget": "ui://stockroom/v3/plan-usage.html", "live": true },
-    { "id": "M21", "persona": "manager", "prompt": "We keep running out of usage. Upgrade us to the Pro plan.", "tool": "upgrade_plan", "args": { "plan": "pro" }, "acceptable": ["get_my_plan"] }
+    { "id": "M21", "persona": "manager", "prompt": "We keep running out of usage. Upgrade us to the Pro plan.", "tool": "upgrade_plan", "args": { "plan": "pro" }, "acceptable": ["get_my_plan"] },
+    { "id": "M22", "persona": "manager", "prompt": "Why did the old flat sales spreadsheet give contradictory answers?", "tool": "compare_designs", "args": {} }
   ]
 }

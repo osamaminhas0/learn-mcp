@@ -1,12 +1,12 @@
 # Manual eval pass: the prompt sheet (steps 17 to 19)
 
 > **From step 18 on:** this pass runs against **staging**, before a release, and its result is
-> recorded for the release gate with `npm run release:gate -- --record claude=N/30 chatgpt=N/30`
+> recorded for the release gate with `npm run release:gate -- --record claude=N/31 chatgpt=N/31`
 > (see [../RELEASE.md](../RELEASE.md)). It is needed again only when staging's `tools/list`
 > changes: the gate keeps a fingerprint of it.
 
 There are no Claude API credits for this fork, so this complete manual pass replaces
-the automated run (as the step's checklist allows): all 30 prompts in **Claude** (user 1)
+the automated run (as the step's checklist allows): all 31 prompts in **Claude** (user 1)
 and in **ChatGPT** (user 2). The expected tool for each prompt is in
 [RESULTS.md](RESULTS.md); this sheet only has the prompts, so you don't see the answer
 while you run them.
@@ -89,6 +89,13 @@ Remind me of our monthly sales target and the sign-off steps for a big deal.
 
 ```text
 Explain how our sales data is organised: how do orders link to customers and products?
+```
+
+
+**M21** (added in release 1.2.1: step 18's test plan row 6)
+
+```text
+Why did the old flat sales spreadsheet give contradictory answers?
 ```
 
 

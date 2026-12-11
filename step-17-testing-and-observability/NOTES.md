@@ -39,6 +39,10 @@ exit=1
 
 After the undo it passed again: `Architecture check passed: rules R1 to R7 hold in src/ and widgets/.` The rules and the code are in separate commits.
 
+## Eval without an API key (added 2026-12-11)
+
+`npm run evals -- --runner=claude-code` sends the same 30 cases through Claude Code (`claude -p`) on a Claude plan instead of the Claude API (`scripts/claude-code.ts`): this server is Claude Code's only MCP server, its own tools (files, shell, web) are off, and a choice run approves no tool, so the first call the model tries is graded and nothing runs. `--live` approves only the read-only tools. Results go to `evals/results/automated-<date>-claude-code.md`.
+
 ## Resources
 
 Step 17 runs on the **second Cloudflare account** (subdomain `osama-minhas-2`). The old Neon enterprise project is full (10 of 10 branches), so steps 17 to 20 use **two new Neon projects**, one branch per step, and nothing from steps 1 to 16 was touched.

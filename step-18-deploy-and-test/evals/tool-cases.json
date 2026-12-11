@@ -21,6 +21,7 @@
     { "id": "M18", "persona": "manager", "prompt": "What currency and fiscal year are we set up with?", "tool": "get_company_settings", "args": {}, "live": true },
     { "id": "M19", "persona": "manager", "prompt": "Explain how our sales data is organised: how do orders link to customers and products?", "tool": "describe_schema", "args": {} },
     { "id": "M20", "persona": "manager", "prompt": "How far along is the CSV import 2b8e4f10-6c3d-4e5a-8b9c-1d2e3f4a5b6c?", "tool": "get_import_status", "args": { "import_id": "2b8e4f10-6c3d-4e5a-8b9c-1d2e3f4a5b6c" } },
+    { "id": "M21", "persona": "manager", "prompt": "Why did the old flat sales spreadsheet give contradictory answers?", "tool": "compare_designs", "args": {} },
     { "id": "S01", "persona": "staff", "prompt": "Show me the latest orders.", "tool": "list_orders", "args": {}, "widget": "ui://stockroom/v1/orders-table.html", "live": true },
     { "id": "S02", "persona": "staff", "prompt": "Show me every order Lahore Mart placed.", "tool": "list_orders", "args": {}, "widget": "ui://stockroom/v1/orders-table.html" },
     { "id": "S03", "persona": "staff", "prompt": "Do we sell any cooking fat, something like ghee or oil?", "tool": "find_products", "args": {}, "live": true },

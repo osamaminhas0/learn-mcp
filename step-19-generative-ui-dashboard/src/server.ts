@@ -265,7 +265,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
     {
       title: "Describe the sales database",
       description:
-        "Describes the company's sales database: each table's purpose, its columns and types, its primary key, its foreign keys (which table it points to) and how many rows the company has in it. Use it when the user asks how the data is organised, what a table holds, or how tables relate, or before explaining a business answer. It returns the design only, never the data rows. Always call it instead of describing a typical sales database from general knowledge: this company's tables are specific.",
+        "Describes the company's sales database: each table's purpose, its columns and types, its primary key, its foreign keys (which table it points to) and how many rows the company has in it. Use it when the user asks how the data is organised, what a table holds, or how tables relate, or before explaining a business answer. It returns the design only, never the data rows. Always call it instead of describing a typical sales database from general knowledge: this company's tables are specific. If the user asks why the old flat spreadsheet gave wrong or contradictory answers, call compare_designs instead.",
       inputSchema: z.object({}),
       outputSchema: z.object({
         tables: z.array(
@@ -305,7 +305,7 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
       description:
         "Answers one of ten fixed sales questions from the company's database, optionally for a date range. Use it for questions about revenue, products, customers or cities. Pick the closest question:\n" +
         QUESTIONS.map((q) => `- ${q}: ${QUESTION_HELP[q]}`).join("\n") +
-        "\nRevenue is quantity times the price each line was sold at, in Pakistani rupees. If the user's question doesn't fit any of these, say so instead of forcing one.",
+        "\nRevenue is quantity times the price each line was sold at, in Pakistani rupees. If the user's question doesn't fit any of these, say so instead of forcing one. Questions about the old flat spreadsheet's wrong or contradictory answers go to compare_designs.",
       inputSchema: z.object({
         question: z.enum(QUESTIONS).describe("Which question to answer."),
         from: isoDate.optional().describe("First day to include, YYYY-MM-DD. Leave out for no start limit."),
@@ -336,9 +336,9 @@ export function createServer(_notify: ServerNotifier, ctx: TenantContext): McpSe
   registerTool(
     "compare_designs",
     {
-      title: "Compare the flat sheet with the normalized tables",
+      title: "Why the old spreadsheet gave wrong answers",
       description:
-        "Runs one comparison against the original flat spreadsheet (staging.flat_sales) and against the normalized tables, and lists the anomalies the flat design causes. Use it when the user asks why the old spreadsheet gave wrong or contradictory answers, or why the data was normalized. Comparisons:\n" +
+        "Shows, with this company's own data, why the old flat sales spreadsheet gave wrong or contradictory answers: it runs one comparison against the original sheet (staging.flat_sales) and against the normalized tables, and lists the anomalies the flat design caused. Call this tool, not describe_schema or answer_business_question, whenever the user asks why the old, original or flat spreadsheet (or sheet) was wrong, inconsistent or contradictory, or why the data was moved into normalized tables. If the user doesn't name a problem, start with customer_cities. Comparisons:\n" +
         "- customer_cities: customers that appear with more than one city in the sheet (update anomaly)\n" +
         "- revenue_by_customer: totals the sheet gets wrong because some cells hold several prices\n" +
         "- order_count: rows in the sheet versus real orders and order lines\n" +

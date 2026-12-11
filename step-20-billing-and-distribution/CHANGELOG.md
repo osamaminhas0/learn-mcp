@@ -7,6 +7,22 @@ or a field that clients rely on (and comes after a deprecation period, below); a
 **minor** release adds tools, fields or behaviour; a **patch** fixes behaviour without
 changing any tool's shape.
 
+## 1.3.1 (2026-12-11), step 20
+
+A patch release: tool descriptions only, no tool, argument or field changed.
+
+- **Fixed:** "Why did the old flat sales spreadsheet give contradictory answers?" (step 18's test plan row 6)
+  went to `describe_schema` or `answer_business_question` instead of `compare_designs`
+  in Claude. `compare_designs` now leads with the question it answers and says to call it
+  instead of those two; `describe_schema` and `answer_business_question` each point
+  questions about the old spreadsheet to `compare_designs`.
+- **Added:** eval case M22 for that prompt (`evals/tool-cases.json`, now 33 cases, and
+  the manual pass sheet), so a later description change can't quietly undo the fix.
+- **Added:** `npm run evals -- --runner=claude-code` runs the eval through Claude Code on
+  a Claude plan, without an API key (`scripts/claude-code.ts`); `npm run release:gate --
+  --runner=claude-code` uses it against staging with the same baseline. Choice runs
+  approve no tool, so nothing executes.
+
 ## 1.3.0 (2026-12-10), step 20
 
 A minor release: two tools added, one optional argument added, nothing removed or renamed.

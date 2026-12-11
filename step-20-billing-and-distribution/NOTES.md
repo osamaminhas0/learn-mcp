@@ -110,7 +110,8 @@ npm run typecheck                               # wrangler types && tsc
 npm test                                        # 417 tests in the Workers runtime, including the cross-tenant suite
 npm run check:architecture                      # the ARCHITECTURE.md rules (CI runs it too)
 npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
-npm run evals                                   # the tool-choice eval set (needs an API key; the manual pass is in NOTES)
+npm run evals                                   # the tool-choice eval set through the Claude API (needs an API key)
+npm run evals -- --runner=claude-code          # the same eval through Claude Code on a Claude plan (claude auth login once); no tool runs
 npm run preview                                 # the widgets in a local MCP Apps host, no server needed
 
 cp .dev.vars.example .dev.vars                  # then put a random BETTER_AUTH_SECRET in it

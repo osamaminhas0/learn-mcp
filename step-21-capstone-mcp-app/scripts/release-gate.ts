@@ -15,6 +15,7 @@
 //     a description, a schema or a widget link changes the fingerprint and blocks the
 //     release until the pass is run again; a change that tools/list doesn't show (a
 //     log field, a header) leaves the earlier pass valid.
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -79,6 +80,17 @@ if (argv.includes("--accept")) {
   writeFileSync(BASELINE, JSON.stringify({ ...baseline, passRate, acceptedAt: record.date, note: `Raised from the manual pass on staging, ${record.date}.` }, null, 2) + "\n");
   console.log(`Baseline is now ${Math.round(100 * passRate)}%.`);
   process.exit(0);
+}
+
+// Automated, without an API key: `-- --runner=claude-code` (or EVAL_RUNNER=claude-code in
+// .env) runs the 25 prompts against staging through Claude Code (scripts/evals.ts) and
+// blocks below the same baseline. Local only: CI has no Claude login, so CI keeps the
+// manual record below.
+const runner = argv.find((a) => a.startsWith("--runner="))?.slice("--runner=".length) ?? process.env.EVAL_RUNNER;
+if (runner === "claude-code") {
+  console.log("Release gate, automated: the 25 prompts against staging, through Claude Code.");
+  const run = spawnSync(process.execPath, [here("evals.ts"), "--gate"], { stdio: "inherit", env: { ...process.env, EVAL_SERVER_URL: STAGING } });
+  process.exit(run.status ?? 1);
 }
 
 console.log("Release gate: the recorded manual pass on staging decides (no Claude API credits for this fork).");

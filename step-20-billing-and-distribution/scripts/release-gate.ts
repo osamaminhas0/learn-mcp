@@ -10,6 +10,10 @@
 // eval set against STAGING (`npm run evals -- --staging --gate`), which fails when the
 // pass rate is below evals/release-baseline.json.
 //
+// Automated without an API key (`-- --runner=claude-code`, or EVAL_RUNNER=claude-code
+// in .env): the same eval set against staging through Claude Code on a Claude plan
+// (scripts/claude-code.ts), with the same baseline. Local only: CI has no Claude login.
+//
 // Manual (no API key): the 30 prompts of evals/MANUAL-PASS.md, run by hand in Claude
 // and in ChatGPT against staging and recorded with --record. The gate then checks that
 //   - every client's pass rate is at least the baseline, and
@@ -88,9 +92,11 @@ if (argv.includes("--accept")) {
 }
 
 const apiKey = process.env.ANTHROPIC_API_KEY || readEnvFile("ANTHROPIC_API_KEY");
-if (apiKey) {
-  console.log("Release gate, automated: the step 17 eval set against staging.");
-  const run = spawnSync(process.execPath, [here("evals.ts"), "--staging", "--gate"], { stdio: "inherit", env: { ...process.env, ANTHROPIC_API_KEY: apiKey } });
+const runner = argv.find((a) => a.startsWith("--runner="))?.slice("--runner=".length) ?? process.env.EVAL_RUNNER ?? readEnvFile("EVAL_RUNNER");
+if (apiKey || runner === "claude-code") {
+  const viaClaudeCode = !apiKey;
+  console.log(`Release gate, automated: the step 17 eval set against staging${viaClaudeCode ? ", through Claude Code" : ""}.`);
+  const run = spawnSync(process.execPath, [here("evals.ts"), "--staging", "--gate", ...(viaClaudeCode ? ["--runner=claude-code"] : [])], { stdio: "inherit", env: { ...process.env, ...(apiKey ? { ANTHROPIC_API_KEY: apiKey } : {}) } });
   process.exit(run.status ?? 1);
 }
 

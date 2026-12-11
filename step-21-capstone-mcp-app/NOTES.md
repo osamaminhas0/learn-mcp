@@ -201,6 +201,38 @@ t-6 is ambiguous across suppliers (both have a minimum-order rule); passing the 
 
 **Tool choice (the 25 prompts in `evals/cases.json`):** a manual pass in Claude and ChatGPT against staging, graded from the audit log; the table is in [evals/RESULTS.md](evals/RESULTS.md). **Claude: 22/25** (staff 10/12, manager 12/13), run on 2026-12-10 against production, because staging has no seeded company. The misses: a shelf count with no tool call (S04), `show_stock` instead of the reorder form (S06), and a `get_purchase_order` lookup before a correct approval (M03). A rerun of those three, with no change to the server, passed S06 and M03 and missed S04 again (`show_stock` before the count): the model varies from run to run, so the first pass is the score of record. **ChatGPT: 18/25** (staff 9/12, manager 9/13), below the 80 percent baseline. Its misses: a CSV loaded row by row with `record_stock_movement` instead of `import_csv` (S09), no tool for "which items are low" (S02), no `confirm_delivery` or cancel call (M05, M06), and lookups before the right tool (S07, M03, M07). On 2026-12-10 (deployed 19:14 UTC) the misses were fixed in the tool descriptions: two of them came from our own text, which told the model to call `list_suppliers` first. The change is listed in [evals/RESULTS.md](evals/RESULTS.md); both clients then run all 25 prompts again. **Second pass, Claude: 21/25.** Every targeted miss now passes. The four new misses come mostly from the eval itself: the prompts run in order on live data, so S09's count would have undone S05's breakage and M05's delivery was already in. Claude held the import and explained why instead of calling the tool, which is the right behaviour for a client and a miss by the rule. **Second pass, ChatGPT: 20/25** (up from 18). Both clients meet the 80 percent release gate, and the pass is recorded in `evals/staging-pass.json`. The release gate (`npm run release:gate`) then blocks production if staging's `tools/list` changes or the pass rate drops below 80 percent. **Release 1.3.1** (three behaviour fixes, no tool shape changed) passed the same gate on its staging deploy: the `tools/list` fingerprint matched the recorded pass, so the pass still applies, and production has run 1.3.1 since 2026-12-10 21:30 UTC ([CHANGELOG.md](CHANGELOG.md)).
 
+**Do the tests guard what they claim? (`npm run check:faults`, 2026-12-11):** six
+deliberate faults, one at a time, each in the code of one rule a paying company depends on.
+For each, the script runs only the test file that should notice, expects it to fail, then
+restores the file byte for byte. **6 of 6 caught**
+([evals/results/fault-checks-2026-12-11.md](evals/results/fault-checks-2026-12-11.md)):
+
+| Fault | Rule broken | Caught by |
+| --- | --- | --- |
+| F1 | The transaction no longer sets `app.tenant_id` | `test/tenancy/cross-tenant.test.ts` (5 tests fail: with RLS forced, no company's rows are visible, so it fails closed) |
+| F2 | `approve_purchase_order` loses its manager check | `test/inventory.test.ts` (staff get through) |
+| F3 | The Workflow sends an order when the approver was demoted | `test/po-workflow.test.ts` |
+| F4 | A price-list import goes on after its manager is demoted | `test/imports.test.ts` |
+| F5 | A confirmation is bound to the company but not the user | `test/security.test.ts` (3 tests fail) |
+| F6 | KV keys lose the company prefix | `test/tenancy/helpers.test.ts` |
+
+The first run pointed F2 at `test/security.test.ts`, which still passed: that file tests a
+staff refusal on `remove_member`, not on purchase orders. The guard for F2 is in
+`test/inventory.test.ts`, so the fault now names that file. This is the point of the
+check: a test's name is not proof of what it covers.
+
+**The real database, not only the test copy (`npm run check:live-rls`):** reads the Neon
+branch's catalog (read-only) and fails unless `app_connector` has no BYPASSRLS, superuser,
+create-role or create-database right, and every table with an `org_id` has row-level
+security on and forced, with policies on `app.tenant_id` for reads and writes.
+
+**Tool choice without an API key (`npm run evals`):** the 25 prompts through Claude Code
+on a Claude plan (`claude -p`, `scripts/evals.ts`), against staging's real `tools/list` as a
+fresh throwaway user. Claude Code's own tools are off and no Stockroom tool is approved,
+so the first call the model tries is graded and nothing runs (the confirmation prompts
+included). `npm run release:gate -- --runner=claude-code` uses it with the same baseline;
+CI keeps the manual record, as CI has no Claude login.
+
 ## Setup steps for a new client
 
 All companies share one deployment; a new client is a new company, not a new server.
@@ -240,6 +272,9 @@ npm run db:seed -- <your-sign-in-email> --production  # demo data into your comp
 npm run db:d1:staging && npm run deploy:staging # learn-mcp-step-21-staging
 npm run check:staging                           # live cross-tenant check against staging
 npm run release:gate                            # the eval gate before production
+npm run evals                                   # the 25 prompts through Claude Code on a Claude plan (claude auth login once)
+npm run check:faults                            # six deliberate faults; each must make its test file fail (Docker test database)
+npm run check:live-rls -- --production         # the real Neon branch: connector role and forced RLS on every company table
 npm run db:d1:production && npm run deploy:production  # learn-mcp-step-21
 ```
 

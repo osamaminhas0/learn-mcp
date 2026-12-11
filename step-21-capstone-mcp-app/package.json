@@ -25,7 +25,10 @@
     "test:db": "docker run -d --rm --name learn-mcp-test-pg -e POSTGRES_PASSWORD=test -p 54329:5432 pgvector/pgvector:pg16",
     "check:architecture": "bash scripts/check-architecture.sh",
     "check:staging": "node scripts/staging-check.ts",
+    "check:live-rls": "node scripts/check-live-rls.ts",
+    "check:faults": "node scripts/check-tests-catch-faults.ts",
     "release:gate": "node scripts/release-gate.ts",
+    "evals": "node scripts/evals.ts",
     "eval:retrieval": "node scripts/eval-retrieval.ts"
   },
   "dependencies": {

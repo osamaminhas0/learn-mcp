@@ -33,6 +33,7 @@
     "evals": "node scripts/evals.ts",
     "check:architecture": "bash scripts/check-architecture.sh",
     "check:staging": "node scripts/staging-check.ts",
+    "check:faults": "node scripts/check-tests-catch-faults.ts",
     "release:gate": "node scripts/release-gate.ts"
   },
   "dependencies": {
