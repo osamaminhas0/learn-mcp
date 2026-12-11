@@ -80,7 +80,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 - **Stray tags:** `step-08-donee` (also on origin) and `step-11-done,` (local only).
 - **Audit fixes:** committed `eabb4a9` (steps 5 to 19) and `016573d` (step 20), pushed. Redeployed 2026-12-10 (5 to 20, plus staging for 18 to 20); every /mcp checked (401 without token, PRM 200). Tags `step-01-done-v2` to `step-20-done-v2` created on `ecd0c1e` and pushed 2026-12-10; the old `step-NN-done` tags were not moved.
 - **Git:** origin has main and `step-21-done` as of 2026-12-11. `tmp/` at the root is untracked and not from these sessions; don't commit it unasked.
-- **CI:** GitHub Actions hasn't run on the fork since 2026-12-09 (forks need Actions enabled in the Actions tab).
+- **CI:** Actions enabled on the fork (user, 2026-12-11). On commit `2d75eda` every workflow (steps 8 to 21) is green; step-21's main run (48652830326) passed test, deploy-staging (staging now Worker `ba87d5ca`, 1.3.1), check-staging and release-gate, and its `deploy-production` job waits for the manual approval (production already runs 1.3.1). Older red runs (step-16, step-19 failed and step-18 cancelled on 2026-12-09) are superseded by green ones.
 - **Secrets on this computer (git-ignored):** `.env.account2`, `.env.account3` at the root; `.dev.vars` and `.env` in the step folders.
 - **Local test database:** Docker container `learn-mcp-test-pg` (`npm run test:db`, port 54329).
 
@@ -88,7 +88,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 
 - **Roll the account 2 Cloudflare API token** (shared in chat with consent) once graded; same for any account 3 token.
 - **Update the submission form:** last step 21, `https://learn-mcp-step-21.osama-minhas-3.workers.dev/mcp`.
-- **Enable GitHub Actions** on the fork so CI runs again.
+- **step-21 `deploy-production` job is waiting** for approval on the GitHub `production` environment (user's decision: approve to redeploy the same 1.3.1 and smoke-test it, or reject).
 
 ## Waiting on (the user)
 
@@ -99,7 +99,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 
 1. Check `git status` and `git log origin/main..HEAD`.
 2. When the user sends video links: add them to the NOTES "Defence video" sections (and the step 21 demo link), commit, push.
-3. Remind the user: submission form (step 21 URL) before Sunday 2026-12-13, 11:59 PM PKT; enable Actions.
+3. Remind the user: submission form (step 21 URL) before Sunday 2026-12-13, 11:59 PM PKT.
 
 ## Where to look
 

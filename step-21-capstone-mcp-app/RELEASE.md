@@ -54,7 +54,8 @@ names it. By hand: `npm run db:d1:staging && npm run deploy:staging`.
 two brand-new users in two companies, and B must see none of A's settings, members,
 audit entries, import, purchase orders or stock, a replayed confirmation token must be
 refused, production must refuse a staging token, and both must refuse no token. Any
-FAIL blocks the release. Last run 2026-12-10 at about 21:30 UTC, on 1.3.1: 16 of 16 PASS. On
+FAIL blocks the release. Last run 2026-12-10 at about 21:30 UTC, on 1.3.1: 16 of 16 PASS, by hand and again in
+CI ([`check-staging` in run 48652830326](https://github.com/osamaminhas0/learn-mcp/actions/runs/48652830326), green). On
 2026-12-10, with `--self-test` (B is secretly A), 6 checks FAILED, as they must, so the
 check can see a leak.
 

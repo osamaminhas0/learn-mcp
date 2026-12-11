@@ -20,6 +20,13 @@ gate (same `tools/list` fingerprint as the recorded pass); then production (Work
 version `0d3e64f6`), whose `/mcp` answers 401 without a token with
 `X-Stockroom-Release: 1.3.1`. No D1 or Neon migration.
 
+**CI on GitHub, same commit (`2d75eda`), green:** [run 48652830326](https://github.com/osamaminhas0/learn-mcp/actions/runs/48652830326)
+(push to `main`) passed `test`, `deploy-staging`, `check-staging` and `release-gate`;
+its `deploy-production` job waits for the environment's manual approval, which was not
+needed because production already ran 1.3.1 from the release above. The redeploy put
+staging on Worker version `ba87d5ca` (still 1.3.1). The tests also passed on the
+`step-21-done` tag ([run 48652838786](https://github.com/osamaminhas0/learn-mcp/actions/runs/48652838786)).
+
 A patch: no tool, argument, field or description changed, so `tools/list` (and the
 eval gate's fingerprint) is the same as 1.3.0's. Each fix has a regression test.
 

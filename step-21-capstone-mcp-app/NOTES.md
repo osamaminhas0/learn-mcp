@@ -110,7 +110,8 @@ The pages hold no data and use versioned `ui://stockroom-inventory/v1/...` URIs,
 - Hyperdrive `learn-mcp-step-21` and `learn-mcp-step-21-staging` (query caching off); D1 sign-in databases migrated; KV, queues and DLQs, and the two Workflows created on deploy.
 - Fresh `BETTER_AUTH_SECRET` and `CONFIRM_SECRET` for each environment, never printed or stored in files.
 - **Cross-tenant check on staging** (`npm run check:staging`, 2026-12-10): 16 of 16 PASS (two new users, settings, members, audit log, an import by its real ID, a replayed confirmation token, purchase orders and stock; production refuses a staging token; both refuse no token). With `--self-test` (B secretly A) 6 checks FAIL, as they must, so the checks catch a leak. The first run of the day stopped at sign-in with HTTP 400 seconds after the secrets were set; the run right after passed.
-- **Release 1.3.1** (2026-12-10, about 21:30 UTC): tests, then staging, the cross-tenant check again (16 of 16 PASS), the eval gate (PASSED), then production. Both `/mcp` URLs answer 401 without a token with `X-Stockroom-Release: 1.3.1`. Steps and Worker versions in [CHANGELOG.md](CHANGELOG.md).
+- **Release 1.3.1** (2026-12-10, about 21:30 UTC): tests, then staging, the cross-tenant check again (16 of 16 PASS), the eval gate (PASSED), then production. Both `/mcp` URLs answer 401 without a token with `X-Stockroom-Release: 1.3.1`. Steps and Worker versions in [CHANGELOG.md](CHANGELOG.md). Checked again on 2026-12-11: production answers `1.3.1; version=0d3e64f6…`, staging `1.3.1; version=ba87d5ca…` (CI's staging deploy of the same commit).
+- **CI green on GitHub (2026-12-10, commit `2d75eda`):** [step-21 run](https://github.com/osamaminhas0/learn-mcp/actions/runs/48652830326): tests, staging deploy, cross-tenant check on staging and the eval gate all passed; the production job waits for the manual approval on the `production` environment. Steps 8 to 21 also passed on the same commit when the `step-21-done` tag was pushed.
 
 ## Seeded data (2026-12-10)
 
@@ -184,7 +185,7 @@ The boundaries are written down in [ARCHITECTURE.md](ARCHITECTURE.md) (rules R1 
 
 ## Evaluation results
 
-**Automated (every push, `.github/workflows/step-21.yml`):** typecheck, architecture check, 203 tests in 18 files in the Workers runtime against a real Postgres with forced RLS (run again on 1.3.1, 2026-12-11), including the cross-tenant suite (`test/tenancy/cross-tenant.test.ts`), the Workflow, queue and search tests, and the retrieval question set with the offline test embedder.
+**Automated (every push, `.github/workflows/step-21.yml`):** typecheck, architecture check, 203 tests in 18 files in the Workers runtime against a real Postgres with forced RLS (run again on 1.3.1, 2026-12-11), including the cross-tenant suite (`test/tenancy/cross-tenant.test.ts`), the Workflow, queue and search tests, and the retrieval question set with the offline test embedder. Latest green run: [step-21, 2026-12-10](https://github.com/osamaminhas0/learn-mcp/actions/runs/48652830326).
 
 **Retrieval (supplier terms), measured with the real bge-m3 on 2026-12-10** (`npm run eval:retrieval`, 12 answerable questions, 4 off-topic):
 
