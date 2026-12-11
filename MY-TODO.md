@@ -1,47 +1,76 @@
-# My to-do list (things only I can do)
+# My to-do list (only what is left for me)
 
-Claude builds, tests, deploys and commits each step (and tags and pushes when I ask). These are the parts left for me. Updated 2026-12-09, at the handoff after steps 1 to 16. **Changing Claude account? Read `HANDOFF.md` first.** Step-by-step help: `GUIDE-steps-01-09-remaining.md`.
+Updated 2026-12-11, after the last audit of steps 1 to 21. Everything else is built,
+tested, deployed, documented, committed, tagged and pushed: see
+[GRADING-INDEX.md](GRADING-INDEX.md). Only the videos, the form and the clean-up after
+grading are mine.
 
-## For every step
-- [ ] Answer the step's practice questions myself (without AI) and write the line `Practice: 1 B, 2 D, ...` in that step's `NOTES.md`, then mark them using the answers.
-- [ ] Write the three Reflection lines in that step's `NOTES.md`, in my own words.
-- [ ] Connect the step's live `/mcp` URL in Claude and in ChatGPT, try the prompts in `NOTES.md`, and save the screenshots as `claude.png` and `chatgpt.png` in the step folder. **Use a new chat for each step, with only that step's connector selected.**
-- [ ] In GitHub Desktop: tag the step's commit `step-NN-done`, then **Push origin**.
+## 1. Record the videos (the only work left)
 
-## How to connect ChatGPT (what worked)
-- Use **chatgpt.com → Plugins → Add → custom MCP server**. Don't use the desktop app's Settings → Plugins → MCPs, which has no OAuth.
-- Connection: **Server URL**, then `https://learn-mcp-step-NN.osama-minhas333.workers.dev/mcp`. Authentication: **none** for steps 1 to 3, **OAuth** from step 4.
-- If the wrong Stockroom account signs in automatically: open `chrome://settings/content/all`, search `osama-minhas333`, delete that step's site data, then reconnect. An Incognito window also works.
-- `ERR_QUIC_PROTOCOL_ERROR`: reload. If it stays, open `chrome://flags/#enable-quic`, set it to **Disabled** and **Relaunch**. Otherwise turn off the antivirus web shield or VPN.
+| Step | Video | Length | Where the link goes |
+| --- | --- | --- | --- |
+| 4 | Defence | up to 5 min | `step-04-auth/NOTES.md`, section **Defence video** |
+| 8 | Defence | up to 5 min | `step-08-semantic-search-pgvector/NOTES.md`, **Defence video** |
+| 10 | Defence | up to 5 min | `step-10-skills-over-mcp/NOTES.md`, **Defence video** |
+| 15 | Defence | up to 5 min | `step-15-events/NOTES.md`, **Defence video** |
+| 18 | Defence | up to 5 min | `step-18-deploy-and-test/NOTES.md`, **Defence video** |
+| 21 | Defence | up to 10 min | `step-21-capstone-mcp-app/NOTES.md`, **Demo and defence videos** |
+| 21 | Demo (for a client, not the grader) | up to 3 min | same section, the **Demo video** line |
 
-## Emails for the sign-in steps (decided 2026-12-08)
-- **Claude:** `osama.minhas333@gmail.com`. **ChatGPT:** `armanbusinesses9@gmail.com` ("Arman Businesses's company"). Use these on every step from step 4. Claude seeds both companies.
-- Steps 5 and 6: both companies seeded (141 orders each). Step 5 now works in ChatGPT for Arman.
+- Each defence covers the four things in `SUBMITTING.md` section 10: it works (under a
+  minute), one tool end to end in the code at the tag, one tenant-isolation decision and
+  the test that proves it, and one change I made to what Claude proposed.
+- Talk, don't read a script. A defence is pass or fail, and a milestone step does not pass
+  without one.
+- Upload as **unlisted** (YouTube unlisted, Loom, or Google Drive "anyone with the link"),
+  and open each link in a private window to check it plays without signing in.
+- Paste each link on its `_pending: ..._` line.
 
-## Steps 1 to 3: DONE (pushed 2026-12-08)
-- [x] ChatGPT screenshots and NOTES results for steps 1, 2 and 3.
-- [ ] Optional, for the NOTES point: rewrite the three Reflection lines in my own words.
-- [ ] Decide whether Claude should move the tags `step-01/02/03-done` to the latest commit. They point at commits made before the ChatGPT screenshots.
+## 2. After the links are in
 
-## Steps 4 to 9: DONE except the videos (as of 2026-12-09)
-- [x] Screenshots, NOTES results, Practice and Reflection for steps 4 to 9. Tags exist for 05 to 09.
-- [x] Tag `step-04-done`: it exists and is pushed (checked 2026-12-09).
-- [ ] A stray tag `step-08-donee` (typo) exists. Delete it in GitHub Desktop if it was pushed by mistake.
-- [ ] **Defence videos, recorded at the end** (milestones, pass or fail): step 4 (one tool end to end and one tenant-isolation decision) and step 8 (`search_sales_policy` end to end, and why search stays inside one company). Each is up to 5 minutes, in my own words, uploaded unlisted, with its link in that step's `NOTES.md`.
+Easiest: send the links to Claude ("ye rahe video links, NOTES mein daal do, commit, naye
+tags bana kar push karo"). Claude adds them, commits, makes the next tag version for each
+milestone step (the grader reads the highest version of each step's tag) and pushes.
 
-## Steps 10 to 16: DONE except the step 10 and 15 videos (tagged and pushed 2026-12-09)
-- [x] Both users seeded, screenshots checked against the database, Results in each `NOTES.md`, Practice and Reflection, tags `step-10-done` to `step-16-done` pushed.
-- [ ] **Defence videos, recorded at the end** (milestones, pass or fail): step 10 (a skill end to end, and why per-company skills stay private) and step 15 (an event end to end, and why events never cross companies). Same rules as steps 4 and 8.
-- **Next time (lesson from steps 15 and 16):** in each chat switch on **only that step's connector**. The step 9 connector was also on, so Claude called its tools too.
-- **Next time:** after "Create account" in ChatGPT, check that the sign-in really finished. On 2026-12-09 Arman's sign-up on steps 13 to 16 had not happened the first time.
+By hand instead: commit in GitHub Desktop, then in **History** right-click the commit,
+**Create Tag…** `step-04-done-v4` (and the same for 8, 10, 15 and 18, and
+`step-21-done-v3`), then **Push origin**.
 
-## Do now
-- [ ] **Update the submission form** (https://forms.gle/u1m8F7UjDJxk3J9M6): last step **16**, live URL `https://learn-mcp-step-16.osama-minhas-2.workers.dev/mcp`.
-- [ ] **Security:** the Cloudflare API token for the second account was shared with Claude. When steps 14 to 16 are graded (or sooner), **roll it** in the Cloudflare dashboard (My Profile → API Tokens → Roll) and put the new one in `.env.account2`.
+## 3. Submission form (before Sunday 13 December 2026, 11:59 PM PKT)
 
-## Next: step 17 (in the new Claude account)
-- [ ] Paste the first prompt from `HANDOFF.md`.
-- [ ] When asked: put `ANTHROPIC_API_KEY` into `step-17-testing-and-observability/.env` myself (never in chat), and answer the Neon question (share `step-14`, or name a graded branch to delete).
+[https://forms.gle/u1m8F7UjDJxk3J9M6](https://forms.gle/u1m8F7UjDJxk3J9M6): fork URL, last
+step **21**, live URL `https://learn-mcp-step-21.osama-minhas-3.workers.dev/mcp`, and the
+step 21 defence video link.
 
-## Later
-- `ANTHROPIC_API_KEY` (steps 17 and 18), a custom domain decision (step 18), GitHub Actions secrets (step 18) and Stripe test keys (step 20). Each goes only in `.env` or `.dev.vars`, never in chat.
+## 4. GitHub Actions: one old run is waiting for me (optional)
+
+Actions → workflow **step-21** → the run on `main` for commit `208a1b7` waits for the
+`production` approval. Production already runs 1.3.1, so either **approve** it (it
+redeploys the same 1.3.1 and the run turns green) or leave it. Don't **reject** it: a
+rejected deployment marks the run as failed.
+
+## 5. After grading
+
+- Roll the Cloudflare API tokens of accounts 2 and 3 (they were shared with Claude):
+  Cloudflare dashboard → My Profile → API Tokens → Roll, then put the new ones in
+  `.env.account2` and `.env.account3` (never in chat).
+- Then the Workers, Neon branches and D1 databases can be deleted
+  ([docs/costs-and-cleanup.md](docs/costs-and-cleanup.md)).
+
+## 6. Optional, in my own words only
+
+The NOTES point asks for three reflection lines: what I learned, what was hard **and how I
+got past it**, and what I will learn next. Where my line says "nothing was hard" or "no
+major blocker" (steps 1, 7, 8, 12, 13, 15, 17 and 20), naming one real difficulty and what
+I did about it makes the line stronger. Claude does not write these.
+
+## If I change Claude account or computer
+
+- **Same computer:** nothing is lost. Open Claude Desktop, **Code** tab, folder
+  `Documents\GitHub\learn-mcp`. Docker Desktop must be running for the local tests.
+- **Another computer:** copy the git-ignored files myself (USB or a password manager,
+  never chat or email): `.env.account2` and `.env.account3` at the root, and each step's
+  `.dev.vars` and `.env`. Then `npx wrangler login` once, and `npm run test:db` in a step
+  folder to recreate the test database.
+- **First prompt:** "Ye meri learn-mcp fork hai. PROJECT_MEMORY.md aur MY-TODO.md parho,
+  git status check karo. Ye rahe video links: ..."

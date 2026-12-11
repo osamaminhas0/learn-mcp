@@ -1,0 +1,77 @@
+# Grading index: steps 1 to 21
+
+One page for the grader: which tag to read, where each step's server runs, and where its
+evidence is. Everything here is also in each step's `NOTES.md`.
+
+## Which tag to grade
+
+| Steps | Tag to grade | Why |
+| --- | --- | --- |
+| 1 to 20 | `step-NN-done-v3` (for example `step-07-done-v3`) | the highest version of each step's tag ([SUBMITTING.md section 6](SUBMITTING.md#6-tag-each-finished-step)) |
+| 21 | `step-21-done-v2` | the same |
+
+All 21 of these tags point at **one commit**, the code after the last audit (2026-12-11).
+The older `step-NN-done` and `step-NN-done-v2` tags are kept so history stays readable;
+they point at earlier states of the same code.
+
+- **Fork:** synced with `panaversity/learn-mcp` (0 commits behind on 2026-12-11).
+- **Not submitted:** the exam-preparation steps 22 to 24.
+- **Defence and demo videos:** recorded last; each link goes on the `Defence video` line
+  of the step's `NOTES.md` (steps 4, 8, 10, 15, 18 and 21) and is tagged as the next
+  version when added.
+
+## Steps at a glance
+
+Tests are `npm run typecheck` and `npm test` in each step folder, both passing on
+2026-12-11. From step 4, every `/mcp` answers 401 without a token (OAuth through Better
+Auth); steps 1 to 3 need no sign-in. Steps 7 to 21 keep a cross-tenant suite passing.
+
+| Step | Live `/mcp` | Tests | Screenshots | Evidence beyond NOTES.md |
+| --- | --- | ---: | ---: | --- |
+| 01 Hello world | [step 01](https://learn-mcp-step-01.osama-minhas333.workers.dev/mcp) | 3 | 2 | |
+| 02 Tool design | [step 02](https://learn-mcp-step-02.osama-minhas333.workers.dev/mcp) | 6 | 5 | `DESIGN.md` |
+| 03 Resources and prompts | [step 03](https://learn-mcp-step-03.osama-minhas333.workers.dev/mcp) | 10 | 4 | |
+| 04 Auth (milestone) | [step 04](https://learn-mcp-step-04.osama-minhas333.workers.dev/mcp) | 32 | 3 | NOTES: security review |
+| 05 Relational databases | [step 05](https://learn-mcp-step-05.osama-minhas333.workers.dev/mcp) | 38 | 7 | NOTES: 1NF to 3NF walkthrough, ER diagram; `db/migrations/` |
+| 06 Neon in production | [step 06](https://learn-mcp-step-06.osama-minhas333.workers.dev/mcp) | 81 | 6 | NOTES: data matrix, query check and the bugs each caught |
+| 07 Multi-tenancy | [step 07](https://learn-mcp-step-07.osama-minhas333.workers.dev/mcp) | 120 | 7 | `TENANCY.md` |
+| 08 Search by meaning (milestone) | [step 08](https://learn-mcp-step-08.osama-minhas333.workers.dev/mcp) | 136 | 2 | `evals/retrieval.json` (in CI), `TENANCY.md` |
+| 09 MCP Apps widgets | [step 09](https://learn-mcp-step-09.osama-minhas333.workers.dev/mcp) | 145 | 7 | `widgets/`, `TENANCY.md` |
+| 10 Skills over MCP (milestone) | [step 10](https://learn-mcp-step-10.osama-minhas333.workers.dev/mcp) | 155 | 7 | `skills/`, NOTES: client support |
+| 11 Durable Objects | [step 11](https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp) | 174 | 10 | `src/user-state.ts` |
+| 12 Queues | [step 12](https://learn-mcp-step-12.osama-minhas333.workers.dev/mcp) | 193 | 7 | NOTES: idempotency, authority at run time |
+| 13 Workflows | [step 13](https://learn-mcp-step-13.osama-minhas333.workers.dev/mcp) | 210 | 15 | NOTES: durable execution, authority at run time |
+| 14 Tasks | [step 14](https://learn-mcp-step-14.osama-minhas-2.workers.dev/mcp) | 230 | 17 | NOTES: client support, task lifecycle |
+| 15 Events (milestone) | [step 15](https://learn-mcp-step-15.osama-minhas-2.workers.dev/mcp) | 257 | 12 | NOTES: delivery modes, duplicates |
+| 16 Security hardening | [step 16](https://learn-mcp-step-16.osama-minhas-2.workers.dev/mcp) | 309 | 8 | `SECURITY.md` |
+| 17 Testing and observability | [step 17](https://learn-mcp-step-17.osama-minhas-2.workers.dev/mcp) | 359 | 7 | `ARCHITECTURE.md`, `scripts/check-architecture.sh`, `evals/RESULTS.md`, `OBSERVABILITY.md` |
+| 18 Deploy and test (milestone) | [step 18](https://learn-mcp-step-18.osama-minhas-2.workers.dev/mcp) | 362 | 17 | `RELEASE.md`, `DEPLOYMENT.md`, `TEST-PLAN.md`, `CHANGELOG.md` |
+| 19 Generative UI dashboard | [step 19](https://learn-mcp-step-19.osama-minhas-2.workers.dev/mcp) | 395 | 9 | `DASHBOARD.md`, `evals/dashboard-cases.json` |
+| 20 Billing and distribution | [step 20](https://learn-mcp-step-20.osama-minhas-3.workers.dev/mcp) | 417 | 6 | `BILLING.md`, `DISTRIBUTION.md` |
+| 21 Capstone (milestone) | [step 21](https://learn-mcp-step-21.osama-minhas-3.workers.dev/mcp) | 203 | 16 | `CLIENT.md`, `RELEASE.md`, `OBSERVABILITY.md`, `CHANGELOG.md`, `SECURITY.md`, `ARCHITECTURE.md` |
+
+Step 21 is a new product (Stockroom Inventory), so its test count starts again.
+
+## Where the servers run
+
+The free plans' limits (10 D1 databases and 10 Hyperdrive configs per Cloudflare account,
+10 branches per Neon project) are why the steps span three Cloudflare accounts, and why a
+few steps share Neon branches or Hyperdrive configs. Each step's `NOTES.md` (Resources)
+and `TENANCY.md` say exactly what it uses and what it shares.
+
+| Steps | Cloudflare account (workers.dev subdomain) |
+| --- | --- |
+| 1 to 13 | `osama-minhas333` |
+| 14 to 19 | `osama-minhas-2` |
+| 20 and 21 | `osama-minhas-3` (production and staging Workers) |
+
+## Reviews and CI
+
+- **Independent review:** an outside review of steps 1 to 19 on 2026-12-10 found seven
+  issues; each fix and its regression test is in
+  [AUDIT-REMEDIATION-2026-12-10.md](AUDIT-REMEDIATION-2026-12-10.md), and each affected
+  step's `NOTES.md` has an "Audit remediation" section.
+- **CI:** `.github/workflows/step-08.yml` to `step-21.yml` run the architecture check,
+  typecheck, the full suite (including the cross-tenant suite) and the retrieval question
+  set on every push that touches the step ([Actions](https://github.com/osamaminhas0/learn-mcp/actions)).
+- **Session journals:** `journal/` records what was built each day and why.

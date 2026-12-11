@@ -1,5 +1,7 @@
 # Audit remediation, steps 5 to 19 (2026-12-10)
 
+> **Update 2026-12-11:** these fixes are in every tag from `step-NN-done-v2` on. The tags to grade are listed in [GRADING-INDEX.md](GRADING-INDEX.md).
+
 Fixes for the independent audit of steps 1 to 19. Committed, pushed and redeployed on 2026-12-10 (steps 5 to 20, staging too for 18 to 20); not tagged. No Neon migration is needed. No bootcamp README, `AGENTS.md` or `SUBMITTING.md` was touched. Each step's `NOTES.md` gained an "Audit remediation" section; its Results, Practice and Reflection were not changed by Claude.
 
 ## Verification matrix
