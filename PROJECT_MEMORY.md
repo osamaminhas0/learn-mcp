@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-13, screenshots folders, v7 tags
 
-**Start here in a new account:** `MY-TODO.md` (what the user does), then this file, then `journal/2026-12-13-video-links-v6-tags.md`. The grader's page is `GRADING-INDEX.md`.
+**Start here in a new account:** `MY-TODO.md` (what the user does), then this file, then `journal/2026-12-13-screenshots-folders-v7-tags.md`. The grader's page is `GRADING-INDEX.md`.
 
 ## What this project is
 
@@ -91,7 +91,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
   - Steps 1 to 13 (account 1): `https://learn-mcp-step-NN.osama-minhas333.workers.dev/mcp`
   - Steps 14 to 19 (account 2): `https://learn-mcp-step-NN.osama-minhas-2.workers.dev/mcp`
   - Steps 20 and 21 (account 3): `https://learn-mcp-step-NN.osama-minhas-3.workers.dev/mcp`, staging `learn-mcp-step-NN-staging`
-- **Tags to grade:** `step-01-done-v7` to `step-20-done-v7` and `step-21-done-v6`, all on the commit that names them in `GRADING-INDEX.md` (check they are pushed: `git ls-remote --tags origin`). The `-v6` tags and `step-21-done-v5` are on `fed344b` (same code, screenshots still loose in the step folders). The `-v5` tags and `step-21-done-v4` are on `3fb4d1a` (same code, before the new reflections and the video links). The `-v4` tags and `step-21-done-v3` are on `48ffade` (typecheck failed there in a fresh clone), the `-v3` tags and `step-21-done-v2` on `c3b5235`. Older `step-NN-done` (on `7c5d5b7`, `step-21-done` on `2d75eda`) and `step-NN-done-v2` (on `ecd0c1e`) stay as history.
+- **Tags to grade:** `step-01-done-v7` to `step-20-done-v7` and `step-21-done-v6`, all on `d951305` (pushed 2026-12-13; 14 of 14 CI runs passed). The `-v6` tags and `step-21-done-v5` are on `fed344b` (same code, screenshots still loose in the step folders). The `-v5` tags and `step-21-done-v4` are on `3fb4d1a` (same code, before the new reflections and the video links). The `-v4` tags and `step-21-done-v3` are on `48ffade` (typecheck failed there in a fresh clone), the `-v3` tags and `step-21-done-v2` on `c3b5235`. Older `step-NN-done` (on `7c5d5b7`, `step-21-done` on `2d75eda`) and `step-NN-done-v2` (on `ecd0c1e`) stay as history.
 - **Tests (typecheck and `npm test` all passing; steps 17 to 21 run again 2026-12-12):** 3, 6, 10, 32, 38, 81, 120, 136, 145, 155, 174, 193, 210, 231, 258, 310, 360, 363, 396, 418, 203. (Steps 14 to 17 gained `cache.test.ts` on 2026-12-12; at the v3 tags they have 230, 257, 309 and 359.)
 - **Releases 1.1.2 / 1.2.1 / 1.3.1 (steps 18 / 19 / 20):** live in production (versions `b64e6ee1`, `5e56f18d`, `861cd84a`; roll back to `38ff5328`, `44ce6ba2`, `24e6b3fd`). Each staging has a seeded eval user, `eval-bot@stockroom-evals.example` (password in the step's git-ignored `.env`).
 - **Neon compute hours:** free plan, 100 a month per project; used up means the project's databases stop. The relay cron of steps 15 to 20 is `0 */6 * * *` (none on staging) so they can sleep. Check with `pg_postmaster_start_time()`, or the Neon console.
@@ -125,7 +125,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 ## Where to look
 
 - `GRADING-INDEX.md`: the grader's one page (tags, URLs, tests, evidence per step).
-- `journal/`: session journals. Latest: `2026-12-13-video-links-v6-tags.md`. Before that: `2026-12-12-row6-fix-evals-fault-checks.md`, `2026-12-11-grading-audit-v3-tags.md`, `2026-12-11-final-review-steps-01-to-21.md`, `2026-12-09-handoff-steps-01-to-16.md` (all 16 steps in one table), `2026-12-09-steps-13-to-16-seeding-and-screenshots.md`, `2026-12-09-steps-13-to-16.md`, `2026-12-09-steps-10-to-12.md`, `2026-12-08-steps-07-to-09.md`, `2026-12-08-chatgpt-steps-01-03-and-step-07-users.md`. Steps 1 to 6 predate the journals: see git history and their NOTES.
+- `journal/`: session journals. Latest: `2026-12-13-screenshots-folders-v7-tags.md`. Before that: `2026-12-13-video-links-v6-tags.md`, `2026-12-12-row6-fix-evals-fault-checks.md`, `2026-12-11-grading-audit-v3-tags.md`, `2026-12-11-final-review-steps-01-to-21.md`, `2026-12-09-handoff-steps-01-to-16.md` (all 16 steps in one table), `2026-12-09-steps-13-to-16-seeding-and-screenshots.md`, `2026-12-09-steps-13-to-16.md`, `2026-12-09-steps-10-to-12.md`, `2026-12-08-steps-07-to-09.md`, `2026-12-08-chatgpt-steps-01-03-and-step-07-users.md`. Steps 1 to 6 predate the journals: see git history and their NOTES.
 - `MY-TODO.md`: the user's live checklist (videos, form, clean-up) and what to do on a new account or computer.
 - `step-NN-*/NOTES.md`: per-step results, resources, the seeding block and the prompts to try.
 - `step-16-security-hardening/SECURITY.md`: threat model, risks R1 to R8 and their tests.
