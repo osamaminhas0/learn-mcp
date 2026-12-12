@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import cases from "../evals/cases.json";
-import sheet from "../evals/MANUAL-PASS.md?raw";
+import sheetFile from "../evals/MANUAL-PASS.md?raw";
 import results from "../evals/RESULTS.md?raw";
 import { connect, rpc, uniqueEmail } from "./helpers";
 
 // The eval set's contract: the manual pass is only worth something if the sheet
 // asks exactly the cases that are graded, and each case names a tool that exists.
 // A renamed or removed tool fails here, before a pass is wasted on it.
+
+// Git on Windows checks the sheet out with CRLF line ends; a prompt of several lines has LF.
+const sheet = sheetFile.replaceAll("\r\n", "\n");
 
 type Case = { id: string; role: string; prompt: string; expect: string; also?: string[] };
 const all = (cases as { cases: Case[] }).cases;

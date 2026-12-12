@@ -141,6 +141,10 @@ typecheck of steps 4 to 7 failed, and steps 8 to 21 had the same fault.
   step 8 needs with pgvector, so going through the steps in order broke at step 8. One
   image now. And nothing told a grader that a new account starts in an empty company, so
   `GRADING-INDEX.md` has "Signing in and running it yourself".
+- **Then all 21 steps from a fresh clone:** 20 passed. Step 21 had one failure: Git on
+  Windows checks files out with CRLF line ends, and its eval-sheet test compared a prompt of
+  several lines that has LF. CI runs on Linux and this folder's copy has LF, so neither
+  showed it. The test now ignores the line ends, and all 203 pass in that clone.
 - **Lesson:** "passes here" and "passes in CI" were both true and both missed it. Test from
   a fresh clone of the pushed tag before calling it ready.
 
