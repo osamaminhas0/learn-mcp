@@ -276,6 +276,6 @@ A check of every live step before tagging asked Neon how long each database had 
 
 ## Reflection
 
-- What I learned: Events let clients react when something changes, such as a new order being created.
-- What was hard and how I got past it: I did not encounter a major blocker, but successful delivery alone does not prove retries are safe.
-- What I will learn next on my own: I want to test duplicate deliveries and access removal during delivery.
+- What I learned: I learned that normal event delivery and recovery from a lost queue message are different paths, with different timing and running costs.
+- What was hard and how I got past it: The one-minute recovery relay kept Neon awake. Moving it to every six hours lets the database sleep while normal events still use the queue immediately. The trade-off is that a lost queue message can now take up to six hours to recover.
+- What I will learn next on my own: I want to measure event-delivery delay and choose a recovery interval that fits a real client's needs and budget.

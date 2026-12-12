@@ -124,6 +124,6 @@ Practice: 1 B, 2 C, 3 A, 4 D, 5 B, 6 A, 7 D, 8 C, 9 C, 10 B
 
 ## Reflection
 
-- What I learned: Tenant filters and row-level security protect different layers, so both need testing.
-- What was hard and how I got past it: RLS hid a missing company filter in a query. Testing the query separately exposed the mistake.
-- What I will learn next on my own: I want to understand connection pooling and transaction boundaries better.
+What I learned: I learned that company filters and row-level security protect different layers. A passing isolation test does not automatically mean the query itself is correct.
+What was hard and how I got past it: Row-level security could hide a missing company filter. Testing the query functions separately with a test role that bypasses RLS exposed mistakes that the normal data tests could miss.
+What I will learn next on my own: I want to understand connection pooling and transaction boundaries better, especially when a request fails halfway through.

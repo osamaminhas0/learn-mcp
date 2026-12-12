@@ -100,6 +100,6 @@ Practice: 1 D, 2 B, 3 A, 4 C, 5 B, 6 D, 7 C, 8 A, 9 B, 10 C (10/10 against the a
 
 ## Reflection
 
-- What I learned:Two users can use the same server while seeing completely separate company data.
-- What was hard and how I got past it: I did not record a major blocker; comparing the two companies’ results made isolation easier to understand.
-- What I will learn next on my own: I want to test what happens when someone is removed from a company.
+What I learned: I learned how one server can route shared and dedicated companies through the same tenant-aware tools without mixing their data.
+What was hard and how I got past it: SQL isolation alone did not prove the router and caches were correct. Planting a wrong route and a cache key without the company made the tests fail, which showed why those boundaries also need checks.
+What I will learn next on my own: I want to reproduce the removal and demotion tests myself and follow how an already connected user loses access.

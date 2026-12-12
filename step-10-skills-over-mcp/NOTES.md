@@ -116,6 +116,7 @@ After the fixes: typecheck passes, and **155 tests pass**. Redeployed on 2026-12
 
 ## Reflection
 
-- What I learned: Skills can describe a reusable process, while tools perform the individual actions.
-- What was hard and how I got past it: Understanding the implementation was harder than using the skill. I still need more practice tracing the code.
-- What I will learn next on my own: I want to write a small skill myself and test its company-specific data access.
+What I learned: I learned that a skill explains a sequence of work, while tools carry out the actions. The monthly review can reuse one process with each company's own playbook.
+What was hard and how I got past it: Separating shared instructions from private company data took care. Keeping the playbook inside quoted data, serving it for the caller's company and checking private caching made that boundary clearer.
+What I will learn next on my own: I want to write a smaller skill myself and trace its reads through both the skill interface and the fallback tool.
+

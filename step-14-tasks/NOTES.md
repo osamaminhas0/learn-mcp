@@ -177,6 +177,6 @@ On 2026-12-12 this account ran out of the free plan's 1,000 KV writes a day (`KV
 
 ## Reflection
 
-- What I learned: Tasks let a client start work, check its progress and collect the result later.
-- What was hard and how I got past it: Following the task lifecycle was confusing. Watching confirmation, progress and cancellation made it clearer.
-- What I will learn next on my own: I want to test cancellation while a report is already running.
+What I learned: I learned how a task handle maps to stored Workflow progress, and that checking its status still depends on a reliable request path.
+What was hard and how I got past it: The cache-limit incident exposed the same vulnerable code in this step. Making cache writes best effort and keeping placement cached for five minutes removed that dependency; the regression test checks that tools still answer when KV writes fail.
+What I will learn next on my own: I want to trace task cancellation and status polling through failures, including what happens when the database itself is unavailable.

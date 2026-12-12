@@ -120,6 +120,6 @@ After the fixes: typecheck passes, and **193 tests pass**. Redeployed on 2026-12
 1 B, 2 D, 3 A, 4 C, 5 D, 6 B, 7 A, 8 C, 9 D, 10 A
 ## Reflection
 
-- What I learned: Queues let bulk work continue after the tool has returned a response.
-- What was hard and how I got past it: I did not record a major blocker, but retries and duplicate delivery need more practice.
-- What I will learn next on my own: I want to test malformed CSV rows and interrupted imports.
+What I learned: I learned that a queue import needs a final outcome for every row, including invalid data, duplicate messages and users who lose access.
+What was hard and how I got past it: Different producer and consumer limits could leave an import running forever. Sharing those limits and recording unreadable batches as failed fixed that gap; checking membership before each row also stops later writes after removal.
+What I will learn next on my own: I want to reproduce interrupted imports and dead-letter handling myself, then check the final counts and confirm that no order was duplicated.

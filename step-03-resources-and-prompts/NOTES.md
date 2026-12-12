@@ -101,6 +101,6 @@ Practice: 1 D, 2 A, 3 B, 4 C, 5 D, 6 A, 7 B, 8 C, 9 D, 10 B
 
 ## Reflection
 
-- What I learned: The same information can be exposed as a tool result or a resource, depending on how it will be used.
-- What was hard and how I got past it: Claude did not show a resource picker, so I checked the resources through MCP Inspector.
-- What I will learn next on my own: I want to understand how resource updates reach connected clients.
+What I learned: I learned how resources expose saved information and prompts give the model a reusable starting point for working with it.
+What was hard and how I got past it: Claude did not show a resource picker, and Inspector initially gave every note the same title. I checked resources in Inspector and added each note's own title to the resource listing.
+What I will learn next on my own: I want to understand how resource-change notifications behave across different clients.

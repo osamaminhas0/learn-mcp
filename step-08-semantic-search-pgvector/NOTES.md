@@ -140,6 +140,6 @@ After the fixes: typecheck passes, and **136 tests pass**. Redeployed on 2026-12
 
 ## Reflection
 
-- What I learned: Search can match the meaning of a question, and the answer should cite the policy it found.
-- What was hard and how I got past it: I did not encounter a major blocker, but I still need more practice understanding similarity scores.
-- What I will learn next on my own: I want to try harder questions and check when the server should return no answer.
+What I learned: I learned that useful semantic search must return the right company's policy, cite the rule and admit when it has no good match.
+What was hard and how I got past it: Choosing a similarity cutoff needed more than guessing. Comparing answerable and off-topic questions across thresholds led to 0.57 for my recorded question set, with the understanding that new policies could change that choice.
+What I will learn next on my own: I want to add harder paraphrases and near-miss questions to see where retrieval or abstention breaks.

@@ -117,6 +117,6 @@ After the fixes: typecheck passes, and **145 tests pass**. Redeployed on 2026-12
 
 ## Reflection
 
-- What I learned: MCP tools can return interactive widgets as well as text.
-- What was hard and how I got past it: The order form missed shortened product names. Matching an unambiguous partial name made it easier to use.
-- What I will learn next on my own: I want to test widget loading, errors and interactions more thoroughly.
+What I learned: I learned how a tool can return both structured data and a useful interactive screen inside the conversation.
+What was hard and how I got past it: The order form missed shortened product names. Matching an exact name first, then accepting a partial name only when one product matched, made it easier to use without guessing the wrong item.
+What I will learn next on my own: I want to test widget loading, empty results and failed actions more thoroughly.

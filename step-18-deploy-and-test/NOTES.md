@@ -324,6 +324,7 @@ After the fixes: typecheck passes, the architecture check passes, and **362 test
 1 C, 2 A, 3 B, 4 C, 5 B, 6 A, 7 D, 8 C, 9 D, 10 A
 
 ## Reflection
-1- A confident chat response is not proof that an action succeeded.
-2- production got down suddenly, ChatGPT lie as "success", also claude didn't choose one tool.
-3- I want to practise rollback and repeatable release checks.
+
+- What I learned: I learned that a correct tool can still fail the user if the model chooses a different one, so release checks must include real prompts and actual tool calls.
+- What was hard and how I got past it: Claude kept missing compare_designs on row 6. Clarifying the competing descriptions and adding that prompt to the eval addressed it; the production retake on release 1.1.2 selected the right tool, with the result recorded against the audit log.
+- What I will learn next on my own: I want to repeat the changed descriptions in ChatGPT and practise checking a release and rollback with the same prompts and evidence.

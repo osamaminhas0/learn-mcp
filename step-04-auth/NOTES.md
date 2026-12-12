@@ -108,7 +108,6 @@ Practice: 1 B, 2 C, 3 D, 4 A, 5 B, 6 C, 7 A, 8 D, 9 C, 10 A
 
 
 ## Reflection
-
-- What I learned:Signing in is only part of security; each request also needs a company and a current membership check.
-- What was hard and how I got past it:A new user’s company was being created too late. Moving that work into the session hook fixed the flow.
-- What I will learn next on my own: I want to explore email verification and company SSO.
+What I learned: I learned that authentication needs both a verified company context and a setup that another person can reproduce.
+What was hard and how I got past it: The fresh-clone check exposed a hidden dependency on my local .dev.vars file. Generating types from the committed .dev.vars.example fixed the setup gap without requiring real secrets, and CI stopped copying the file that had hidden it.
+What I will learn next on my own: I want to trace a new user from sign-up to their first authorized tool call, then explore email verification.

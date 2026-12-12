@@ -370,6 +370,7 @@ I also added CSV imports, a purchase-order approval workflow, and supplier-terms
 1 B, 2 C, 3 A, 4 D, 5 A, 6 B, 7 C, 8 D, 9 D, 10 A
 
 ## Reflection
-I learned that a product becomes valuable when it solves a clear customer problem.
-Choosing which features to include was difficult; focusing on the client’s needs helped me decide.
-Next, I want to learn more about pricing and using customer feedback to improve my products.
+
+- What I learned: I learned that a client-ready inventory app needs checks on the real database as well as passing local tests and a convincing demo.
+- What was hard and how I got past it: The first RLS checker could miss an extra permissive policy because it accepted any tenant-scoped policy. Requiring every relevant policy to name the tenant and testing deliberately open policies fixed the checker; the corrected production check is recorded for all 15 company tables.
+- What I will learn next on my own: I want to fix the capstone eval's missing conversation context and rerun its 25 prompts; the current automated result is still 19 of 25, below the target.

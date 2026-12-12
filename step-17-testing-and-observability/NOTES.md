@@ -173,6 +173,7 @@ A check of every live step before tagging asked Neon how long each database had 
 ## Practice
 1 B, 2 C, 3 B, 4 D, 5 A, 6 D, 7 C, 8 A, 9 B, 10 D
 ## Reflection
-1- Tests check behavior, evals check tool selection, and traces help explain what happened inside a request.
-2- Nothing felt especially difficult, but the review showed me that passing tests can still miss important scenarios.
-3- I want to practise writing failure tests that challenge my assumptions.
+
+- What I learned: I learned to separate tests of server behavior from evals of model tool choice, and to keep the eval environment from influencing the result.
+- What was hard and how I got past it: I did not have API credits for the automated eval. Adding a Claude Code runner with only the Stockroom server, its built-in tools disabled and action calls unapproved made tool-choice checks possible through my existing plan without executing those actions.
+- What I will learn next on my own: I want to improve multi-turn eval cases so they include the context a real user would have, while keeping failures visible.

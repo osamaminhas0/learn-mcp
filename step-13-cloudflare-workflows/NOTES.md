@@ -151,6 +151,6 @@ After the fixes: typecheck passes, and **210 tests pass**. Redeployed on 2026-12
 
 ## Reflection
 
-- What I learned: A Workflow can split a long job into steps and wait for approval without keeping a tool call open.
-- What was hard and how I got past it: Nothing stood out as a major blocker; watching the report move through its states helped me follow the process.
-- What I will learn next on my own: I want to rebuild a smaller Workflow myself to understand retries better.
+What I learned: I learned how a Workflow can save progress, wait for approval and resume later without keeping the original tool call open.
+What was hard and how I got past it: An approval can become invalid while the report waits. Re-checking the starter's membership and the approver's current role immediately before publishing, with removal and demotion tests during the wait, made that rule enforceable.
+What I will learn next on my own: I want to rebuild a small version myself and follow which steps replay after failure and which effects must remain idempotent.

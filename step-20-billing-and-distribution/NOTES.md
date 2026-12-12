@@ -170,6 +170,8 @@ After the fixes: typecheck passes, the architecture check passes, and **417 test
 ## Practice
 1 D, 2 B, 3 A, 4 C, 5 B, 6 A, 7 C, 8 D, 9 D, 10 A
 ## Reflection
-1- learnt how to update pro pan of company thorugh claude
-2- nothing much was hard 
-3- will try again and rebuilt it.
+
+- What I learned: I learned that billing needs verified plan changes and company-scoped usage checks, including what happens after a subscription is cancelled.
+- What was hard and how I got past it: Claude would not repeatedly run the same report to reach the limit. Cancelling the test subscription through the Stripe portal returned the company to Free without resetting usage, which let me check the downgrade and over-limit behavior.
+- What I will learn next on my own: I want to reproduce duplicate and out-of-order webhook tests myself and verify that usage stays with the right company through plan changes.
+

@@ -133,6 +133,6 @@ After the fixes: typecheck passes, and **174 tests pass**. Redeployed on 2026-12
 
 ## Reflection
 
-- What I learned: Durable Objects can keep a user’s draft available across separate requests and chats
-- What was hard and how I got past it: A renamed input broke a client using the old schema. Keeping the old field as an alias restored compatibility.
-- What I will learn next on my own: I want to test draft recovery when submission fails halfway through.
+What I learned: I learned that keeping a draft is only half the problem; submitting it must also be safe when the database and Durable Object finish at different times.
+What was hard and how I got past it: A crash after saving the order but before clearing the draft could create a duplicate on retry. Keeping the same order reference before the commit, with crash and concurrent-retry tests, made retries return the existing order.
+What I will learn next on my own: I want to reproduce those failure cases myself and understand what happens if the draft changes before a retry.

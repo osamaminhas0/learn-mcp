@@ -84,6 +84,6 @@ Practice: 1 B, 2 A, 3 C, 4 D, 5 A, 6 B, 7 D, 8 A, 9 C, 10 D
 
 ## Reflection
 
-- What I learned: A tool’s name, description and schema affect whether the model uses it correctly.
-- What was hard and how I got past it: Accessing KV was confusing at first. Importing the Workers environment fixed it.
-- What I will learn next on my own:I want to test how KV delays affect newly saved notes.
+What I learned: I learned that a tool's name, description and input schema affect how naturally the model uses it. KV also keeps notes available after a request ends.
+What was hard and how I got past it: Accessing KV from the Worker was confusing at first. Using the Workers environment binding and keeping storage operations in one module helped me understand the flow.
+What I will learn next on my own: I want to check how quickly a newly saved note appears when it is read from another location.

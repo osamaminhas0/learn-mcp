@@ -161,6 +161,6 @@ A check of every live step before tagging asked Neon how long each database had 
 
 ## Reflection
 
-- What I learned: Security checks must happen on the server; a model’s instructions or confirmation text are not enough.
-- What was hard and how I got past it: The independent review found authorization gaps despite passing tests. 
-- What I will learn next on my own: I want to test permissions across tools, tasks and resources.
+- What I learned: I learned that authorization has to cover every server entry point, including extension methods that do not pass through the tool wrapper.
+- What was hard and how I got past it: The review found that task and skill methods could bypass the tool-level scope checks. Adding checks to those paths, auditing task changes and testing different token scopes closed the specific gaps the earlier tests missed.
+- What I will learn next on my own: I want to trace permissions across tools, tasks and resources instead of checking only the visible tool calls.

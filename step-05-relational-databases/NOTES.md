@@ -219,6 +219,6 @@ Practice: 1 C, 2 A, 3 D, 4 B, 5 A, 6 C, 7 B, 8 D, 9 A, 10 C
 
 ## Reflection
 
-- What I learned: Normalization helps avoid conflicting data by keeping each fact in the right table.
-- What was hard and how I got past it: Getting the database driver working in the Workers tests took some setup. Pre-bundling it resolved the issue.
-- What I will learn next on my own: I want to practise reading query plans with EXPLAIN.
+What I learned: I learned how separate customer, product and order tables prevent conflicting sales answers, and why the test database setup must work across the steps too.
+What was hard and how I got past it: The early steps started plain Postgres under the same container name used later for pgvector. Using the same pgvector image removed that mismatch so working through the steps would not break at step 8.
+What I will learn next on my own: I want to practise reading query plans and check how the normalized queries behave with a larger dataset.

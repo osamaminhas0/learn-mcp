@@ -272,6 +272,6 @@ After the fixes: typecheck passes, the architecture check passes, and **395 test
 
 ## Reflection
 
-1- A dashboard can change its panels to answer the user’s question instead of showing every chart
-2- Getting the model to choose the intended tool needed attention. Testing the dashboard in both clients helped check the result.
-3- I want to test more dashboard intents and check that comparisons stay accurate
+- What I learned: I learned how the model can choose dashboard panels around a question while the server supplies the company-scoped numbers and comparisons.
+- What was hard and how I got past it: A convincing screen was not enough to trust the result. Checking the quarterly and month-to-date views against the database helped verify the figures; the newer release also went through its staging tool-choice gate before production.
+- What I will learn next on my own: I want to test empty periods and partial-month comparisons in both clients, then check the panels as well as the selected tool.
