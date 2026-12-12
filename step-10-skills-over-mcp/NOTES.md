@@ -75,7 +75,7 @@ Connect `https://learn-mcp-step-10.osama-minhas333.workers.dev/mcp`, sign up, an
 
 ## Defence video
 
-- **Defence video** (up to five minutes): _pending: recorded at the end, and its unlisted link goes on this line_
+- **Defence video** (up to five minutes): [https://youtu.be/ed-ko-fYGUQ](https://youtu.be/ed-ko-fYGUQ) (unlisted)
 
 ## How to run it
 

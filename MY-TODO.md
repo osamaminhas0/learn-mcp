@@ -1,9 +1,8 @@
 # My to-do list (only what is left for me)
 
-Updated 2026-12-11, after the last audit of steps 1 to 21. Everything else is built,
-tested, deployed, documented, committed, tagged and pushed: see
-[GRADING-INDEX.md](GRADING-INDEX.md). Only the videos, the form and the clean-up after
-grading are mine.
+Updated 2026-12-13, with the video links in. Everything is built, tested, deployed and
+documented: see [GRADING-INDEX.md](GRADING-INDEX.md). Left for me: the tags and push (section
+2), the form (section 3) and the clean-up after grading.
 
 ## 0. New on 2026-12-12 (do these first)
 
@@ -13,49 +12,40 @@ grading are mine.
       on production, 15 of 15 company tables; the result is in step 21's NOTES.
 - [x] **Retake step 18's row 6 in Claude.** Done 2026-12-12: `compare_designs` was called,
       confirmed in the audit log; step 18's NOTES has it (`claude-row-6.png`).
-- [ ] **Reflections in my own words**, for the steps that say nothing was hard (1, 7, 8, 12,
-      13, 15, 17, 20).
+- [x] **Reflections in my own words.** Done 2026-12-13 for steps 2 to 21. Optional: step 1's
+      still says nothing was tough.
 - [x] **New tags** `step-01-done-v5` to `step-20-done-v5` and `step-21-done-v4`.
 - [ ] **Look at Neon's usage once** (console.neon.tech, each project, compute hours this
       month). The project behind steps 17 to 20 was the one running out. If one is close to
       100, tell Claude before the grading.
 
-## 1. Record the videos (the only work left)
+## 1. Videos (recorded; links in NOTES on 2026-12-13)
 
-| Step | Video | Length | Where the link goes |
-| --- | --- | --- | --- |
-| 4 | Defence | up to 5 min | `step-04-auth/NOTES.md`, section **Defence video** |
-| 8 | Defence | up to 5 min | `step-08-semantic-search-pgvector/NOTES.md`, **Defence video** |
-| 10 | Defence | up to 5 min | `step-10-skills-over-mcp/NOTES.md`, **Defence video** |
-| 15 | Defence | up to 5 min | `step-15-events/NOTES.md`, **Defence video** |
-| 18 | Defence | up to 5 min | `step-18-deploy-and-test/NOTES.md`, **Defence video** |
-| 21 | Defence | up to 10 min | `step-21-capstone-mcp-app/NOTES.md`, **Demo and defence videos** |
-| 21 | Demo (for a client, not the grader) | up to 3 min | same section, the **Demo video** line |
+| Step | Video | Link |
+| --- | --- | --- |
+| 4 | Defence | https://youtu.be/BqVdUbmLCqQ |
+| 8 | Defence | https://youtu.be/vm9cmXtWP2A |
+| 10 | Defence | https://youtu.be/ed-ko-fYGUQ |
+| 15 | Defence | https://youtu.be/fk1QVRLWlpo |
+| 18 | Defence | https://youtu.be/Ir9ZQQoIHYc |
+| 21 | Defence | https://youtu.be/Hkhj4cN2Wqg |
+| 21 | Demo (for a client) | https://youtu.be/2tKV6nEWUpc |
 
-- Each defence covers the four things in `SUBMITTING.md` section 10: it works (under a
-  minute), one tool end to end in the code at the tag, one tenant-isolation decision and
-  the test that proves it, and one change I made to what Claude proposed.
-- Talk, don't read a script. A defence is pass or fail, and a milestone step does not pass
-  without one.
-- Upload as **unlisted** (YouTube unlisted, Loom, or Google Drive "anyone with the link"),
-  and open each link in a private window to check it plays without signing in.
-- Paste each link on its `_pending: ..._` line.
+- [x] **Every link opens without signing in.** Checked 2026-12-13, all seven.
+- [ ] **Optional: cut about 25 seconds from the step 8 defence.** It is 5:21 and the limit is
+      five minutes. YouTube Studio's editor (Trim) keeps the same link.
 
-## 2. After the links are in
+## 2. Tags and push
 
-Easiest: send the links to Claude ("ye rahe video links, NOTES mein daal do, commit, naye
-tags bana kar push karo"). Claude adds them, commits, makes the next tag version for each
-milestone step (the grader reads the highest version of each step's tag) and pushes.
-
-By hand instead: commit in GitHub Desktop, then in **History** right-click the commit,
-**Create Tag…** `step-04-done-v6` (and the same for 8, 10, 15 and 18, and
-`step-21-done-v5`), then **Push origin**.
+- [ ] New tags on the commit with the links: `step-01-done-v6` to `step-20-done-v6` and
+      `step-21-done-v5` (all steps, because the new reflections are later than the v5 tags).
+      Tell Claude "tags bana kar push karo".
 
 ## 3. Submission form (before Sunday 13 December 2026, 11:59 PM PKT)
 
 [https://forms.gle/u1m8F7UjDJxk3J9M6](https://forms.gle/u1m8F7UjDJxk3J9M6): fork URL, last
 step **21**, live URL `https://learn-mcp-step-21.osama-minhas-3.workers.dev/mcp`, and the
-step 21 defence video link.
+step 21 defence video link, `https://youtu.be/Hkhj4cN2Wqg`.
 
 ## 4. GitHub Actions approvals
 
@@ -71,13 +61,6 @@ it, but don't **reject** it: a rejected deployment marks the run as failed. (The
 - Then the Workers, Neon branches and D1 databases can be deleted
   ([docs/costs-and-cleanup.md](docs/costs-and-cleanup.md)).
 
-## 6. Optional, in my own words only
-
-The NOTES point asks for three reflection lines: what I learned, what was hard **and how I
-got past it**, and what I will learn next. Where my line says "nothing was hard" or "no
-major blocker" (steps 1, 7, 8, 12, 13, 15, 17 and 20), naming one real difficulty and what
-I did about it makes the line stronger. Claude does not write these.
-
 ## If I change Claude account or computer
 
 - **Same computer:** nothing is lost. Open Claude Desktop, **Code** tab, folder
@@ -87,4 +70,4 @@ I did about it makes the line stronger. Claude does not write these.
   `.dev.vars` and `.env`. Then `npx wrangler login` once, and `npm run test:db` in a step
   folder to recreate the test database.
 - **First prompt:** "Ye meri learn-mcp fork hai. PROJECT_MEMORY.md aur MY-TODO.md parho,
-  git status check karo. Ye rahe video links: ..."
+  git status check karo, aur jo reh gaya hai wo batao."

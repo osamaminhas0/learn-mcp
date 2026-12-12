@@ -101,7 +101,7 @@ Both companies were seeded on production first: `db:seed` for user 1 (shared tie
 
 ## Defence video
 
-- **Defence video** (up to five minutes): _pending: recorded at the end, and its unlisted link goes on this line_
+- **Defence video** (up to five minutes): [https://youtu.be/vm9cmXtWP2A](https://youtu.be/vm9cmXtWP2A) (unlisted)
 
 ## How to run it
 

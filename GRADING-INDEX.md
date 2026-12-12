@@ -7,18 +7,26 @@ evidence is. Everything here is also in each step's `NOTES.md`.
 
 | Steps | Tag to grade | Why |
 | --- | --- | --- |
-| 1 to 20 | `step-NN-done-v5` (for example `step-07-done-v5`) | the highest version of each step's tag ([SUBMITTING.md section 6](SUBMITTING.md#6-tag-each-finished-step)) |
-| 21 | `step-21-done-v4` | the same |
+| 1 to 20 | `step-NN-done-v6` (for example `step-07-done-v6`) | the highest version of each step's tag ([SUBMITTING.md section 6](SUBMITTING.md#6-tag-each-finished-step)) |
+| 21 | `step-21-done-v5` | the same |
 
-All 21 of these tags point at **one commit**, the code after the last full check
-(2026-12-13, from a fresh clone). The older tags are kept so history stays readable; they point at earlier
+All 21 of these tags point at **one commit**. Its code is the code of the last full check
+(2026-12-13, from a fresh clone); only documents changed after it (the video links, the
+reflections, `CLIENT.md` and this page). The older tags are kept so history stays readable; they point at earlier
 states of the same code.
 
 - **Fork:** synced with `panaversity/learn-mcp` (0 commits behind on 2026-12-11).
 - **Not submitted:** the exam-preparation steps 22 to 24.
-- **Defence and demo videos:** recorded last; each link goes on the `Defence video` line
-  of the step's `NOTES.md` (steps 4, 8, 10, 15, 18 and 21) and is tagged as the next
-  version when added.
+- **Defence and demo videos** (YouTube, unlisted, no sign-in; also in each step's `NOTES.md`):
+
+| Step | Video |
+| --- | --- |
+| 4 | [Defence](https://youtu.be/BqVdUbmLCqQ) |
+| 8 | [Defence](https://youtu.be/vm9cmXtWP2A) |
+| 10 | [Defence](https://youtu.be/ed-ko-fYGUQ) |
+| 15 | [Defence](https://youtu.be/fk1QVRLWlpo) |
+| 18 | [Defence](https://youtu.be/Ir9ZQQoIHYc) |
+| 21 | [Defence](https://youtu.be/Hkhj4cN2Wqg), [demo for a client](https://youtu.be/2tKV6nEWUpc) |
 
 ## Steps at a glance
 

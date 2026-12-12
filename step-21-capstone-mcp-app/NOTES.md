@@ -357,8 +357,8 @@ I would first sell an inventory setup service to small retailers. Instead of sel
 
 ## Demo and defence videos
 
-- **Demo video** (up to three minutes, shows the product to a client): _pending: recorded at the end, and its unlisted link goes on this line_
-- **Defence video** (up to ten minutes, explains the code): _pending: recorded at the end, and its unlisted link goes on this line_
+- **Demo video** (up to three minutes, shows the product to a client): [https://youtu.be/2tKV6nEWUpc](https://youtu.be/2tKV6nEWUpc) (unlisted)
+- **Defence video** (up to ten minutes, explains the code): [https://youtu.be/Hkhj4cN2Wqg](https://youtu.be/Hkhj4cN2Wqg) (unlisted)
 
 ## What I built
 I built Stockroom Inventory to manage stock, suppliers, and purchase orders through Claude and ChatGPT.

@@ -208,7 +208,7 @@ Seeding, after both have signed up. Run in `step-15-events` with `../.env.accoun
 
 ## Defence video
 
-- **Defence video** (up to five minutes): _pending: recorded at the end, and its unlisted link goes on this line_
+- **Defence video** (up to five minutes): [https://youtu.be/fk1QVRLWlpo](https://youtu.be/fk1QVRLWlpo) (unlisted)
 
 ## How to run it
 

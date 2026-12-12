@@ -260,7 +260,7 @@ keep each chat short, and check every write in the audit log, never from the rep
 
 ## Defence video
 
-- **Defence video** (up to five minutes): _pending: recorded at the end, and its unlisted link goes on this line_
+- **Defence video** (up to five minutes): [https://youtu.be/Ir9ZQQoIHYc](https://youtu.be/Ir9ZQQoIHYc) (unlisted)
 
 ## How to run it
 

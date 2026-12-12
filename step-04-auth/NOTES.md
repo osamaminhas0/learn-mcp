@@ -85,7 +85,7 @@ Results in Claude (8 Dec 2026): connected as a custom connector, signed up on ou
 
 Results in ChatGPT (8 Dec 2026): connected as a custom MCP server with OAuth, signed in on our sign-in page as a second account (Arman Businesses) and allowed access. Then "Save a note: Karachi Foods wants a price list on Friday", "Show my notes" and "Who is in my company?" all worked: the note was saved with the tags `karachi-foods` and `pricing`, `list_notes` found that account's 2 notes, and `list_company_members` showed one member, Arman Businesses, as admin. None of the Claude account's notes or members appeared. Screenshots: `chatgpt.png`, `chatgpt-2.png`.
 
-Project defence video: TODO (link here).
+Project defence video: see [Defence video](#defence-video) below.
 
 ## Security review
 
@@ -100,7 +100,7 @@ Checked: token validation, redirect URIs, secret handling, CORS, and the CIMD fe
 
 ## Defence video
 
-- **Defence video** (up to five minutes): _pending: recorded at the end, and its unlisted link goes on this line_
+- **Defence video** (up to five minutes): [https://youtu.be/BqVdUbmLCqQ](https://youtu.be/BqVdUbmLCqQ) (unlisted)
 
 ## Practice
 
