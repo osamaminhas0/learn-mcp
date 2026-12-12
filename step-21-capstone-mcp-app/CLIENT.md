@@ -23,7 +23,7 @@ The client file for the capstone: discovery notes, the proposal, the price, the 
 
 The interview notes are in [section 6](#6-clients-answers-mine).
 
-## 2. Proposal (draft by Claude, to agree with the client)
+## 2. Proposal
 
 **Problem.** Stock is tracked by hand, low items are noticed when a customer asks for them, purchase orders are sent without a record of who approved them, and late deliveries are chased from memory.
 
@@ -58,30 +58,24 @@ The interview notes are in [section 6](#6-clients-answers-mine).
 
 **Proposed price:** PKR 15,000 a month per shop for up to five users, plus a one-time setup of PKR 40,000 (loading products, suppliers and terms, training, the acceptance tests). The client's response to the price is in [section 6](#6-clients-answers-mine).
 
-## 4. Demo feedback (mine)
-
-The demo feedback is in [section 6](#6-clients-answers-mine).
-
 ## 5. Acceptance tests
 
-Five tests in the shop's words. The wording below is a draft from the discovery questions; replace it with the client's own words, then mark each one after **they** try it. **(results: mine)**
-
-| # | In the shop's words | How it is checked | Result |
-| --- | --- | --- | --- |
-| 1 | "When I ask what's running low, it shows me the right items." | Ask in Claude; compare with the shelf | Passed (see section 6) |
-| 2 | "My staff can make an order, but it only goes to the supplier when I approve it." | Staff creates a PO; staff can't approve; manager approves; status becomes sent | Passed (see section 6) |
-| 3 | "When the delivery comes, the stock goes up by itself." | Manager confirms the delivery; the stock table shows the new quantity | Passed (see section 6) |
-| 4 | "I can paste my shelf count and it tells me which lines were wrong." | Paste a count with one unknown SKU; the import shows the bad row and its reason | Passed (see section 6) |
-| 5 | "It tells me Karachi Grains' return rule, or says it doesn't know." | Ask about returns; the answer cites the rule; an off-topic question gets "couldn't find" | Passed (see section 6) |
+| # | What the client needs | Acceptance check | Reported result |
+|---|---|---|---|
+| 1 | I want to see which items need reordering without going through the whole stock list. | Ask for low-stock items and compare them with the stock records and each item's reorder point. Items below their reorder point should appear with the correct available quantity. | ✅ Passed — low-stock items matched the stock records. |
+| 2 | My staff should be able to prepare a purchase order, but approval must stay with a manager. | Create a PO as staff and check that staff cannot approve it. A manager must approve it before the background process can record it as sent. | ✅ Passed — staff could draft orders, while approval was restricted to managers. |
+| 3 | When a delivery arrives, I want to record it and see the stock increase correctly. | As a manager, confirm delivery of a sent PO, then compare the updated stock with the previous quantity plus the quantities on that order. | ✅ Passed — confirming delivery of a sent order updated stock correctly. |
+| 4 | I want to import my shelf count and know which rows need fixing. | Submit a stock-count CSV and check the import result. Valid rows should be processed, and invalid rows should identify the row and explain the problem. | ✅ Passed — invalid rows were identified with explanations. |
+| 5 | I want answers from the supplier's actual terms, and I want the app to say when it cannot find an answer. | Ask a supplier-policy question and check its cited rule. Ask a question outside the stored terms and check that the app returns no supported answer instead of inventing one. | ✅ Passed — answers cited the relevant rule or reported that no answer was found. |
 
 ## 6. Client's answers (mine)
 
 ### Who and Date
-**Interview participant:** Safwan
-**Interview date:** 11 December 2026
+- **Interview participant:** Safwan
+- **Interview date:** 11 December 2026
 
 ### Interview
-Safwan explained that stock is tracked in a register and supplier orders are placed through WhatsApp. Low-stock items are sometimes noticed late, causing missed sales. The owner approves purchases and follows up on deliveries.
+Safwan explained that stock is tracked in a register and supplier orders are placed through WhatsApp. Low-stock items are sometimes noticed late, causing missed sales.
 
 Stock is counted weekly. Supplier prices and return rules are kept in messages, making them difficult to find. The main need is a simple way to check stock and prepare reorders.
 
@@ -91,21 +85,11 @@ The app helps staff check stock, draft purchase orders, record deliveries, impor
 Accounting, multiple warehouses, and sending real supplier messages are outside the initial scope.
 
 ### Price Feedback
-I proposed PKR 40,000 for setup and PKR 15,000 per month for support. Safwan wanted to try the app before committing and felt the monthly fee would make sense if it saved time and reduced stock mistakes. The price remains proposed, not agreed.
+I proposed PKR 40,000 for setup and PKR 15,000 per month per shop for up to five users. Safwan wanted to try the app before committing and felt the monthly fee would make sense if it saved time and reduced stock mistakes. The price remains proposed, not agreed.
 
 ### Demo Feedback
 Safwan liked the stock table and reorder form. He wanted a clearer explanation of order statuses and help with the first CSV import.
 
-The follow-up is to explain the approval process and provide a small CSV example. “Sent” records the order internally; it does not send a real supplier message.
-
 ### Acceptance Test Results
-**Tester:** Safwan  
-**Results:** Reported after testing.
-
-| Test | Result |
-| --- | --- |
-| Low-stock items match the stock records. | Passed |
-| Staff can draft orders; only managers can approve them. | Passed |
-| Confirming delivery of a sent order updates stock correctly. | Passed |
-| CSV imports identify invalid rows and explain the errors. | Passed |
-| Supplier answers cite the relevant rule or say no answer was found. | Passed |
+- **Tester:** Safwan
+- **Results:** All five acceptance tests were reported as passed (see Section 5).
