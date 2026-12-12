@@ -113,7 +113,7 @@ I keep subscriptions **per user, in their `UserState` object**, not in one objec
 - **The cross-company test:** company B subscribes a webhook and polls. After both companies create orders, B's webhook and B's poll get B's order and never A's, nor the demo company's, and B's `list_recent_events` never shows A's.
 - The data matrix also checks `list_recent_events`, and adds every demo event ID and customer name to the leak markers.
 
-## Tests (236 passing when built; 257 after the 2026-12-10 audit fixes, run again 2026-12-11)
+## Tests (236 passing when built; 257 after the 2026-12-10 audit fixes; 258 after the 2026-12-12 KV fix)
 `test/events.test.ts` has 25 tests:
 
 - **The extension's surface:**
@@ -249,6 +249,15 @@ An independent review of steps 1 to 19 found bugs that the earlier tests didn't 
 - **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
 
 After the fixes: typecheck passes, and **257 tests pass**. Redeployed on 2026-12-10 with these fixes; the live `/mcp` answers 401 without a token and serves its protected-resource metadata.
+
+## KV limit fix (2026-12-12)
+
+On 2026-12-12 Claude signed in to this server but could not finish connecting. The sign-in itself worked (D1 shows a token issued on every try), but every `/mcp` request after it failed with a 500. The Worker's logs gave the cause: `KV put() limit exceeded for the day.`
+
+- **Why the limit ran out.** The free plan allows 1,000 KV writes a day for the whole account. The event relay runs every minute and reads each company's placement, which was cached for only 60 seconds, so almost every run wrote to KV again. Steps 15 to 19 do this on the same account, so the limit was gone within hours of midnight UTC.
+- **Why that broke the server.** The failed cache write threw, although the answer had already been read from the database.
+- **The fix,** the same as step 18's: KV writes are best effort (`src/cache.ts`), so a failed write is logged without the company ID and the request goes on. The placement is now cached for five minutes, so the relay writes about a fifth as often.
+- **Test:** `cache.test.ts` makes every KV write fail. Before the fix it failed with the same error as the live server; now the tools answer from the database.
 
 ## Practice
 
