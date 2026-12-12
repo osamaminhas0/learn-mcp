@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "wrangler dev --port 8794",
     "deploy": "wrangler deploy",
-    "typecheck": "wrangler types && tsc",
+    "typecheck": "wrangler types --env-file .dev.vars.example && tsc",
     "test": "vitest run",
     "db:migrate": "node scripts/migrate.ts",
     "db:migrate:all": "node scripts/migrate-all.ts",

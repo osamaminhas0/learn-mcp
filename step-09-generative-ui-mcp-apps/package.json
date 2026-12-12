@@ -10,7 +10,7 @@
     "predeploy": "npm run build:widgets",
     "deploy": "wrangler deploy",
     "pretypecheck": "npm run build:widgets",
-    "typecheck": "wrangler types && tsc && tsc -p widgets",
+    "typecheck": "wrangler types --env-file .dev.vars.example && tsc && tsc -p widgets",
     "pretest": "npm run build:widgets",
     "test": "vitest run",
     "db:migrate": "node scripts/migrate.ts",

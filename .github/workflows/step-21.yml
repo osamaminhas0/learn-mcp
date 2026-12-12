@@ -62,9 +62,8 @@ jobs:
       - run: npm ci
       - name: Architecture check (ARCHITECTURE.md rules R1 to R7)
         run: npm run check:architecture
-      # CI has no .dev.vars, so `wrangler types` would leave the secrets out of Env.
-      # The example file holds placeholders only.
-      - run: cp .dev.vars.example .dev.vars
+      # No .dev.vars here, as in any fresh clone: the typecheck reads the secrets' names
+      # from .dev.vars.example, which holds placeholders only.
       - run: npm run typecheck
       # The whole suite, INCLUDING the cross-tenant suite (test/tenancy, data matrix).
       - run: npm test

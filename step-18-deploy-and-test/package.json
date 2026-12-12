@@ -14,7 +14,7 @@
     "db:d1:staging": "wrangler d1 migrations apply learn-mcp-step-18-staging-auth --remote --env staging",
     "db:d1:production": "wrangler d1 migrations apply learn-mcp-step-18-auth --remote",
     "pretypecheck": "npm run build:widgets && npm run build:skills",
-    "typecheck": "wrangler types && tsc && tsc -p widgets",
+    "typecheck": "wrangler types --env-file .dev.vars.example && tsc && tsc -p widgets",
     "pretest": "npm run build:widgets && npm run build:skills",
     "test": "vitest run",
     "db:migrate": "node scripts/migrate.ts",

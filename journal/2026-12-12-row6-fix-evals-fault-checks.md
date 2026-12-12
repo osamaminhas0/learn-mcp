@@ -124,10 +124,30 @@ plan's 100 compute hours a day per database, and steps 17 to 20 have four in one
 - **Left alone:** steps 7 to 13 have the same uncaught KV write as steps 14 to 17 had. They
   have no cron and are on another account, so a used-up limit is unlikely there.
 
+## 2026-12-13: cloning the tag like a grader
+
+The v4 tags were pushed (14 of 14 CI runs passed) when the user asked whether a grader
+could really check every step without trouble. So the tag was cloned from GitHub into an
+empty folder and steps 1 to 7 were installed and tested there. The tests passed; the
+typecheck of steps 4 to 7 failed, and steps 8 to 21 had the same fault.
+
+- **Why nobody saw it:** `wrangler types` takes the secrets' names from `.dev.vars`, which
+  is git-ignored. This computer has the file, and CI copied the example to `.dev.vars`
+  first, so both always passed.
+- **Fix:** the typecheck reads `.dev.vars.example` (`--env-file`), and CI no longer copies
+  the file, so CI now fails if a fresh clone would. Chosen over telling the grader to copy a
+  file, because a check that needs a hidden step is the fault itself.
+- **Also found:** steps 5 to 7 started plain Postgres under the same container name that
+  step 8 needs with pgvector, so going through the steps in order broke at step 8. One
+  image now. And nothing told a grader that a new account starts in an empty company, so
+  `GRADING-INDEX.md` has "Signing in and running it yourself".
+- **Lesson:** "passes here" and "passes in CI" were both true and both missed it. Test from
+  a fresh clone of the pushed tag before calling it ready.
+
 ## Unfinished
 
 - Step 21's eval should run each role's prompts in order in one chat, like the manual pass.
 
 ## Where the next session starts
 
-1. When the video links arrive: the next tags (`-v5`, `step-21-done-v4`); never move a pushed tag.
+1. When the video links arrive: the next tags (`-v6`, `step-21-done-v5`); never move a pushed tag.

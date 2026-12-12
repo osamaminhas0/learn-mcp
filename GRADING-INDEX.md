@@ -7,11 +7,11 @@ evidence is. Everything here is also in each step's `NOTES.md`.
 
 | Steps | Tag to grade | Why |
 | --- | --- | --- |
-| 1 to 20 | `step-NN-done-v4` (for example `step-07-done-v4`) | the highest version of each step's tag ([SUBMITTING.md section 6](SUBMITTING.md#6-tag-each-finished-step)) |
-| 21 | `step-21-done-v3` | the same |
+| 1 to 20 | `step-NN-done-v5` (for example `step-07-done-v5`) | the highest version of each step's tag ([SUBMITTING.md section 6](SUBMITTING.md#6-tag-each-finished-step)) |
+| 21 | `step-21-done-v4` | the same |
 
 All 21 of these tags point at **one commit**, the code after the last full check
-(2026-12-12). The older tags are kept so history stays readable; they point at earlier
+(2026-12-13, from a fresh clone). The older tags are kept so history stays readable; they point at earlier
 states of the same code.
 
 - **Fork:** synced with `panaversity/learn-mcp` (0 commits behind on 2026-12-11).
@@ -23,7 +23,7 @@ states of the same code.
 ## Steps at a glance
 
 Tests are `npm run typecheck` and `npm test` in each step folder, both passing for all 21
-steps on 2026-12-12. From step 4, every `/mcp` answers 401 without a token (OAuth through Better
+steps from a fresh clone on 2026-12-13. From step 4, every `/mcp` answers 401 without a token (OAuth through Better
 Auth); steps 1 to 3 need no sign-in. Steps 7 to 21 keep a cross-tenant suite passing.
 
 | Step | Live `/mcp` | Tests | Screenshots | Evidence beyond NOTES.md |
@@ -51,6 +51,21 @@ Auth); steps 1 to 3 need no sign-in. Steps 7 to 21 keep a cross-tenant suite pas
 | 21 Capstone (milestone) | [step 21](https://learn-mcp-step-21.osama-minhas-3.workers.dev/mcp) | 203 | 16 | `CLIENT.md`, `RELEASE.md`, `OBSERVABILITY.md`, `CHANGELOG.md`, `SECURITY.md`, `ARCHITECTURE.md` |
 
 Step 21 is a new product (Stockroom Inventory), so its test count starts again.
+
+## Signing in and running it yourself
+
+- **Connect:** add a step's `/mcp` URL as a custom connector in Claude or ChatGPT. From
+  step 4, fill in a name, any email and a password of at least 10 characters on the page
+  that opens, and choose **Create account** (there is no email check; step 4's
+  `NOTES.md` lists that as a known gap).
+- **A new account starts in its own empty company.** That is tenant isolation working, not
+  missing data: lists, searches and dashboards come back empty until that company has
+  records. The seeded companies are the ones in each step's screenshots.
+- **The first call after a quiet spell can take a few seconds,** because a sleeping Neon
+  database has to wake up.
+- **From a fresh clone:** Node 24 and Docker, then in a step folder `npm ci`,
+  `npm run typecheck`, `npm run test:db` (from step 5; start it once, the same database on
+  port 54329 serves every step) and `npm test`. No secrets or cloud accounts are needed.
 
 ## Where the servers run
 

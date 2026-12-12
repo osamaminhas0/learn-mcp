@@ -43,9 +43,8 @@ jobs:
           cache: npm
           cache-dependency-path: step-10-skills-over-mcp/package-lock.json
       - run: npm ci
-      # CI has no .dev.vars, so `wrangler types` would leave the secrets out of Env
-      # and the typecheck fails. The example file holds placeholders only.
-      - run: cp .dev.vars.example .dev.vars
+      # No .dev.vars here, as in any fresh clone: the typecheck reads the secrets' names
+      # from .dev.vars.example, which holds placeholders only.
       - run: npm run typecheck
       - run: npm test
       - name: Retrieval question set (test embedder)
