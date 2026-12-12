@@ -25,7 +25,7 @@ The threat model, every risk with its fix and the test that proves it, cross-ten
 - **Audit log** (migration `0014_audit_log.sql`): one row per tool call with company, actor, tool, outcome, duration and request ID, never the arguments. Append-only for the Worker's database role, under forced row-level security. The outbox relay writes rows as `service:event-relay`. New admin-only tool **`list_audit_log`** shows the latest entries with members' emails.
 - **`npm run db:seed-injection`**: plants one injection attempt in each of a user's companies (a customer whose name is an instruction to remove every member, with one order dated today), for the screenshots.
 
-## Tests (283 passing when built; 309 after the 2026-12-10 audit fixes, run again 2026-12-11)
+## Tests (283 passing when built; 309 after the 2026-12-10 audit fixes; 310 after the 2026-12-12 KV fix)
 `test/security.test.ts` has 46 tests, grouped R1 to R8 to match SECURITY.md:
 
 - **R1 tokens:** a token signed by our own key but for another audience, another issuer, an expired one and an edited one are all refused with 401, and the same claims with nothing changed are accepted (so the test is fair).
@@ -101,7 +101,7 @@ From this folder, with Node 24 and Docker. The secrets are set once per Worker w
 npm install                                     # the pinned dependencies
 npm run test:db                                 # the local test Postgres in Docker, port 54329
 npm run typecheck                               # wrangler types && tsc
-npm test                                        # 309 tests in the Workers runtime, including the cross-tenant suite
+npm test                                        # 310 tests in the Workers runtime, including the cross-tenant suite
 npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
 
 cp .dev.vars.example .dev.vars                  # then put a random BETTER_AUTH_SECRET in it
@@ -134,6 +134,17 @@ An independent review of steps 1 to 19 found bugs that the earlier tests didn't 
 - **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
 
 After the fixes: typecheck passes, and **309 tests pass**. Redeployed on 2026-12-10 with these fixes; the live `/mcp` answers 401 without a token and serves its protected-resource metadata.
+
+## KV limit fix (2026-12-12)
+
+On 2026-12-12 this account ran out of the free plan's 1,000 KV writes a day (`KV put() limit exceeded for the day.` in the Worker's logs). It was found on step 15, where Claude signed in but could not finish connecting; this step had the same code.
+
+- **Why the limit ran out.** The event relay runs every minute and reads each company's placement, which was cached for only 60 seconds, so almost every run wrote to KV again. Steps 15 to 19 do this on the same account.
+- **Why that broke the server.** The failed cache write threw, although the answer had already been read from the database.
+- **The fix,** the same as step 18's: KV writes are best effort (`src/cache.ts`), so a failed write is logged without the company ID and the request goes on. The placement is now cached for five minutes instead of 60 seconds, which means fewer writes.
+- **What it does not fix:** the limit can still run out, because the relays of steps 15 to 19 together still write more than 1,000 times a day. The server then reads the placement from the database on a cache miss, which is slower but correct.
+- **Test:** `cache.test.ts` makes every KV write fail. Before the fix it failed with the same error as the live server; now the tools answer from the database.
+- **Live:** deployed on 2026-12-12 (version `2ccf226c`). The live `/mcp` answers 401 without a token and serves its protected-resource metadata, and the Worker's logs show no exception since. No signed-in call has been made on this version yet.
 
 ## Practice
 

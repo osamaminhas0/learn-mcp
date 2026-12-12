@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { z } from "zod";
+import { cacheDelete, cachePut } from "./cache";
 import { forTenant } from "./db";
 import { tenantKey, type TenantContext } from "./tenant";
 
@@ -55,7 +56,7 @@ export async function getCompanySettings(ctx: Ctx): Promise<CompanySettings> {
   const parsed = companySettingsSchema.safeParse(cached);
   if (parsed.success) return parsed.data;
   const fresh = await readLatest(ctx);
-  await env.TENANT_KV.put(key, JSON.stringify(fresh), { expirationTtl: CACHE_SECONDS });
+  await cachePut("settings", key, fresh, CACHE_SECONDS); // best effort: see src/cache.ts
   return fresh;
 }
 
@@ -83,6 +84,10 @@ export async function updateCompanySettings(ctx: Ctx & Pick<TenantContext, "user
   // Delete AFTER the commit: a reader can't re-cache the old values once the new
   // row is visible. (A read that started before the commit may re-cache the old
   // values for at most CACHE_SECONDS; settings are not security decisions.)
-  await env.TENANT_KV.delete(tenantKey(ctx, "settings"));
-  return getCompanySettings(ctx);
+  // If the delete fails (src/cache.ts), the old values stay cached until their
+  // expiry; the caller still gets the saved values, read from the database.
+  await cacheDelete("settings", tenantKey(ctx, "settings"));
+  const fresh = await readLatest(ctx);
+  await cachePut("settings", tenantKey(ctx, "settings"), fresh, CACHE_SECONDS);
+  return fresh;
 }

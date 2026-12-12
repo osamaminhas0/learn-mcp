@@ -26,7 +26,7 @@ Where to look when something breaks is in **[OBSERVABILITY.md](OBSERVABILITY.md)
 - **Architecture** (`ARCHITECTURE.md`, `scripts/check-architecture.sh`, `test/architecture.test.ts`): seven rules I decided (R1 to R7: only `db.ts` touches the driver and transactions, only `tenant.ts` builds `org:` names, one file per secret, no company or user ID in tool inputs, widgets stay outside the server, structured logs). The check fails, naming rule, file and line, and also fails if a folder is missing or a search errors.
 - **CI** (`.github/workflows/step-17.yml`): on every push and pull request touching this step: the architecture check, the widget build, the typecheck, all tests (including the cross-tenant suite) and the retrieval question set.
 
-## Tests (333 passing when built, 22 files; 359 after the 2026-12-10 audit fixes, run again 2026-12-11)
+## Tests (333 passing when built, 22 files; 359 after the 2026-12-10 audit fixes; 360 after the 2026-12-12 KV fix)
 Step 16 had 283. New in step 17:
 
 - `test/observability.test.ts`: the exact log fields of a real `list_orders` call; a failing `create_order` logs `kind: "write"`, `outcome: "error"`; no argument, email, token or product name in any log line; `traced` returns the result and rethrows; error naming.
@@ -114,7 +114,7 @@ From this folder, with Node 24 and Docker. The secrets are set once per Worker w
 npm install                                     # the pinned dependencies
 npm run test:db                                 # the local test Postgres in Docker, port 54329
 npm run typecheck                               # wrangler types && tsc
-npm test                                        # 359 tests in the Workers runtime, including the cross-tenant suite
+npm test                                        # 360 tests in the Workers runtime, including the cross-tenant suite
 npm run check:architecture                      # the ARCHITECTURE.md rules (CI runs it too)
 npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
 npm run evals                                   # the tool-choice eval set (needs an API key; the manual pass is in NOTES)
@@ -149,6 +149,17 @@ An independent review of steps 1 to 19 found bugs that the earlier tests didn't 
 - **Customer questions group by customer ID (F2).** `answer_business_question` (`best_customers`, `orders_per_customer`, `inactive_customers`) and `get_sales_summary` by customer grouped customers by name, but only emails are unique, so two customers called Asim were merged. Tests: `sales.test.ts`.
 
 After the fixes: typecheck passes, the architecture check passes, and **359 tests pass**. Redeployed on 2026-12-10 with these fixes; the live `/mcp` answers 401 without a token and serves its protected-resource metadata.
+
+## KV limit fix (2026-12-12)
+
+On 2026-12-12 this account ran out of the free plan's 1,000 KV writes a day (`KV put() limit exceeded for the day.` in the Worker's logs). It was found on step 15, where Claude signed in but could not finish connecting; this step had the same code.
+
+- **Why the limit ran out.** The event relay runs every minute and reads each company's placement, which was cached for only 60 seconds, so almost every run wrote to KV again. Steps 15 to 19 do this on the same account.
+- **Why that broke the server.** The failed cache write threw, although the answer had already been read from the database.
+- **The fix,** the same as step 18's: KV writes are best effort (`src/cache.ts`), so a failed write is logged without the company ID and the request goes on. The placement is now cached for five minutes instead of 60 seconds, which means fewer writes.
+- **What it does not fix:** the limit can still run out, because the relays of steps 15 to 19 together still write more than 1,000 times a day. The server then reads the placement from the database on a cache miss, which is slower but correct.
+- **Test:** `cache.test.ts` makes every KV write fail. Before the fix it failed with the same error as the live server; now the tools answer from the database.
+- **Live:** deployed on 2026-12-12 (version `aeac8938`). The live `/mcp` answers 401 without a token and serves its protected-resource metadata, and the Worker's logs show no exception since. No signed-in call has been made on this version yet.
 
 ## Practice
 1 B, 2 C, 3 B, 4 D, 5 A, 6 D, 7 C, 8 A, 9 B, 10 D

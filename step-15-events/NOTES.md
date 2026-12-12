@@ -218,7 +218,7 @@ From this folder, with Node 24 and Docker. The secrets are set once per Worker w
 npm install                                     # the pinned dependencies
 npm run test:db                                 # the local test Postgres in Docker, port 54329
 npm run typecheck                               # wrangler types && tsc
-npm test                                        # 257 tests in the Workers runtime, including the cross-tenant suite
+npm test                                        # 258 tests in the Workers runtime, including the cross-tenant suite
 npm run eval:retrieval -- --test                # the retrieval question set, offline (CI); without --test it uses bge-m3
 
 cp .dev.vars.example .dev.vars                  # then put a random BETTER_AUTH_SECRET in it
@@ -257,7 +257,9 @@ On 2026-12-12 Claude signed in to this server but could not finish connecting. T
 - **Why the limit ran out.** The free plan allows 1,000 KV writes a day for the whole account. The event relay runs every minute and reads each company's placement, which was cached for only 60 seconds, so almost every run wrote to KV again. Steps 15 to 19 do this on the same account, so the limit was gone within hours of midnight UTC.
 - **Why that broke the server.** The failed cache write threw, although the answer had already been read from the database.
 - **The fix,** the same as step 18's: KV writes are best effort (`src/cache.ts`), so a failed write is logged without the company ID and the request goes on. The placement is now cached for five minutes, so the relay writes about a fifth as often.
+- **What it does not fix:** the limit can still run out, because the relays of steps 15 to 19 together still write more than 1,000 times a day. The server then reads the placement from the database on a cache miss, which is slower but correct.
 - **Test:** `cache.test.ts` makes every KV write fail. Before the fix it failed with the same error as the live server; now the tools answer from the database.
+- **Live:** deployed on 2026-12-12 (version `c53cca79`). Claude then connected: `server/discover`, `tools/list`, `resources/list` and `skills/list` answered 200.
 
 ## Practice
 

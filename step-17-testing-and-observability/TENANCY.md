@@ -47,7 +47,7 @@ Different sources use different names for the same three models:
 3. **The company comes only from the verified token.** That is the `org_id` claim, chosen when the user connects. Membership and role are re-checked in the database on every request. No tool, resource or prompt takes a company or user ID as input.
 4. **Moving up a tier is a planned migration.** Copy the company's rows to the new database under RLS, prove the counts match, switch its `tenants` row, clear its cached tier, then delete its rows from the shared tables and prove zero remain. A company may move up for a contract that needs its own database or region, for size, or for its own backup schedule.
 
-**Where the tier lives.** In a `tenants` table (`org_id`, `tier`, `database_binding`) in the shared Neon database, under the same forced RLS, so a company can read only its own row. The tenant module reads it once per request and caches it in Workers KV under `org:<orgId>:tenant`, for up to 60 seconds. `database_binding` names a Hyperdrive binding. The router checks that name against an allow-list of known bindings, and never looks up an arbitrary `env[...]` key. Shared-tier companies need no row: no row means `shared`.
+**Where the tier lives.** In a `tenants` table (`org_id`, `tier`, `database_binding`) in the shared Neon database, under the same forced RLS, so a company can read only its own row. The tenant module reads it once per request and caches it in Workers KV under `org:<orgId>:tenant`, for up to five minutes (60 seconds until 2026-12-12; see NOTES, KV limit fix). `database_binding` names a Hyperdrive binding. The router checks that name against an allow-list of known bindings, and never looks up an arbitrary `env[...]` key. Shared-tier companies need no row: no row means `shared`.
 
 **Sign-in.** Every company signs in through the server's own Better Auth (step 4). The dedicated retailer may also get its own OIDC provider through Better Auth's SSO plugin (optional prompt 6). Its staff then land in its organization with the `member` role.
 
@@ -88,7 +88,7 @@ Today's request path:
 - **Tenant module** (`src/tenant.ts`). `resolveTenant` returns `TenantContext = { orgId, userId, role, tier, database, requestId }` once per request.
   - Company: from the verified token.
   - Membership and current role: from D1, on every request.
-  - Tier: from `tenants`, cached in KV for 60 seconds (`src/placement.ts`).
+  - Tier: from `tenants`, cached in KV for five minutes (`src/placement.ts`).
   - Helpers: `tenantKey`, `tenantObjectName`, `TenantEnvelope` with `envelopeFor` and `parseEnvelope`.
 - **Tenant router** (`src/db.ts`). `forTenant(ctx, work)` picks the Hyperdrive binding from an allow-list (`HYPERDRIVE`, `HYPERDRIVE_ENTERPRISE`). It refuses a tier and binding that don't match, then runs the step 6 transaction with `set_config('app.tenant_id', $1, true)`. Tools pass `ctx` and never see the tier.
 - **Dedicated tier.** Neon project `stockroom-enterprise-17-20`, branch `step-17`, behind Hyperdrive config `learn-mcp-step-17-enterprise` with caching off. It has the same 14 migrations and the same `app_connector` role without `BYPASSRLS`.
