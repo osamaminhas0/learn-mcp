@@ -86,16 +86,21 @@ The user signed in the `claude` command, so the gate could run.
   timed out. It parses each line now, and a timed-out run is an error, never graded on what
   it got so far.
 
+## Later the same day: the live RLS check on production
+
+The user allowed it; it passed (connector role has none of the four rights, 15 of 15 company
+tables forced, one identical tenant policy each). Reading the script before recording the
+result showed a hole: `bool_or` passed a table if any one policy named the tenant, while
+Postgres joins permissive policies with OR, so a second `USING (true)` policy would have
+opened the table unseen. Proved with a planted policy in a throwaway local database (old
+version: PASSED), fixed with `bool_and`, and the policies are now printed word for word.
+Four planted faults are caught. Production was then checked again with the fixed version.
+
 ## Unfinished
 
 - Step 21's eval should run each role's prompts in order in one chat, like the manual pass.
-- `npm run check:live-rls` has not run: it reads the production database, and that needs
-  the user's go-ahead.
-- `RANKING.md` (a bootcamp file) is deleted in the working folder, not by Claude. Left
-  alone and not committed; `git restore RANKING.md` brings it back.
 
 ## Where the next session starts
 
 1. Ask the user to retake row 6 in Claude on production; check the audit log.
-2. If allowed, `npm run check:live-rls -- --production` in step 21; record it.
-3. New tags only when the user asks (`-v4`; never move a pushed tag).
+2. New tags only when the user asks (`-v4`; never move a pushed tag).

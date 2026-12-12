@@ -5,8 +5,11 @@
 //   1. the role the Worker connects as (app_connector) can't skip row-level security:
 //      no BYPASSRLS, no superuser, can't create roles or databases;
 //   2. every table with an org_id column has row-level security switched on AND
-//      forced (so even the table's owner obeys it), with a policy on
-//      app.tenant_id for both reading (USING) and writing (WITH CHECK).
+//      forced (so even the table's owner obeys it), and EVERY permissive policy on it
+//      names app.tenant_id, for reading (USING) and writing (WITH CHECK). Every one,
+//      because Postgres joins permissive policies with OR: one extra policy with
+//      USING (true) would open the table, however good the others are.
+// It also prints the policy expressions, so a person can read what they really say.
 // Read-only: catalog queries only, nothing is changed. Connects as the owner (the
 // git-ignored .env), and never prints the connection string. Exits 1 on any failure.
 import pg from "pg";
@@ -36,13 +39,16 @@ try {
   }
 
   // Every public table that holds a company's rows, with its RLS switches and whether
-  // some policy ties both reads and writes to app.tenant_id.
+  // every permissive policy ties its reads and its writes to app.tenant_id.
   const { rows: tables } = await client.query<TableRow>(`
     SELECT c.relname AS table,
            c.relrowsecurity AS rls,
            c.relforcerowsecurity AS forced,
-           COALESCE(bool_or(p.qual LIKE '%app.tenant_id%'), false) AS using_tenant,
-           COALESCE(bool_or(p.with_check LIKE '%app.tenant_id%' OR (p.with_check IS NULL AND p.cmd IN ('ALL', 'UPDATE') AND p.qual LIKE '%app.tenant_id%')), false) AS check_tenant
+           COALESCE(bool_and(COALESCE(p.qual LIKE '%app.tenant_id%', false))
+                    FILTER (WHERE p.permissive = 'PERMISSIVE' AND p.cmd <> 'INSERT'), false) AS using_tenant,
+           -- With no WITH CHECK of its own, a policy checks writes with its USING expression.
+           COALESCE(bool_and(COALESCE(COALESCE(p.with_check, p.qual) LIKE '%app.tenant_id%', false))
+                    FILTER (WHERE p.permissive = 'PERMISSIVE' AND p.cmd IN ('ALL', 'INSERT', 'UPDATE')), false) AS check_tenant
       FROM pg_class c
       JOIN pg_namespace n ON n.oid = c.relnamespace AND n.nspname = 'public'
       JOIN information_schema.columns col ON col.table_schema = 'public' AND col.table_name = c.relname AND col.column_name = 'org_id'
@@ -59,9 +65,16 @@ try {
     console.log(`| ${t.table} | ${mark(t.rls)} | ${mark(t.forced)} | ${mark(t.using_tenant)} | ${mark(t.check_tenant)} |`);
     if (!t.rls) failures.push(`${t.table}: row-level security is off`);
     if (!t.forced) failures.push(`${t.table}: row-level security is not forced`);
-    if (!t.using_tenant) failures.push(`${t.table}: no policy filters reads by app.tenant_id`);
-    if (!t.check_tenant) failures.push(`${t.table}: no policy checks writes against app.tenant_id`);
+    if (!t.using_tenant) failures.push(`${t.table}: no policy, or not every policy, filters reads by app.tenant_id`);
+    if (!t.check_tenant) failures.push(`${t.table}: no policy, or not every policy, checks writes against app.tenant_id`);
   }
+
+  const { rows: policies } = await client.query<{ tables: number; cmd: string; using: string | null; check: string | null }>(`
+    SELECT count(*)::int AS tables, cmd, qual AS using, with_check AS check
+      FROM pg_policies WHERE schemaname = 'public'
+     GROUP BY cmd, qual, with_check ORDER BY count(*) DESC`);
+  console.log("\nThe policies, word for word:");
+  for (const p of policies) console.log(`- on ${p.tables} table(s), FOR ${p.cmd}: USING ${p.using ?? "(none)"} WITH CHECK ${p.check ?? "(none)"}`);
 } finally {
   await client.end();
 }

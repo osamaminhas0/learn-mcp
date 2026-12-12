@@ -79,6 +79,9 @@ and `TENANCY.md` say exactly what it uses and what it shares.
   the confirmation's user binding, the company prefix on keys) and expects the test file
   that guards it to fail. 5 of 5 and 6 of 6 caught on 2026-12-11; the tables are in each
   step's `evals/results/fault-checks-2026-12-11.md`.
+- **Is the real database locked down, not only the test copy?** Step 21's
+  `npm run check:live-rls -- --production` reads the Neon catalog: passed on 2026-12-12, the
+  connector role can't skip row-level security and all 15 company tables force it.
 - **Evals without an API key:** steps 17 to 21 run the tool-choice eval through Claude
   Code on a Claude plan (`npm run evals -- --runner=claude-code`; step 21: `npm run
   evals`). Step 18's test plan row 6 (`compare_designs`) is fixed in release 1.1.2 and

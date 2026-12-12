@@ -232,7 +232,23 @@ check: a test's name is not proof of what it covers.
 **The real database, not only the test copy (`npm run check:live-rls`):** reads the Neon
 branch's catalog (read-only) and fails unless `app_connector` has no BYPASSRLS, superuser,
 create-role or create-database right, and every table with an `org_id` has row-level
-security on and forced, with policies on `app.tenant_id` for reads and writes.
+security on and forced, with every policy on it tied to `app.tenant_id` for reads and
+writes.
+
+**Result on production, 2026-12-12 17:42 UTC: PASSED.** `app_connector` has none of the
+four rights. All 15 company tables (every one the migrations create) have row-level
+security on and forced, and one policy each, the same on all 15:
+`org_id = current_setting('app.tenant_id', true)`, as both `USING` and `WITH CHECK`.
+
+The first version of this check had a hole. It passed a table if *any* policy named the
+tenant, but Postgres joins permissive policies with OR, so one extra `USING (true)` policy
+opens a table to every company. With such a policy planted on `products` in a throwaway
+local database, the first version still said PASSED. It now needs every policy to name the
+tenant, and fails on each of four planted faults: an open read policy, an open write policy,
+a table that is not forced, and a missing policy.
+
+What it does not show: it reads settings, not behaviour. That one company really can't reach
+another's rows is tested by the cross-tenant suite (local) and `npm run check:staging` (live).
 
 **Tool choice without an API key (`npm run evals`):** the 25 prompts through Claude Code
 on a Claude plan (`claude -p`, `scripts/evals.ts`), against staging's real `tools/list` as a

@@ -9,8 +9,8 @@ grading are mine.
 
 - [x] **Sign in the `claude` command once.** Done 2026-12-12: the evals ran, the gate passed,
       and steps 18 (1.1.2), 19 (1.2.1) and 20 (1.3.1) are in production.
-- [ ] **Allow Claude to run `npm run check:live-rls`** in step 21 (reads the real Neon
-      catalog, changes nothing), so its result can go in NOTES.
+- [x] **Allow Claude to run `npm run check:live-rls`** in step 21. Done 2026-12-12: passed
+      on production, 15 of 15 company tables; the result is in step 21's NOTES.
 - [ ] **Retake step 18's row 6 in Claude** (production is ready; new chat, only the step 18
       connector on): "Why did the old
       flat sales spreadsheet give contradictory answers?" must call `compare_designs`.

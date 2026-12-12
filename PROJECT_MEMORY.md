@@ -77,6 +77,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 | 2026-12-12 | `npm run check:faults` in steps 18 and 21 (one rule broken at a time; the guarding test file must fail) | Proves the tests guard what they claim (Claude) |
 | 2026-12-12 | Steps 18 to 20 released to production only after the Claude Code eval passed the gate (31/31, 31/31, 33/33) | Never deploy past a BLOCKED gate (Claude) |
 | 2026-12-12 | Cases M12 and S08 are `looks_first`: real data on staging, one read-only look allowed, the next call graded; the blocked first run (29/31) is kept and explained in step 18's NOTES | Their descriptions ask for the look; baseline and descriptions untouched (Claude) |
+| 2026-12-12 | `check:live-rls` run on step 21's production (user approved): passed, 15 of 15 tables; it now requires every policy, not just one, to name the tenant | Postgres ORs permissive policies; a planted `USING (true)` passed the first version (Claude) |
 | 2026-12-12 | Step 21's automated eval stays recorded as 19/25 (below 80%); the manual pass is the release record | Never tune the test after seeing the number (Claude) |
 
 ## Current state
@@ -95,7 +96,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 - **CI:** Actions enabled. The `step-21-done-v2` tag push ran all 14 workflows' test jobs on `c3b5235` (result in the journal). Main's later commits carry `[skip ci]`.
 - **Secrets on this computer (git-ignored):** `.env.account2`, `.env.account3` at the root; `.dev.vars` and `.env` in the step folders.
 - **Local test database:** Docker container `learn-mcp-test-pg` (`npm run test:db`, port 54329).
-- `tmp/` and `explainer/` at the root are untracked and not from these sessions; don't commit them unasked. `RANKING.md` (bootcamp-owned) is deleted in the working folder, not by Claude: never commit that deletion; `git restore RANKING.md` brings it back.
+- `tmp/` and `explainer/` at the root are untracked and not from these sessions; don't commit them unasked. `RANKING.md` is bootcamp-owned: never commit a change to it.
 - **`claude` CLI** (`C:/Users/Osama Minhas/.local/bin/claude`): signed in on 2026-12-12 (Pro plan).
 
 ## Live / urgent items
@@ -105,7 +106,6 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 
 ## Waiting on (the user)
 
-- Go-ahead to run `npm run check:live-rls -- --production` in step 21 (read-only, but production).
 - Retake step 18's row 6 in Claude (production has the fix now); Claude then checks the audit log.
 - Whether to push and tag `-v4` (and `step-21-done-v3`) for the new commits.
 - Defence videos for steps 4, 8, 10, 15, 18 and 21, and the step 21 demo (up to three minutes).
