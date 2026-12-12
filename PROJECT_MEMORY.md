@@ -1,8 +1,8 @@
 # learn-mcp (my fork of the CCDV-F Bootcamp Part I)
 
-Last updated: 2026-12-13, fresh-clone check of all 21 steps, free-plan limits fixed, v5 tags
+Last updated: 2026-12-13, video links in NOTES, v6 tags prepared
 
-**Start here in a new account:** `MY-TODO.md` (what the user does), then this file, then `journal/2026-12-12-row6-fix-evals-fault-checks.md`. The grader's page is `GRADING-INDEX.md`.
+**Start here in a new account:** `MY-TODO.md` (what the user does), then this file, then `journal/2026-12-13-video-links-v6-tags.md`. The grader's page is `GRADING-INDEX.md`.
 
 ## What this project is
 
@@ -10,7 +10,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 
 ## Standing rules
 
-- **Goal:** the highest grade possible (top of the ranking is 955/1000; the user aims at 9.7/10 or better per step). All 21 steps are built; only the defence and demo videos are left (the user's).
+- **Goal:** the highest grade possible (top of the ranking is 955/1000; the user aims at 9.7/10 or better per step). All 21 steps are built and all seven videos are recorded; only the form is left (the user's).
 - **Claude's part:** build, test, deploy after the tests pass, and commit each step (`step-NN: ...`, with the trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`). Push and tag only when the user asks in words, and push only to the fork's origin. **Never move a pushed tag:** add the next version (`-v4`, ...); the grader reads the highest version of each step's tag.
 - **The user's part (2026-12-09):** only the screenshots, Practice and Reflection. Claude does everything else in a step. After building, Claude gives the user the Claude and ChatGPT screenshot prompts. Defence videos are recorded at the end, so leave them marked pending.
 - **Never** open PRs to `panaversity/learn-mcp`. Never edit any bootcamp `README.md` (exclude it from bulk sed or copies).
@@ -82,6 +82,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 | 2026-12-13 | Typecheck reads the secrets' names from `.dev.vars.example` (`wrangler types --env-file`), CI no longer copies the example to `.dev.vars`, and every step's `test:db` uses the pgvector image | In a fresh clone the typecheck of steps 4 to 21 failed: `.dev.vars` is git-ignored, and both this computer and CI hid it. Found by cloning the tag like a grader; a Windows clone also has CRLF files, which broke one step 21 test (Claude) |
 | 2026-12-12 | Step 21's automated eval stays recorded as 19/25 (below 80%); the manual pass is the release record | Never tune the test after seeing the number (Claude) |
 | 2026-12-12 | Step 18's `src/cache.ts` (a failed KV write is logged, not thrown; placement cached 5 minutes) brought into steps 14 to 17, tested and deployed | With account 2's 1,000 KV writes a day used up, their signed-in `/mcp` calls answered 500 after about 04:00 UTC, so Claude could not connect to step 15; a check without a token (401) never showed it. The limit can still run out; the servers now survive it. User asked |
+| 2026-12-13 | Next tags on all 21 steps, not only the six milestones: `step-01-done-v6` to `step-20-done-v6`, `step-21-done-v5` | The user's new reflections (steps 2 to 21) and `CLIENT.md` are later than the v5 tags, so a grader reading v5 would miss them (Claude) |
 
 ## Current state
 
@@ -89,13 +90,13 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
   - Steps 1 to 13 (account 1): `https://learn-mcp-step-NN.osama-minhas333.workers.dev/mcp`
   - Steps 14 to 19 (account 2): `https://learn-mcp-step-NN.osama-minhas-2.workers.dev/mcp`
   - Steps 20 and 21 (account 3): `https://learn-mcp-step-NN.osama-minhas-3.workers.dev/mcp`, staging `learn-mcp-step-NN-staging`
-- **Tags to grade:** `step-01-done-v5` to `step-20-done-v5` and `step-21-done-v4`, all on one commit (2026-12-13). The `-v4` tags and `step-21-done-v3` are on `48ffade` (typecheck failed there in a fresh clone), the `-v3` tags and `step-21-done-v2` on `c3b5235`. Older `step-NN-done` (on `7c5d5b7`, `step-21-done` on `2d75eda`) and `step-NN-done-v2` (on `ecd0c1e`) stay as history.
+- **Tags to grade:** `step-01-done-v6` to `step-20-done-v6` and `step-21-done-v5`, all on the commit that has the video links (check they are pushed: `git ls-remote --tags origin`). The `-v5` tags and `step-21-done-v4` are on `3fb4d1a` (same code, before the new reflections and the video links). The `-v4` tags and `step-21-done-v3` are on `48ffade` (typecheck failed there in a fresh clone), the `-v3` tags and `step-21-done-v2` on `c3b5235`. Older `step-NN-done` (on `7c5d5b7`, `step-21-done` on `2d75eda`) and `step-NN-done-v2` (on `ecd0c1e`) stay as history.
 - **Tests (typecheck and `npm test` all passing; steps 17 to 21 run again 2026-12-12):** 3, 6, 10, 32, 38, 81, 120, 136, 145, 155, 174, 193, 210, 231, 258, 310, 360, 363, 396, 418, 203. (Steps 14 to 17 gained `cache.test.ts` on 2026-12-12; at the v3 tags they have 230, 257, 309 and 359.)
 - **Releases 1.1.2 / 1.2.1 / 1.3.1 (steps 18 / 19 / 20):** live in production (versions `b64e6ee1`, `5e56f18d`, `861cd84a`; roll back to `38ff5328`, `44ce6ba2`, `24e6b3fd`). Each staging has a seeded eval user, `eval-bot@stockroom-evals.example` (password in the step's git-ignored `.env`).
 - **Neon compute hours:** free plan, 100 a month per project; used up means the project's databases stop. The relay cron of steps 15 to 20 is `0 */6 * * *` (none on staging) so they can sleep. Check with `pg_postmaster_start_time()`, or the Neon console.
 - **Step 21 (capstone, Stockroom Inventory):** 22 tools, 1.3.1 live. The CI run for `208a1b7` was approved by the user at 08:01 UTC on 2026-12-11 and redeployed the same code: production Worker version `88672d5e`, staging `dfc5fd63` (CHANGELOG has it). NOTES has the core-row map, evals (Claude 21/25, ChatGPT 20/25), demo script, price, required reading, reflection; CLIENT.md (the user's) has all 5 acceptance tests passed.
 - **Step 20:** Claude's company on Free (148/150 used), ChatGPT's company on Pro (Stripe test subscription).
-- **NOTES (steps 1 to 21):** one header format (`**Live MCP URL:**`), "How to run it" everywhere, and on milestone steps one `_pending: ..._` line per video to replace with the link.
+- **NOTES (steps 1 to 21):** one header format (`**Live MCP URL:**`), "How to run it" everywhere, and the video links on the milestone steps (also in `GRADING-INDEX.md`). All are unlisted YouTube videos that open without signing in. Checked 2026-12-13; all are within the length limit except the step 8 defence (5:21, the limit is five minutes).
 - **CI:** Actions enabled. Pushing the first tag alone runs all 14 workflows' test jobs on that commit (results in the journal). Main's later commits carry `[skip ci]`.
 - **Secrets on this computer (git-ignored):** `.env.account2`, `.env.account3` at the root; `.dev.vars` and `.env` in the step folders.
 - **Local test database:** Docker container `learn-mcp-test-pg` (`npm run test:db`, port 54329).
@@ -110,20 +111,20 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 ## Waiting on (the user)
 
 - A look at each Neon project's compute hours this month (console.neon.tech); steps 17 to 20 share the project that was running out.
-- Defence videos for steps 4, 8, 10, 15, 18 and 21, and the step 21 demo (up to three minutes).
-- Optional, own words only: the reflections that say nothing was hard (steps 1, 7, 8, 12, 13, 15, 17, 20). Claude points them out, never writes them.
+- Optional: trim the step 8 defence by about 25 seconds in YouTube Studio (the link stays the same).
+- Optional, own words only: step 1's reflection still says nothing was tough. Claude points it out, never writes it.
 
 ## Next session starts at
 
 1. Check `git status` and `git log origin/main..HEAD`.
 2. Row 6 is closed (retaken 2026-12-12, audit entry 147, in step 18's NOTES).
-3. When the user sends video links: put each on its NOTES `_pending: ..._` line, commit, tag the next version (`step-04-done-v6`, `step-08-done-v6`, `step-10-done-v6`, `step-15-done-v6`, `step-18-done-v6`, `step-21-done-v5`), push one tag alone, then the rest together, then `main` with `[skip ci]`. Update `GRADING-INDEX.md` (tag names) in the same commit.
+3. If the v6 tags are not on origin yet: when the user asks, push `step-21-done-v5` alone (runs the CI test jobs), then `step-01-done-v6` to `step-20-done-v6` in one batch, then `main` with `[skip ci]` in its head commit.
 4. Remind the user about the submission form.
 
 ## Where to look
 
 - `GRADING-INDEX.md`: the grader's one page (tags, URLs, tests, evidence per step).
-- `journal/`: session journals. Latest: `2026-12-12-row6-fix-evals-fault-checks.md`. Before that: `2026-12-11-grading-audit-v3-tags.md`, `2026-12-11-final-review-steps-01-to-21.md`, `2026-12-09-handoff-steps-01-to-16.md` (all 16 steps in one table), `2026-12-09-steps-13-to-16-seeding-and-screenshots.md`, `2026-12-09-steps-13-to-16.md`, `2026-12-09-steps-10-to-12.md`, `2026-12-08-steps-07-to-09.md`, `2026-12-08-chatgpt-steps-01-03-and-step-07-users.md`. Steps 1 to 6 predate the journals: see git history and their NOTES.
+- `journal/`: session journals. Latest: `2026-12-13-video-links-v6-tags.md`. Before that: `2026-12-12-row6-fix-evals-fault-checks.md`, `2026-12-11-grading-audit-v3-tags.md`, `2026-12-11-final-review-steps-01-to-21.md`, `2026-12-09-handoff-steps-01-to-16.md` (all 16 steps in one table), `2026-12-09-steps-13-to-16-seeding-and-screenshots.md`, `2026-12-09-steps-13-to-16.md`, `2026-12-09-steps-10-to-12.md`, `2026-12-08-steps-07-to-09.md`, `2026-12-08-chatgpt-steps-01-03-and-step-07-users.md`. Steps 1 to 6 predate the journals: see git history and their NOTES.
 - `MY-TODO.md`: the user's live checklist (videos, form, clean-up) and what to do on a new account or computer.
 - `step-NN-*/NOTES.md`: per-step results, resources, the seeding block and the prompts to try.
 - `step-16-security-hardening/SECURITY.md`: threat model, risks R1 to R8 and their tests.
