@@ -83,6 +83,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 | 2026-12-12 | Step 21's automated eval stays recorded as 19/25 (below 80%); the manual pass is the release record | Never tune the test after seeing the number (Claude) |
 | 2026-12-12 | Step 18's `src/cache.ts` (a failed KV write is logged, not thrown; placement cached 5 minutes) brought into steps 14 to 17, tested and deployed | With account 2's 1,000 KV writes a day used up, their signed-in `/mcp` calls answered 500 after about 04:00 UTC, so Claude could not connect to step 15; a check without a token (401) never showed it. The limit can still run out; the servers now survive it. User asked |
 | 2026-12-13 | Next tags on all 21 steps, not only the six milestones: `step-01-done-v6` to `step-20-done-v6`, `step-21-done-v5` | The user's new reflections (steps 2 to 21) and `CLIENT.md` are later than the v5 tags, so a grader reading v5 would miss them (Claude) |
+| 2026-12-13 | Every screenshot is in its step's `screenshots/` folder; `claude.png` and `chatgpt.png` are also kept in the step folder | User asked for the folders; `SUBMITTING.md` and the checklists look for those two in the step folder. The v6 tags (step 21: v5) are older than this and have the images loose |
 
 ## Current state
 

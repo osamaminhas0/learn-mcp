@@ -5,10 +5,12 @@
 <!-- screenshots -->
 | Claude | ChatGPT |
 | --- | --- |
-| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
-| More: [claude-2.png](claude-2.png), [claude-3.png](claude-3.png), [claude-4.png](claude-4.png), [claude-5.png](claude-5.png), [claude-6.png](claude-6.png), [claude-7.png](claude-7.png) | More: [chatgpt-10.png](chatgpt-10.png), [chatgpt-2.png](chatgpt-2.png), [chatgpt-3.png](chatgpt-3.png), [chatgpt-4.png](chatgpt-4.png), [chatgpt-5.png](chatgpt-5.png), [chatgpt-6.png](chatgpt-6.png), [chatgpt-7.png](chatgpt-7.png), [chatgpt-8.png](chatgpt-8.png), [chatgpt-9.png](chatgpt-9.png) |
+| <img src="screenshots/claude.png" alt="This step's server in Claude" width="420"> | <img src="screenshots/chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-2.png](screenshots/claude-2.png), [claude-3.png](screenshots/claude-3.png), [claude-4.png](screenshots/claude-4.png), [claude-5.png](screenshots/claude-5.png), [claude-6.png](screenshots/claude-6.png), [claude-7.png](screenshots/claude-7.png) | More: [chatgpt-10.png](screenshots/chatgpt-10.png), [chatgpt-2.png](screenshots/chatgpt-2.png), [chatgpt-3.png](screenshots/chatgpt-3.png), [chatgpt-4.png](screenshots/chatgpt-4.png), [chatgpt-5.png](screenshots/chatgpt-5.png), [chatgpt-6.png](screenshots/chatgpt-6.png), [chatgpt-7.png](screenshots/chatgpt-7.png), [chatgpt-8.png](screenshots/chatgpt-8.png), [chatgpt-9.png](screenshots/chatgpt-9.png) |
 
 What each screenshot proves is under Results below.
+All of this step's screenshots are in [screenshots/](screenshots/). `claude.png` and `chatgpt.png`
+are also in the step folder itself, where the submission checklist asks for them.
 
 ## What I built
 

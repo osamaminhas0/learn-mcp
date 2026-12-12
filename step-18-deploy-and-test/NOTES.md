@@ -7,10 +7,12 @@
 <!-- screenshots -->
 | Claude | ChatGPT |
 | --- | --- |
-| <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
-| More: [claude-confirm.png](claude-confirm.png), [claude-orders-2.png](claude-orders-2.png), [claude-report.png](claude-report.png), [claude-report-2.png](claude-report-2.png), [claude-report-3.png](claude-report-3.png), [claude-report-4.png](claude-report-4.png), [claude-row-6.png](claude-row-6.png), [claude-settings-no-change.png](claude-settings-no-change.png) | More: [chatgpt-confirm.png](chatgpt-confirm.png), [chatgpt-confirm-2.png](chatgpt-confirm-2.png), [chatgpt-false-success.png](chatgpt-false-success.png), [chatgpt-orders-2.png](chatgpt-orders-2.png), [chatgpt-orders-3.png](chatgpt-orders-3.png), [chatgpt-report.png](chatgpt-report.png), [chatgpt-report-2.png](chatgpt-report-2.png), [chatgpt-report-3.png](chatgpt-report-3.png) |
+| <img src="screenshots/claude.png" alt="This step's server in Claude" width="420"> | <img src="screenshots/chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
+| More: [claude-confirm.png](screenshots/claude-confirm.png), [claude-orders-2.png](screenshots/claude-orders-2.png), [claude-report.png](screenshots/claude-report.png), [claude-report-2.png](screenshots/claude-report-2.png), [claude-report-3.png](screenshots/claude-report-3.png), [claude-report-4.png](screenshots/claude-report-4.png), [claude-row-6.png](screenshots/claude-row-6.png), [claude-settings-no-change.png](screenshots/claude-settings-no-change.png) | More: [chatgpt-confirm.png](screenshots/chatgpt-confirm.png), [chatgpt-confirm-2.png](screenshots/chatgpt-confirm-2.png), [chatgpt-false-success.png](screenshots/chatgpt-false-success.png), [chatgpt-orders-2.png](screenshots/chatgpt-orders-2.png), [chatgpt-orders-3.png](screenshots/chatgpt-orders-3.png), [chatgpt-report.png](screenshots/chatgpt-report.png), [chatgpt-report-2.png](screenshots/chatgpt-report-2.png), [chatgpt-report-3.png](screenshots/chatgpt-report-3.png) |
 
 What each screenshot proves is under Results below.
+All of this step's screenshots are in [screenshots/](screenshots/). `claude.png` and `chatgpt.png`
+are also in the step folder itself, where the submission checklist asks for them.
 
 ## What I built
 
