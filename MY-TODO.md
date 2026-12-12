@@ -1,8 +1,8 @@
 # My to-do list (only what is left for me)
 
 Updated 2026-12-13, with the video links in. Everything is built, tested, deployed and
-documented: see [GRADING-INDEX.md](GRADING-INDEX.md). Left for me: the tags and push (section
-2), the form (section 3) and the clean-up after grading.
+documented: see [GRADING-INDEX.md](GRADING-INDEX.md). Left for me: the form (section 3) and the
+clean-up after grading.
 
 ## 0. New on 2026-12-12 (do these first)
 
@@ -37,9 +37,9 @@ documented: see [GRADING-INDEX.md](GRADING-INDEX.md). Left for me: the tags and 
 
 ## 2. Tags and push
 
-- [ ] New tags on the commit with the links: `step-01-done-v6` to `step-20-done-v6` and
+- [x] New tags on the commit with the links: `step-01-done-v6` to `step-20-done-v6` and
       `step-21-done-v5` (all steps, because the new reflections are later than the v5 tags).
-      Tell Claude "tags bana kar push karo".
+      Pushed 2026-12-13; all 14 CI runs passed.
 
 ## 3. Submission form (before Sunday 13 December 2026, 11:59 PM PKT)
 

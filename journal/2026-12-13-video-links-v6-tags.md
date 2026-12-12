@@ -34,6 +34,11 @@ change; it gets the tag so that one rule covers steps 1 to 20.
 No code changed since v5: only NOTES, `CLIENT.md`, `GRADING-INDEX.md`, `MY-TODO.md`,
 `PROJECT_MEMORY.md` and the journal. So the fresh-clone check of 2026-12-13 still applies.
 
+## Pushed
+
+The user asked for the push. `step-21-done-v5` went first, alone: all 14 workflows passed on
+`fed344b`. Then `step-01-done-v6` to `step-20-done-v6` in one batch, then `main`.
+
 ## Not done
 
 - The fork is three commits behind `panaversity/learn-mcp`. They only change documents
@@ -42,6 +47,5 @@ No code changed since v5: only NOTES, `CLIENT.md`, `GRADING-INDEX.md`, `MY-TODO.
 
 ## Where the next session starts
 
-1. Check the tags are on origin; if not, push them when the user asks (order in
-   `PROJECT_MEMORY.md`).
+1. Nothing is left to tag unless a step folder changes again (then `-v7`, `step-21-done-v6`).
 2. The submission form (the user's), before 11:59 PM PKT.
