@@ -1,6 +1,6 @@
 # learn-mcp (my fork of the CCDV-F Bootcamp Part I)
 
-Last updated: 2026-12-12, steps 18 to 20 patches released through the eval gate
+Last updated: 2026-12-12, row 6 retaken and passed, live RLS check passed on production
 
 **Start here in a new account:** `MY-TODO.md` (what the user does), then this file, then `journal/2026-12-12-row6-fix-evals-fault-checks.md`. The grader's page is `GRADING-INDEX.md`.
 
@@ -106,7 +106,6 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 
 ## Waiting on (the user)
 
-- Retake step 18's row 6 in Claude (production has the fix now); Claude then checks the audit log.
 - Whether to push and tag `-v4` (and `step-21-done-v3`) for the new commits.
 - Defence videos for steps 4, 8, 10, 15, 18 and 21, and the step 21 demo (up to three minutes).
 - Optional, own words only: the reflections that say nothing was hard (steps 1, 7, 8, 12, 13, 15, 17, 20). Claude points them out, never writes them.
@@ -114,7 +113,7 @@ My fork of `panaversity/learn-mcp`: 21 build steps of one remote MCP server for 
 ## Next session starts at
 
 1. Check `git status` and `git log origin/main..HEAD`.
-2. When the row 6 screenshot arrives: check that `compare_designs` is in step 18's audit log, then update row 6 in its NOTES.
+2. Row 6 is closed (retaken 2026-12-12, audit entry 147, in step 18's NOTES). The open decision is the push and the new tags.
 3. When the user sends video links: put each on its NOTES `_pending: ..._` line, commit, tag the next version (`step-04-done-v4`, `step-08-done-v4`, `step-10-done-v4`, `step-15-done-v4`, `step-18-done-v4`, `step-21-done-v3`), push one tag alone, then the rest together, then `main` with `[skip ci]`. Update `GRADING-INDEX.md` (tag names) in the same commit.
 4. Remind the user about the submission form.
 

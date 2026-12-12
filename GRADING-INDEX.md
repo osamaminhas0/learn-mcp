@@ -84,8 +84,9 @@ and `TENANCY.md` say exactly what it uses and what it shares.
   connector role can't skip row-level security and all 15 company tables force it.
 - **Evals without an API key:** steps 17 to 21 run the tool-choice eval through Claude
   Code on a Claude plan (`npm run evals -- --runner=claude-code`; step 21: `npm run
-  evals`). Step 18's test plan row 6 (`compare_designs`) is fixed in release 1.1.2 and
-  is now an eval case (M21); see step 18's `NOTES.md`. The release gate passed on staging
+  evals`). Step 18's test plan row 6 (`compare_designs`) is fixed in release 1.1.2,
+  passed when retaken in Claude on 2026-12-12 (audit log checked), and is now an eval case
+  (M21); see step 18's `NOTES.md`. The release gate passed on staging
   for steps 18 (31 of 31), 19 (31 of 31) and 20 (33 of 33), and all three patches are in
   production. Step 21's automated run scored 19 of 25, below its baseline; its `NOTES.md`
   says why, and the manual pass stays its release record.

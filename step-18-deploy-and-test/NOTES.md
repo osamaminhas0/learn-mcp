@@ -8,7 +8,7 @@
 | Claude | ChatGPT |
 | --- | --- |
 | <img src="claude.png" alt="This step's server in Claude" width="420"> | <img src="chatgpt.png" alt="This step's server in ChatGPT" width="420"> |
-| More: [claude-confirm.png](claude-confirm.png), [claude-orders-2.png](claude-orders-2.png), [claude-report.png](claude-report.png), [claude-report-2.png](claude-report-2.png), [claude-report-3.png](claude-report-3.png), [claude-report-4.png](claude-report-4.png), [claude-settings-no-change.png](claude-settings-no-change.png) | More: [chatgpt-confirm.png](chatgpt-confirm.png), [chatgpt-confirm-2.png](chatgpt-confirm-2.png), [chatgpt-false-success.png](chatgpt-false-success.png), [chatgpt-orders-2.png](chatgpt-orders-2.png), [chatgpt-orders-3.png](chatgpt-orders-3.png), [chatgpt-report.png](chatgpt-report.png), [chatgpt-report-2.png](chatgpt-report-2.png), [chatgpt-report-3.png](chatgpt-report-3.png) |
+| More: [claude-confirm.png](claude-confirm.png), [claude-orders-2.png](claude-orders-2.png), [claude-report.png](claude-report.png), [claude-report-2.png](claude-report-2.png), [claude-report-3.png](claude-report-3.png), [claude-report-4.png](claude-report-4.png), [claude-row-6.png](claude-row-6.png), [claude-settings-no-change.png](claude-settings-no-change.png) | More: [chatgpt-confirm.png](chatgpt-confirm.png), [chatgpt-confirm-2.png](chatgpt-confirm-2.png), [chatgpt-false-success.png](chatgpt-false-success.png), [chatgpt-orders-2.png](chatgpt-orders-2.png), [chatgpt-orders-3.png](chatgpt-orders-3.png), [chatgpt-report.png](chatgpt-report.png), [chatgpt-report-2.png](chatgpt-report-2.png), [chatgpt-report-3.png](chatgpt-report-3.png) |
 
 What each screenshot proves is under Results below.
 
@@ -178,7 +178,7 @@ the database, not from memory.
 
 ### Claude (claude.ai, user 1, shared tier), 2026-12-09
 
-**26 of 27 rows pass.**
+**26 of 27 rows pass.** The other one, row 6, passes on release 1.1.2 (retaken 2026-12-12, below).
 
 | Rows | Result |
 | --- | --- |
@@ -200,6 +200,18 @@ never in the eval set (`evals/tool-cases.json`), so the step 17 pass could not c
 Fixing it means a sharper description, which changes `tools/list`, so the release gate
 will rightly require a new manual pass in both clients: it goes into the next release with
 a `compare_designs` case added to the eval set, rather than being patched in now.
+
+**Row 6 retaken on 2026-12-12, on release 1.1.2: passes** (`claude-row-6.png`). The same
+prompt on production, after the fix above: Claude called `compare_designs`
+(`customer_cities`) and no other tool first. Checked, not taken from the reply:
+
+- **Audit log:** entry 147, `compare_designs`, `ok`, 17:46:20 UTC, by the same user. It is
+  that user's only call since 2026-12-09, so the first tool chosen was the right one.
+- **Data:** the answer matches the company's own rows. Of 10 customers in the flat sheet only
+  Hassan Stores has two cities (Hyderabad and Karachi); `customers` has one, Karachi.
+
+Only row 6 was retaken in the Claude app; the other 26 rows are from 2026-12-09, before
+1.1.2. What covers Claude on 1.1.2 for the rest is the automated eval (31 of 31, above).
 
 **What the run itself caught, and fixed:**
 
@@ -243,7 +255,7 @@ keep each chat short, and check every write in the audit log, never from the rep
 | Confirmations | elicitation form ("Type UPDATE") | asks in chat, then the second call with the token |
 | Long reports | MCP Tasks | report_id and `get_report_status`, same widget |
 | Drafts | server draft tools (`add_to_draft`, `clear_draft`) | the order form widget as the draft |
-| `compare_designs` | never chosen (finding above) | chosen |
+| `compare_designs` | never chosen on 2026-12-09; chosen on release 1.1.2 (2026-12-12) | chosen |
 | Risk seen | none | claimed a write without calling the tool, late in a long chat |
 
 ## Defence video

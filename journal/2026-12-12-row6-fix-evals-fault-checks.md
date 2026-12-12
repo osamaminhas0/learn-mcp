@@ -96,11 +96,16 @@ opened the table unseen. Proved with a planted policy in a throwaway local datab
 version: PASSED), fixed with `bool_and`, and the policies are now printed word for word.
 Four planted faults are caught. Production was then checked again with the fixed version.
 
+## Later still: row 6 retaken in Claude
+
+The user asked the row 6 prompt on production: `compare_designs`, first call, audit entry
+147 (17:46:20 UTC), and the answer matches the flat sheet and `customers`. Step 18's NOTES
+keeps the 2026-12-09 result (26 of 27) as it was and adds the retake beside it.
+
 ## Unfinished
 
 - Step 21's eval should run each role's prompts in order in one chat, like the manual pass.
 
 ## Where the next session starts
 
-1. Ask the user to retake row 6 in Claude on production; check the audit log.
-2. New tags only when the user asks (`-v4`; never move a pushed tag).
+1. New tags only when the user asks (`-v4`; never move a pushed tag).

@@ -11,9 +11,8 @@ grading are mine.
       and steps 18 (1.1.2), 19 (1.2.1) and 20 (1.3.1) are in production.
 - [x] **Allow Claude to run `npm run check:live-rls`** in step 21. Done 2026-12-12: passed
       on production, 15 of 15 company tables; the result is in step 21's NOTES.
-- [ ] **Retake step 18's row 6 in Claude** (production is ready; new chat, only the step 18
-      connector on): "Why did the old
-      flat sales spreadsheet give contradictory answers?" must call `compare_designs`.
+- [x] **Retake step 18's row 6 in Claude.** Done 2026-12-12: `compare_designs` was called,
+      confirmed in the audit log; step 18's NOTES has it (`claude-row-6.png`).
 - [ ] **Reflections in my own words**, for the steps that say nothing was hard (1, 7, 8, 12,
       13, 15, 17, 20).
 - [ ] **Decide on new tags** (`step-NN-done-v4`, `step-21-done-v3`) once the above is done,
