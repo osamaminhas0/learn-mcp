@@ -7,12 +7,12 @@ evidence is. Everything here is also in each step's `NOTES.md`.
 
 | Steps | Tag to grade | Why |
 | --- | --- | --- |
-| 1 to 20 | `step-NN-done-v3` (for example `step-07-done-v3`) | the highest version of each step's tag ([SUBMITTING.md section 6](SUBMITTING.md#6-tag-each-finished-step)) |
-| 21 | `step-21-done-v2` | the same |
+| 1 to 20 | `step-NN-done-v4` (for example `step-07-done-v4`) | the highest version of each step's tag ([SUBMITTING.md section 6](SUBMITTING.md#6-tag-each-finished-step)) |
+| 21 | `step-21-done-v3` | the same |
 
-All 21 of these tags point at **one commit**, the code after the last audit (2026-12-11).
-The older `step-NN-done` and `step-NN-done-v2` tags are kept so history stays readable;
-they point at earlier states of the same code.
+All 21 of these tags point at **one commit**, the code after the last full check
+(2026-12-12). The older tags are kept so history stays readable; they point at earlier
+states of the same code.
 
 - **Fork:** synced with `panaversity/learn-mcp` (0 commits behind on 2026-12-11).
 - **Not submitted:** the exam-preparation steps 22 to 24.
@@ -22,8 +22,8 @@ they point at earlier states of the same code.
 
 ## Steps at a glance
 
-Tests are `npm run typecheck` and `npm test` in each step folder, both passing on
-2026-12-11. From step 4, every `/mcp` answers 401 without a token (OAuth through Better
+Tests are `npm run typecheck` and `npm test` in each step folder, both passing for all 21
+steps on 2026-12-12. From step 4, every `/mcp` answers 401 without a token (OAuth through Better
 Auth); steps 1 to 3 need no sign-in. Steps 7 to 21 keep a cross-tenant suite passing.
 
 | Step | Live `/mcp` | Tests | Screenshots | Evidence beyond NOTES.md |
@@ -41,11 +41,11 @@ Auth); steps 1 to 3 need no sign-in. Steps 7 to 21 keep a cross-tenant suite pas
 | 11 Durable Objects | [step 11](https://learn-mcp-step-11.osama-minhas333.workers.dev/mcp) | 174 | 10 | `src/user-state.ts` |
 | 12 Queues | [step 12](https://learn-mcp-step-12.osama-minhas333.workers.dev/mcp) | 193 | 7 | NOTES: idempotency, authority at run time |
 | 13 Workflows | [step 13](https://learn-mcp-step-13.osama-minhas333.workers.dev/mcp) | 210 | 15 | NOTES: durable execution, authority at run time |
-| 14 Tasks | [step 14](https://learn-mcp-step-14.osama-minhas-2.workers.dev/mcp) | 230 | 17 | NOTES: client support, task lifecycle |
-| 15 Events (milestone) | [step 15](https://learn-mcp-step-15.osama-minhas-2.workers.dev/mcp) | 257 | 12 | NOTES: delivery modes, duplicates |
-| 16 Security hardening | [step 16](https://learn-mcp-step-16.osama-minhas-2.workers.dev/mcp) | 309 | 8 | `SECURITY.md` |
-| 17 Testing and observability | [step 17](https://learn-mcp-step-17.osama-minhas-2.workers.dev/mcp) | 359 | 7 | `ARCHITECTURE.md`, `scripts/check-architecture.sh`, `evals/RESULTS.md`, `OBSERVABILITY.md` |
-| 18 Deploy and test (milestone) | [step 18](https://learn-mcp-step-18.osama-minhas-2.workers.dev/mcp) | 363 | 17 | `RELEASE.md`, `DEPLOYMENT.md`, `TEST-PLAN.md`, `CHANGELOG.md` |
+| 14 Tasks | [step 14](https://learn-mcp-step-14.osama-minhas-2.workers.dev/mcp) | 231 | 17 | NOTES: client support, task lifecycle |
+| 15 Events (milestone) | [step 15](https://learn-mcp-step-15.osama-minhas-2.workers.dev/mcp) | 258 | 12 | NOTES: delivery modes, duplicates |
+| 16 Security hardening | [step 16](https://learn-mcp-step-16.osama-minhas-2.workers.dev/mcp) | 310 | 8 | `SECURITY.md` |
+| 17 Testing and observability | [step 17](https://learn-mcp-step-17.osama-minhas-2.workers.dev/mcp) | 360 | 7 | `ARCHITECTURE.md`, `scripts/check-architecture.sh`, `evals/RESULTS.md`, `OBSERVABILITY.md` |
+| 18 Deploy and test (milestone) | [step 18](https://learn-mcp-step-18.osama-minhas-2.workers.dev/mcp) | 363 | 18 | `RELEASE.md`, `DEPLOYMENT.md`, `TEST-PLAN.md`, `CHANGELOG.md` |
 | 19 Generative UI dashboard | [step 19](https://learn-mcp-step-19.osama-minhas-2.workers.dev/mcp) | 396 | 9 | `DASHBOARD.md`, `evals/dashboard-cases.json` |
 | 20 Billing and distribution | [step 20](https://learn-mcp-step-20.osama-minhas-3.workers.dev/mcp) | 418 | 6 | `BILLING.md`, `DISTRIBUTION.md` |
 | 21 Capstone (milestone) | [step 21](https://learn-mcp-step-21.osama-minhas-3.workers.dev/mcp) | 203 | 16 | `CLIENT.md`, `RELEASE.md`, `OBSERVABILITY.md`, `CHANGELOG.md`, `SECURITY.md`, `ARCHITECTURE.md` |
@@ -90,4 +90,7 @@ and `TENANCY.md` say exactly what it uses and what it shares.
   for steps 18 (31 of 31), 19 (31 of 31) and 20 (33 of 33), and all three patches are in
   production. Step 21's automated run scored 19 of 25, below its baseline; its `NOTES.md`
   says why, and the manual pass stays its release record.
+- **Free-plan limits met in production (2026-12-12):** steps 14 to 17 now survive a used-up
+  KV write limit, and the event relay of steps 15 to 20 runs every six hours, so it no
+  longer keeps Neon awake; see "KV limit fix" and "Neon compute hours fix" in their `NOTES.md`.
 - **Session journals:** `journal/` records what was built each day and why.

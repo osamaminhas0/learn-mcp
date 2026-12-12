@@ -164,7 +164,7 @@ After the fixes: typecheck passes, and **230 tests pass**. Redeployed on 2026-12
 
 On 2026-12-12 this account ran out of the free plan's 1,000 KV writes a day (`KV put() limit exceeded for the day.` in the Worker's logs). It was found on step 15, where Claude signed in but could not finish connecting; this step had the same code.
 
-- **Why the limit ran out.** The limit is for the whole account, which steps 14 to 19 share. This step has no job that runs every minute, but steps 15 to 19 do, and they used up the writes.
+- **Why the limit ran out.** The limit is for the whole account, which steps 14 to 19 share. This step has no job that ran every minute, but steps 15 to 19 did, and they used up the writes. Since the same day they run every six hours (step 15's NOTES, Neon compute hours fix), which also lets this step's database sleep: it is shared with steps 15 and 16.
 - **Why that broke the server.** The failed cache write threw, although the answer had already been read from the database.
 - **The fix,** the same as step 18's: KV writes are best effort (`src/cache.ts`), so a failed write is logged without the company ID and the request goes on. The placement is now cached for five minutes instead of 60 seconds, which means fewer writes.
 - **What it does not fix:** the limit can still run out, because the relays of steps 15 to 19 together still write more than 1,000 times a day. The server then reads the placement from the database on a cache miss, which is slower but correct.

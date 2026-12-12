@@ -154,12 +154,21 @@ After the fixes: typecheck passes, the architecture check passes, and **359 test
 
 On 2026-12-12 this account ran out of the free plan's 1,000 KV writes a day (`KV put() limit exceeded for the day.` in the Worker's logs). It was found on step 15, where Claude signed in but could not finish connecting; this step had the same code.
 
-- **Why the limit ran out.** The event relay runs every minute and reads each company's placement, which was cached for only 60 seconds, so almost every run wrote to KV again. Steps 15 to 19 do this on the same account.
+- **Why the limit ran out.** The event relay ran every minute and read each company's placement, which was cached for only 60 seconds, so almost every run wrote to KV again. Steps 15 to 19 do this on the same account.
 - **Why that broke the server.** The failed cache write threw, although the answer had already been read from the database.
 - **The fix,** the same as step 18's: KV writes are best effort (`src/cache.ts`), so a failed write is logged without the company ID and the request goes on. The placement is now cached for five minutes instead of 60 seconds, which means fewer writes.
-- **What it does not fix:** the limit can still run out, because the relays of steps 15 to 19 together still write more than 1,000 times a day. The server then reads the placement from the database on a cache miss, which is slower but correct.
+- **If the limit runs out again,** the server reads the placement from the database on a cache miss, which is slower but correct. The relay, which used up the writes, now runs every six hours instead of every minute (next section).
 - **Test:** `cache.test.ts` makes every KV write fail. Before the fix it failed with the same error as the live server; now the tools answer from the database.
 - **Live:** deployed on 2026-12-12 (version `aeac8938`). The live `/mcp` answers 401 without a token and serves its protected-resource metadata, and the Worker's logs show no exception since. No signed-in call has been made on this version yet.
+
+## Neon compute hours fix (2026-12-12)
+
+A check of every live step before tagging asked Neon how long each database had been awake (`pg_postmaster_start_time()`). The databases behind steps 14 to 20 had been up for 18 to 70 hours without a break; those of the other steps were asleep until the check woke them.
+
+- **Why.** The event relay ran every minute and reads Neon for every company. A Neon database goes to sleep after five idle minutes, so it never did.
+- **Why it matters.** Neon's free plan gives each project [100 compute hours a month](https://neon.com/docs/introduction/plans) and suspends the project's databases when they run out. One database awake all day at the smallest size uses 6 of them. Steps 17 to 20 share a project with four such databases, so it would have stopped after about four days.
+- **The fix.** The relay runs every six hours (`triggers` in `wrangler.jsonc`). Only the schedule changed, not the code. Orders and reports still announce their events at once through the queue; the relay only re-sends an event whose queue message was lost, which can now take up to six hours instead of a minute. On a paid plan it should go back to every minute.
+- **Live:** set on 2026-12-12 (19:05 UTC) with `wrangler triggers deploy`, which changes the schedule without a new Worker version, and read back from Cloudflare. Twelve minutes later this step's databases had gone to sleep, for the first time since they were in use.
 
 ## Practice
 1 B, 2 C, 3 B, 4 D, 5 A, 6 D, 7 C, 8 A, 9 B, 10 D

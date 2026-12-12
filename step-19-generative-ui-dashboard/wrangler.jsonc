@@ -157,10 +157,14 @@
       }
     ]
   },
-  // Step 15: the outbox relay. Once a minute, under its own service identity,
+  // Step 15: the outbox relay. Every six hours, under its own service identity,
   // it publishes any committed event that was never queued (the Worker stopped
   // between the commit and the send), so a failed send never loses an event.
-  "triggers": { "crons": ["* * * * *"] },
+  // Normal events don't wait for it: the queue sends them at once. It ran every
+  // minute until 2026-12-12, but each run reads Neon, so the database never got the
+  // 5 idle minutes it needs to go to sleep, and the free plan's 100 compute hours
+  // a month were running out (NOTES.md). On a paid plan, put back "* * * * *".
+  "triggers": { "crons": ["0 */6 * * *"] },
   // Durable jobs (step 13): the sales report Workflow. The class lives in this
   // same Worker (src/report-workflow.ts) and is driven only through MCP: its
   // tools, and since step 14 the Tasks methods (src/tasks.ts). Each run is one

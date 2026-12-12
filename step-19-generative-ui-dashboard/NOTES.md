@@ -93,7 +93,7 @@ What each screenshot proves is under Results below.
 - **Cron:** account 2's free plan allows 5 cron triggers, and all 5 were in use. On my
   choice, the slot of step 18's **staging** Worker went to step 19 production. Staging
   Workers of steps 18 and 19 now have no cron. Their events are still sent at once; only
-  the once-a-minute re-send of a lost event does not run there.
+  the re-send of a lost event does not run there.
 
 ## Users and data
 
@@ -242,6 +242,15 @@ npm run db:d1:production && npm run deploy:production  # learn-mcp-step-19
 ```
 
 This fork keeps no Neon dev branches from step 10 on (Neon's free plan allows 10 branches), so local work runs against the Docker test database through `npm test`; `npm run dev` needs `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` in `.env` pointed at a branch you can write to.
+
+## Neon compute hours fix (2026-12-12)
+
+A check of every live step before tagging asked Neon how long each database had been awake (`pg_postmaster_start_time()`). The databases behind steps 14 to 20 had been up for 18 to 70 hours without a break; those of the other steps were asleep until the check woke them.
+
+- **Why.** The event relay ran every minute and reads Neon for every company. A Neon database goes to sleep after five idle minutes, so it never did.
+- **Why it matters.** Neon's free plan gives each project [100 compute hours a month](https://neon.com/docs/introduction/plans) and suspends the project's databases when they run out. One database awake all day at the smallest size uses 6 of them. Steps 17 to 20 share a project with four such databases, so it would have stopped after about four days.
+- **The fix.** The relay runs every six hours (`triggers` in `wrangler.jsonc`). Only the schedule changed, not the code. Orders and reports still announce their events at once through the queue; the relay only re-sends an event whose queue message was lost, which can now take up to six hours instead of a minute. On a paid plan it should go back to every minute.
+- **Live:** set on 2026-12-12 (19:05 UTC) with `wrangler triggers deploy`, which changes the schedule without a new Worker version, and read back from Cloudflare. This step's production database (shared by steps 18 and 19) was still awake, because I was using step 18 until five minutes before; its last query was mine, and the relay sent none after it. Every other database had gone to sleep.
 
 ## Audit remediation (2026-12-10)
 

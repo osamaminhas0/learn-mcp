@@ -26,7 +26,7 @@ Business events on the **MCP Events extension** (`io.modelcontextprotocol/events
 - **A queue publisher and a cron relay.**
   - After the commit, the tool sends `{ envelope }` to the `learn-mcp-step-15-events` queue, so a slow webhook never blocks `create_order`.
   - The consumer publishes the company's unpublished events.
-  - A cron trigger runs every minute as the service identity `service:event-relay`. It publishes anything the publisher never got to, so a failed send after the commit never loses an event.
+  - A cron trigger runs every six hours (every minute until 2026-12-12, see the Neon compute hours fix) as the service identity `service:event-relay`. It publishes anything the publisher never got to, so a failed send after the commit never loses an event.
   - `event_publications` records what is done. Like every table since step 12 it is append-only: no UPDATE, no DELETE.
 - **Subscriptions in each user's `UserState` Durable Object** (step 11). The object keeps the URL, the secret, the expiry, the delivery status, the last 200 event IDs it delivered, and the last threshold month sent.
 - **`list_recent_events`**: the fallback tool for clients without the extension.
@@ -47,7 +47,7 @@ create_order ──► one transaction: INSERT order + INSERT event_outbox ─�
      want this event and haven't had it ─► signed POST ─► recordDelivery
      all done (or given up) ─► INSERT event_publications
                 ▲
-  cron, every minute, "service:event-relay": the same, for events over 30 s old
+  cron, every 6 hours, "service:event-relay": the same, for events over 30 s old
 ```
 
 ## Delivery modes and client support (as of 2026-12-09)
@@ -154,7 +154,7 @@ Steps 14 to 16 run on a **second Cloudflare account** (subdomain `osama-minhas-2
 | --- | --- |
 | Worker | `learn-mcp-step-15` (account 2) |
 | Queues | `learn-mcp-step-15-order-imports`, `-order-imports-dlq`, **`learn-mcp-step-15-events`**, **`-events-dlq`** |
-| Cron trigger | `* * * * *` (the outbox relay) |
+| Cron trigger | `0 */6 * * *` (the outbox relay) |
 | Workflow | `learn-mcp-step-15-sales-report` |
 | D1 (sign-in) | `learn-mcp-step-15-auth` |
 | KV | `learn-mcp-step-15-tenant` |
@@ -254,12 +254,21 @@ After the fixes: typecheck passes, and **257 tests pass**. Redeployed on 2026-12
 
 On 2026-12-12 Claude signed in to this server but could not finish connecting. The sign-in itself worked (D1 shows a token issued on every try), but every `/mcp` request after it failed with a 500. The Worker's logs gave the cause: `KV put() limit exceeded for the day.`
 
-- **Why the limit ran out.** The free plan allows 1,000 KV writes a day for the whole account. The event relay runs every minute and reads each company's placement, which was cached for only 60 seconds, so almost every run wrote to KV again. Steps 15 to 19 do this on the same account, so the limit was gone within hours of midnight UTC.
+- **Why the limit ran out.** The free plan allows 1,000 KV writes a day for the whole account. The event relay ran every minute and read each company's placement, which was cached for only 60 seconds, so almost every run wrote to KV again. Steps 15 to 19 do this on the same account, so the limit was gone within hours of midnight UTC.
 - **Why that broke the server.** The failed cache write threw, although the answer had already been read from the database.
 - **The fix,** the same as step 18's: KV writes are best effort (`src/cache.ts`), so a failed write is logged without the company ID and the request goes on. The placement is now cached for five minutes, so the relay writes about a fifth as often.
-- **What it does not fix:** the limit can still run out, because the relays of steps 15 to 19 together still write more than 1,000 times a day. The server then reads the placement from the database on a cache miss, which is slower but correct.
+- **If the limit runs out again,** the server reads the placement from the database on a cache miss, which is slower but correct. The relay, which used up the writes, now runs every six hours instead of every minute (next section).
 - **Test:** `cache.test.ts` makes every KV write fail. Before the fix it failed with the same error as the live server; now the tools answer from the database.
 - **Live:** deployed on 2026-12-12 (version `c53cca79`). Claude then connected: `server/discover`, `tools/list`, `resources/list` and `skills/list` answered 200.
+
+## Neon compute hours fix (2026-12-12)
+
+A check of every live step before tagging asked Neon how long each database had been awake (`pg_postmaster_start_time()`). The databases behind steps 14 to 20 had been up for 18 to 70 hours without a break; those of the other steps were asleep until the check woke them.
+
+- **Why.** The event relay ran every minute and reads Neon for every company. A Neon database goes to sleep after five idle minutes, so it never did.
+- **Why it matters.** Neon's free plan gives each project [100 compute hours a month](https://neon.com/docs/introduction/plans) and suspends the project's databases when they run out. One database awake all day at the smallest size uses 6 of them. Steps 17 to 20 share a project with four such databases, so it would have stopped after about four days.
+- **The fix.** The relay runs every six hours (`triggers` in `wrangler.jsonc`). Only the schedule changed, not the code. Orders and reports still announce their events at once through the queue; the relay only re-sends an event whose queue message was lost, which can now take up to six hours instead of a minute. On a paid plan it should go back to every minute.
+- **Live:** set on 2026-12-12 (19:05 UTC) with `wrangler triggers deploy`, which changes the schedule without a new Worker version, and read back from Cloudflare. Twelve minutes later this step's databases had gone to sleep, for the first time since they were in use.
 
 ## Practice
 

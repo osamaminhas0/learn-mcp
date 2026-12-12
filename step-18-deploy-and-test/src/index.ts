@@ -95,7 +95,7 @@ export default {
     else await consumeImports(batch);
   },
 
-  // Step 15: the outbox relay, once a minute (wrangler.jsonc "triggers"). It runs
+  // Step 15: the outbox relay, every six hours (wrangler.jsonc "triggers"). It runs
   // with no person behind it, as the service identity "service:event-relay", and
   // only publishes events that were already committed (src/events.ts).
   async scheduled(_controller, _env, ctx): Promise<void> {

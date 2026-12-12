@@ -15,7 +15,7 @@ import { userStateFor, type DeliveryTarget } from "./user-state";
 //   queue consumer: for each event not yet published, ask every CURRENT member's
 //     UserState object which of their webhook subscriptions want it, POST it,
 //     record each delivery there, then record the publication in Neon
-//   cron, once a minute, as the service identity "service:event-relay":
+//   cron, every six hours, as the service identity "service:event-relay":
 //     publish anything the publisher never got to                      <- the relay
 //
 // Three ways a client can get the same events:
@@ -591,7 +591,7 @@ export const RELAY_IDENTITY = "service:event-relay";
 export const RELAY_MIN_AGE_MS = 30_000;
 
 /**
- * The cron relay: every company with an account, every minute. It can only do
+ * The cron relay: every company with an account, every six hours. It can only do
  * what the publisher does (publish committed events), under its own name, and
  * every query still runs inside that company's forTenant transaction.
  */

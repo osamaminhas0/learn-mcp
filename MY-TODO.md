@@ -15,8 +15,10 @@ grading are mine.
       confirmed in the audit log; step 18's NOTES has it (`claude-row-6.png`).
 - [ ] **Reflections in my own words**, for the steps that say nothing was hard (1, 7, 8, 12,
       13, 15, 17, 20).
-- [ ] **Decide on new tags** (`step-NN-done-v4`, `step-21-done-v3`) once the above is done,
-      so the grader reads the new commits; then update `GRADING-INDEX.md`.
+- [x] **New tags** `step-01-done-v4` to `step-20-done-v4` and `step-21-done-v3`.
+- [ ] **Look at Neon's usage once** (console.neon.tech, each project, compute hours this
+      month). The project behind steps 17 to 20 was the one running out. If one is close to
+      100, tell Claude before the grading.
 
 ## 1. Record the videos (the only work left)
 
@@ -46,8 +48,8 @@ tags bana kar push karo"). Claude adds them, commits, makes the next tag version
 milestone step (the grader reads the highest version of each step's tag) and pushes.
 
 By hand instead: commit in GitHub Desktop, then in **History** right-click the commit,
-**Create Tag…** `step-04-done-v4` (and the same for 8, 10, 15 and 18, and
-`step-21-done-v3`), then **Push origin**.
+**Create Tag…** `step-04-done-v5` (and the same for 8, 10, 15 and 18, and
+`step-21-done-v4`), then **Push origin**.
 
 ## 3. Submission form (before Sunday 13 December 2026, 11:59 PM PKT)
 

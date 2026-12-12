@@ -7,6 +7,13 @@ or a field that clients rely on (and comes after a deprecation period, below); a
 **minor** release adds tools, fields or behaviour; a **patch** fixes behaviour without
 changing any tool's shape.
 
+## Configuration change, 2026-12-12: no new release
+
+- **Changed:** the event relay's schedule, from every minute to every six hours, so Neon's
+  databases can go to sleep (NOTES, Neon compute hours fix). Applied with `wrangler triggers
+  deploy`: the Worker version, the code and the tools stay the same, so the eval gate's
+  result still describes what is live.
+
 ## 1.2.1 (2026-12-11), step 19
 
 A patch release: tool descriptions only, no tool, argument or field changed.

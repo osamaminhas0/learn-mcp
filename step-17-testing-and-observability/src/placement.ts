@@ -11,8 +11,8 @@ import { tenantKey, type Placement } from "./tenant";
 
 // Five minutes (it was KV's shortest, 60 seconds). Every miss is one KV write, and
 // the free plan allows 1,000 writes a day for the whole account. The event relay
-// (src/events.ts) reads every company's placement once a minute, so at 60 seconds
-// each company alone could use 1,440. A tier move deletes the key anyway.
+// (src/events.ts) read every company's placement once a minute at the time, so at 60
+// seconds each company alone could use 1,440. A tier move deletes the key anyway.
 const TTL_SECONDS = 300;
 
 export async function placementOf(orgId: string): Promise<Placement> {

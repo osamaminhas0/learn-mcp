@@ -102,10 +102,32 @@ The user asked the row 6 prompt on production: `compare_designs`, first call, au
 147 (17:46:20 UTC), and the answer matches the flat sheet and `customers`. Step 18's NOTES
 keeps the 2026-12-09 result (26 of 27) as it was and adds the retake beside it.
 
+## Last check before the v4 tags: two free-plan limits
+
+The user asked for one more look at every step before the push. Another session had just
+fixed the KV write limit in steps 14 to 17 (their NOTES). All 21 steps passed typecheck and
+tests, and all 21 Workers answered, but a 401 proves little: the KV fault had hidden behind
+one. So the free-plan limits were checked too.
+
+`pg_postmaster_start_time()` on every Neon branch showed the databases of steps 14 to 20
+awake for 18 to 70 hours without a break, while the others slept. Cause: the event relay's
+cron ran every minute and reads Neon for every company. At 0.25 CU that is 6 of the free
+plan's 100 compute hours a day per database, and steps 17 to 20 have four in one project.
+
+- **Chosen:** the relay every six hours, schedule only. The bootcamp asks for no
+  frequency, and the queue already sends events at once; the relay only re-sends lost ones.
+- **Result:** set live at 19:05 UTC and read back. At 19:18 every database had slept except the
+  one of steps 18 and 19, which the user had been using until 19:13; no relay query after that.
+- **Not chosen:** every hour (still about 1.5 compute hours a day in that project, with an
+  unknown amount left), or a "something is pending" flag in KV so the relay could skip Neon
+  (new code and a new race, the night before grading).
+- **Left alone:** steps 7 to 13 have the same uncaught KV write as steps 14 to 17 had. They
+  have no cron and are on another account, so a used-up limit is unlikely there.
+
 ## Unfinished
 
 - Step 21's eval should run each role's prompts in order in one chat, like the manual pass.
 
 ## Where the next session starts
 
-1. New tags only when the user asks (`-v4`; never move a pushed tag).
+1. When the video links arrive: the next tags (`-v5`, `step-21-done-v4`); never move a pushed tag.
