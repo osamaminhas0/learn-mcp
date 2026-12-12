@@ -75,6 +75,8 @@ What each screenshot proves is under Results below.
 - `npm run check:architecture` passes (R1 to R7).
 - `npm run check:staging` passes on the deployed staging Worker (2026-12-09).
 - Both Workers answer 401 without a token.
+- Release 1.2.1 (2026-12-12): the eval gate passed 31 of 31 on staging through Claude Code,
+  then production (`X-Stockroom-Release: 1.2.1`); see [RELEASE.md](RELEASE.md).
 
 ## Resources
 

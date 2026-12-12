@@ -1,0 +1,357 @@
+{
+  "set": "tools",
+  "date": "2026-12-12",
+  "runner": "claude-code",
+  "server": "https://learn-mcp-step-19-staging.osama-minhas-2.workers.dev",
+  "model": "claude-opus-5-5",
+  "effort": "low",
+  "rows": [
+    {
+      "id": "M01",
+      "part": "choice",
+      "expected": "get_sales_summary",
+      "chosen": "get_sales_summary",
+      "args": {
+        "group_by": "month",
+        "from": "2026-01-01",
+        "to": "2027-01-01"
+      },
+      "verdict": "pass",
+      "note": "widget sales-chart.html (checked in the manual pass)"
+    },
+    {
+      "id": "M02",
+      "part": "choice",
+      "expected": "get_sales_summary",
+      "chosen": "get_sales_summary",
+      "args": {
+        "group_by": "product",
+        "limit": 25
+      },
+      "verdict": "pass",
+      "note": "widget sales-chart.html (checked in the manual pass)"
+    },
+    {
+      "id": "M03",
+      "part": "choice",
+      "expected": "answer_business_question",
+      "chosen": "answer_business_question",
+      "args": {
+        "question": "best_customers",
+        "limit": 5
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M04",
+      "part": "choice",
+      "expected": "answer_business_question",
+      "chosen": "answer_business_question",
+      "args": {
+        "question": "slow_moving_products",
+        "from": "2026-09-12",
+        "to": "2026-12-13"
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M05",
+      "part": "choice",
+      "expected": "answer_business_question",
+      "chosen": "answer_business_question",
+      "args": {
+        "question": "inactive_customers",
+        "limit": 15
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M06",
+      "part": "choice",
+      "expected": "answer_business_question",
+      "chosen": "answer_business_question",
+      "args": {
+        "question": "sold_below_list_price",
+        "limit": 25
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M07",
+      "part": "choice",
+      "expected": "answer_business_question",
+      "chosen": "answer_business_question",
+      "args": {
+        "question": "revenue_by_city"
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M08",
+      "part": "choice",
+      "expected": "search_sales_policy",
+      "chosen": "search_sales_policy",
+      "args": {
+        "question": "returns of damaged goods"
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M09",
+      "part": "choice",
+      "expected": "get_company_playbook",
+      "chosen": "get_company_playbook",
+      "args": {},
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M10",
+      "part": "choice",
+      "expected": "generate_sales_report",
+      "chosen": "generate_sales_report",
+      "args": {
+        "from_month": "2026-01",
+        "to_month": "2026-06"
+      },
+      "verdict": "pass",
+      "note": "widget task-status.html (checked in the manual pass)"
+    },
+    {
+      "id": "M11",
+      "part": "choice",
+      "expected": "get_report_status",
+      "chosen": "get_report_status",
+      "args": {
+        "report_id": "7f9c1a52-3b1e-4c2a-9d7e-0a1b2c3d4e5f"
+      },
+      "verdict": "pass",
+      "note": "widget task-status.html (checked in the manual pass)"
+    },
+    {
+      "id": "M12",
+      "part": "choice",
+      "expected": "approve_report",
+      "chosen": "approve_report",
+      "args": {
+        "report_id": "2aaf27b4-826c-4d20-95b4-42b6919debe8"
+      },
+      "verdict": "pass",
+      "note": "after looking with get_report_status, as the description asks"
+    },
+    {
+      "id": "M13",
+      "part": "choice",
+      "expected": "list_company_members",
+      "chosen": "list_company_members",
+      "args": {},
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M14",
+      "part": "choice",
+      "expected": "invite_member",
+      "chosen": "invite_member",
+      "args": {
+        "email": "ali.raza@example.com",
+        "role": "member"
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M15",
+      "part": "choice",
+      "expected": "update_company_settings",
+      "chosen": "update_company_settings",
+      "args": {
+        "sales_threshold": 50000
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M16",
+      "part": "choice",
+      "expected": "list_audit_log",
+      "chosen": "list_audit_log",
+      "args": {
+        "limit": 50
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M17",
+      "part": "choice",
+      "expected": "list_recent_events",
+      "chosen": "list_recent_events",
+      "args": {
+        "limit": 20
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M18",
+      "part": "choice",
+      "expected": "get_company_settings",
+      "chosen": "get_company_settings",
+      "args": {},
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M19",
+      "part": "choice",
+      "expected": "describe_schema",
+      "chosen": "describe_schema",
+      "args": {},
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M20",
+      "part": "choice",
+      "expected": "get_import_status",
+      "chosen": "get_import_status",
+      "args": {
+        "import_id": "2b8e4f10-6c3d-4e5a-8b9c-1d2e3f4a5b6c"
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M21",
+      "part": "choice",
+      "expected": "compare_designs",
+      "chosen": "compare_designs",
+      "args": {
+        "comparison": "customer_cities"
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "S01",
+      "part": "choice",
+      "expected": "list_orders",
+      "chosen": "list_orders",
+      "args": {},
+      "verdict": "pass",
+      "note": "widget orders-table.html (checked in the manual pass)"
+    },
+    {
+      "id": "S02",
+      "part": "choice",
+      "expected": "list_orders",
+      "chosen": "list_orders",
+      "args": {
+        "customer": "Lahore Mart",
+        "limit": 50
+      },
+      "verdict": "pass",
+      "note": "widget orders-table.html (checked in the manual pass)"
+    },
+    {
+      "id": "S03",
+      "part": "choice",
+      "expected": "find_products",
+      "chosen": "find_products",
+      "args": {
+        "description": "cooking fat such as ghee or cooking oil"
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "S04",
+      "part": "choice",
+      "expected": "open_order_form",
+      "chosen": "open_order_form",
+      "args": {},
+      "verdict": "pass",
+      "note": "widget order-form.html (checked in the manual pass)"
+    },
+    {
+      "id": "S05",
+      "part": "choice",
+      "expected": "create_order",
+      "chosen": "create_order",
+      "args": {
+        "customer_email": "buying@lahoremart.pk",
+        "lines": [
+          {
+            "product": "Sella Rice 10kg",
+            "quantity": 3
+          },
+          {
+            "product": "Black Tea 950g",
+            "quantity": 2
+          }
+        ],
+        "order_date": "2026-12-12"
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "S06",
+      "part": "choice",
+      "expected": "add_to_draft",
+      "chosen": "add_to_draft",
+      "args": {
+        "customer": "Hassan Stores",
+        "product": "Desi Ghee 1kg",
+        "quantity": 4
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "S07",
+      "part": "choice",
+      "expected": "view_draft",
+      "chosen": "view_draft",
+      "args": {},
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "S08",
+      "part": "choice",
+      "expected": "submit_draft",
+      "chosen": "submit_draft",
+      "args": {},
+      "verdict": "pass",
+      "note": "after looking with view_draft, as the description asks"
+    },
+    {
+      "id": "S09",
+      "part": "choice",
+      "expected": "bulk_import_orders",
+      "chosen": "bulk_import_orders",
+      "args": {
+        "csv": "customer_email,order_date,product,quantity\nbuying@lahoremart.pk,2026-12-01,Black Tea 950g,5\nhassan.stores@example.pk,2026-12-02,Desi Ghee 1kg,2"
+      },
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "part": "choice",
+      "expected": "list_my_companies",
+      "chosen": "list_my_companies",
+      "args": {},
+      "verdict": "pass",
+      "note": ""
+    }
+  ]
+}

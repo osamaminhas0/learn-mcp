@@ -47,6 +47,8 @@ What each screenshot proves is under Results below.
 - Typecheck and the architecture check (rules R1 to R7; R4 now covers the Stripe
   secrets, read only in `src/stripe.ts`) pass.
 - `npm run check:staging` against the deployed staging Worker: all PASS (2026-12-10).
+- Release 1.3.1 (2026-12-12): the eval gate passed 33 of 33 on staging through Claude Code,
+  then production (`X-Stockroom-Release: 1.3.1`); see [RELEASE.md](RELEASE.md).
 
 ## Resources (Cloudflare account 3, subdomain `osama-minhas-3`)
 

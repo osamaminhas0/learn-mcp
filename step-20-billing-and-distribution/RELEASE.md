@@ -50,7 +50,9 @@ release. (`npm run check:staging -- --self-test` shows the checks failing when "
   `evals/release-baseline.json`;
 - by hand, without an API key: `npm run release:gate -- --runner=claude-code` runs the
   same eval set against staging through Claude Code on a Claude plan (`claude auth login`
-  once), with the same baseline. CI has no Claude login, so CI uses the next rule;
+  once), with the same baseline. It needs the eval user's company seeded on staging once
+  (`npm run db:seed -- eval-bot@stockroom-evals.example --staging`). CI has no Claude
+  login, so CI uses the next rule;
 - without either: the recorded manual pass (`evals/staging-pass.json`) must meet the baseline
   in Claude AND in ChatGPT, and staging's `tools/list` must still have the fingerprint it
   had when the pass was run. A changed tool, description, schema or widget link blocks the
@@ -130,3 +132,11 @@ recorded manual pass, and this release added `get_my_plan`, `upgrade_plan` and a
 until the 30 prompts in [evals/MANUAL-PASS.md](evals/MANUAL-PASS.md) are run again on
 this step's staging and recorded. The new tools were tried in both clients instead (see
 the Results in [NOTES.md](NOTES.md)).
+
+**Patch 1.3.1 (2026-12-12), through the gate:** `npm run release:gate -- --runner=claude-code`
+passed 33 of 33 on this step's staging
+([result](evals/results/automated-2026-12-12-claude-code-staging.md)), then production was
+deployed (version `861cd84a`; the version to roll back to is `24e6b3fd`). The run covers Claude
+only. A report spends plan units in this step, so the
+runner answers the server's cost confirmation when it prepares M12. The manual record in `evals/staging-pass.json` is still step 18's, so the gate in CI
+still blocks until a manual pass is recorded.

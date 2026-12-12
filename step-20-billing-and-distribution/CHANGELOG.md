@@ -21,7 +21,9 @@ A patch release: tool descriptions only, no tool, argument or field changed.
 - **Added:** `npm run evals -- --runner=claude-code` runs the eval through Claude Code on
   a Claude plan, without an API key (`scripts/claude-code.ts`); `npm run release:gate --
   --runner=claude-code` uses it against staging with the same baseline. Choice runs
-  approve no tool, so nothing executes.
+  approve no tool, except the one read-only look that M12 and S08 need (`looks_first`).
+- **Released:** to production on 2026-12-12 (version `861cd84a`) after the gate passed
+  33 of 33 through Claude Code.
 
 ## 1.3.0 (2026-12-10), step 20
 

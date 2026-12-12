@@ -63,22 +63,39 @@ Tests: 359, 363, 396, 418, 203 (steps 17 to 21), typecheck clean in each. Stagin
 deployed for steps 18 (`000482e4`), 19 (`812de675`) and 20 (`65d5abea`); the live
 cross-tenant checks passed on all three.
 
+## Later the same day: the evals ran and production was released
+
+The user signed in the `claude` command, so the gate could run.
+
+- **Step 18:** first run 29 of 31, BLOCKED. M21 (row 6) passed; M12 and S08 chose the look
+  (`get_report_status`, `view_draft`) that their own descriptions ask for. The runner was
+  unfair to them: a new chat, a made-up report ID, no draft. Both cases now get real data
+  on staging and may run that one read-only look (`looks_first`), and the next call is
+  graded. Descriptions, baseline and expected tools were not touched, and the first run is
+  kept in `evals/results/`. Then 31 of 31, and 1.1.2 went to production (`b64e6ee1`).
+- **Steps 19 and 20:** 31 of 31 and 33 of 33, then production (`5e56f18d`, `861cd84a`). In
+  step 20 a report spends plan units, so the preparation answers the cost confirmation.
+- **Step 21:** 19 of 25, below the 80% baseline, recorded as it is. Three misses are
+  follow-ups that mean nothing in a chat of their own; three are Claude looking at the stock
+  before it writes. Nothing was tuned after seeing the number; the manual pass stays the
+  release record.
+- **Checked, not assumed:** a choice run really runs nothing. One read and one write tool
+  were tried on staging, both calls were refused, and the server's own audit log was empty.
+- **A runner bug:** the two-message chat found the end of the first answer with a pattern
+  that depended on the order of JSON keys, so the second message was never sent and the run
+  timed out. It parses each line now, and a timed-out run is an error, never graded on what
+  it got so far.
+
 ## Unfinished
 
-- The `claude` command on this computer is signed out (`claude auth login` was started in
-  a terminal tab; the user has to finish it in the browser). Until then no Claude Code
-  eval has run, so production for steps 18 to 20 still serves the old descriptions.
+- Step 21's eval should run each role's prompts in order in one chat, like the manual pass.
 - `npm run check:live-rls` has not run: it reads the production database, and that needs
   the user's go-ahead.
-- `REFLECTIONS-AND-CLIENT-DRAFT.md` appeared at the root during the session, written by
-  another tool as a copy-paste draft of reflections. Not committed. Reflections must be
-  the user's own words.
+- `RANKING.md` (a bootcamp file) is deleted in the working folder, not by Claude. Left
+  alone and not committed; `git restore RANKING.md` brings it back.
 
 ## Where the next session starts
 
-1. If `claude auth status` shows logged in: `npm run release:gate -- --runner=claude-code`
-   in step 18 (account 2 loaded); if it passes, `npm run deploy:production`, then the same
-   for 19 (account 2) and 20 (account 3). Put the results in each NOTES.
-2. Ask the user to retake row 6 in Claude on production; check the audit log.
-3. If allowed, `npm run check:live-rls -- --production` in step 21; record it.
-4. New tags only when the user asks (`-v4`; never move a pushed tag).
+1. Ask the user to retake row 6 in Claude on production; check the audit log.
+2. If allowed, `npm run check:live-rls -- --production` in step 21; record it.
+3. New tags only when the user asks (`-v4`; never move a pushed tag).

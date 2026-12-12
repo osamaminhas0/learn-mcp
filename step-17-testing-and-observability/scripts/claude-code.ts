@@ -35,6 +35,8 @@ export interface ClaudeCodeOptions {
   system: string;
   /** Tool names Claude Code may really run; empty for a choice run. */
   allow: string[];
+  /** An earlier message in the same chat. It is answered first; only calls after it are returned. */
+  before?: string;
 }
 
 const PREFIX = "mcp__stockroom__";
@@ -47,7 +49,7 @@ export async function askClaudeCode(prompt: string, o: ClaudeCodeOptions): Promi
   const config = join(dir, "mcp.json");
   writeFileSync(config, JSON.stringify({ mcpServers: { stockroom: { type: "http", url: `${o.server}/mcp`, headers: { Authorization: `Bearer ${o.token}` } } } }), { mode: 0o600 });
   const args = [
-    "-p", prompt,
+    "-p", ...(o.before ? ["--input-format", "stream-json"] : [prompt]),
     "--output-format", "stream-json", "--verbose",
     "--mcp-config", config, "--strict-mcp-config", // only this server, none of your own
     "--tools", "", //                                   no files, shell or web: only Stockroom's tools
@@ -66,7 +68,23 @@ export async function askClaudeCode(prompt: string, o: ClaudeCodeOptions): Promi
       let stdout = "";
       let stderr = "";
       let timedOut = false;
-      child.stdout.on("data", (d: Buffer) => (stdout += d.toString("utf8")));
+      // With an earlier message: send it, wait for its answer (a "result" line), then send
+      // the case's own prompt in the same chat and keep only what comes after it.
+      const say = (text: string) => child.stdin.write(JSON.stringify({ type: "user", message: { role: "user", content: text } }) + "\n");
+      let answered = !o.before;
+      child.stdout.on("data", (d: Buffer) => {
+        stdout += d.toString("utf8");
+        if (!o.before) return;
+        const end = endOfAnswer(stdout);
+        if (end < 0) return;
+        if (!answered) {
+          answered = true;
+          stdout = stdout.slice(end);
+          say(prompt);
+        } else child.stdin.end();
+      });
+      if (o.before) say(o.before);
+      else child.stdin.end();
       child.stderr.on("data", (d: Buffer) => (stderr += d.toString("utf8")));
       const timer = setTimeout(() => {
         timedOut = true;
@@ -78,13 +96,29 @@ export async function askClaudeCode(prompt: string, o: ClaudeCodeOptions): Promi
         resolve({ stdout, stderr, timedOut });
       });
     });
-    return parse(run.stdout, run.timedOut ? "timed out" : run.stderr);
+    if (run.timedOut) return { calls: [], error: `timed out after ${TIMEOUT_MS / 1000} s` };
+    return parse(run.stdout, run.stderr);
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     return { calls: [], error: code === "ENOENT" ? "the claude command was not found (install Claude Code)" : (error as Error).message };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+/** Where the first finished answer (a line of type "result") ends in the output, or -1. */
+function endOfAnswer(stdout: string): number {
+  let start = 0;
+  for (let nl = stdout.indexOf("\n"); nl >= 0; nl = stdout.indexOf("\n", start)) {
+    const line = stdout.slice(start, nl);
+    start = nl + 1;
+    try {
+      if ((JSON.parse(line) as { type?: string }).type === "result") return start;
+    } catch {
+      // not a JSON line: skip it
+    }
+  }
+  return -1;
 }
 
 /** Reads Claude Code's stream-json lines: the Stockroom tool calls, their results, and the final status. */

@@ -241,6 +241,20 @@ so the first call the model tries is graded and nothing runs (the confirmation p
 included). `npm run release:gate -- --runner=claude-code` uses it with the same baseline;
 CI keeps the manual record, as CI has no Claude login.
 
+**Result on 2026-12-12: 19 of 25 (76%), below the 80% baseline**
+([table](evals/results/automated-2026-12-12-claude-code.md)). It would block a release, so the
+manual pass (Claude 21 of 25, ChatGPT 20 of 25) stays the release record for 1.3.1, and no
+case or baseline was changed to raise the number. In all six misses the first call was
+read-only, or there was no call:
+
+| Miss | First call | Why |
+| --- | --- | --- |
+| S10, M04, M05 | none, `list_purchase_orders` twice | Follow-ups ("that import", "that order"). Each prompt here gets a chat of its own, so there is nothing to refer to; the manual pass asks them in order in one chat |
+| S04, S05, S07 | `show_stock` | In a new chat Claude looks at the stock before it writes a count, a breakage or an order. The manual pass had the stock list from S01 in the same chat. S04 was already a known miss |
+
+Next for this eval: run each role's prompts in order in one chat, as the manual pass does, then
+see whether S04, S05 and S07 still need a clearer description.
+
 ## Setup steps for a new client
 
 All companies share one deployment; a new client is a new company, not a new server.

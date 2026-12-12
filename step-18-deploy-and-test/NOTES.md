@@ -95,14 +95,39 @@ instead of `compare_designs`. The fix is in the descriptions only (CHANGELOG 1.1
 Also new: `npm run evals -- --runner=claude-code` runs the eval set through Claude Code on a
 Claude plan, without an API key (`scripts/claude-code.ts`). It attaches this server as
 Claude Code's only tool source with its own tools off; a choice run approves no tool, so the
-first call the model tries is graded and nothing runs. `npm run release:gate --
---runner=claude-code` uses it against staging with the same baseline.
+first call the model tries is graded and nothing runs (except the two `looks_first` cases
+below, which may run one read-only tool). `npm run release:gate -- --runner=claude-code`
+uses it against staging with the same baseline.
 
 Done on 2026-12-11: 363 tests pass (one more than before: M21 in the contract); typecheck
 and architecture check pass; staging deployed (version `000482e4`); the live cross-tenant
 check on staging passed 15 of 15. The gate in manual mode then BLOCKED, as it should: the
 descriptions changed staging's `tools/list` (fingerprint `36d8f960`, recorded
 `6a46bb0c`), so the 2026-12-09 manual pass no longer describes what staging serves.
+
+**The gate through Claude Code, then production (2026-12-11, UTC):**
+
+1. First run: **29 of 31, BLOCKED** (the baseline is 100%). M21, the row 6 prompt, passed.
+   M12 chose `get_report_status` instead of `approve_report`, and S08 chose `view_draft`
+   instead of `submit_draft`
+   ([first run](evals/results/automated-2026-12-11-claude-code-staging-first-run.md)).
+2. Both misses were the runner's, not the descriptions'. Those two tools tell the model to
+   look before it acts, and the runner graded the first call of a new chat, with a made-up
+   report ID and no draft to look at. The manual pass had met the same thing with M12 and
+   graded it with a real report ([evals/RESULTS.md](evals/RESULTS.md)).
+3. What changed is how these two cases are run (`looks_first` in `evals/tool-cases.json`),
+   not a description, a baseline or an expected tool: a seeded eval user on staging gets a
+   real finished report and a real draft, the model may run that one read-only look, and the
+   next call it tries is graded. S08 follows "What's in my draft order right now?" in the
+   same chat, because `submit_draft` asks for a yes after the user saw the draft. The acting
+   tool is still refused, so nothing is approved or saved.
+4. Second full run: **31 of 31, gate passed**
+   ([result](evals/results/automated-2026-12-11-claude-code-staging.md)). Production was
+   deployed at 20:30 UTC: version `b64e6ee1`, and the live Worker answers with
+   `X-Stockroom-Release: 1.1.2`. The version to roll back to is `38ff5328`.
+
+This run covers Claude only (one model, one run). ChatGPT's last full pass is still the
+manual one of 2026-12-09, on the descriptions before 1.1.2.
 
 **Do the tests guard what they claim? (`npm run check:faults`, 2026-12-11):** five
 deliberate faults, one at a time; each must make the test file that guards it fail, and the

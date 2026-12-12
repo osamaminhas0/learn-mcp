@@ -7,16 +7,15 @@ grading are mine.
 
 ## 0. New on 2026-12-12 (do these first)
 
-- [ ] **Sign in the `claude` command once:** `claude auth login` in a terminal, finish in
-      the browser. Then Claude can run the evals without an API key and release step 18's
-      fix (1.1.2) to production through the gate (steps 19 and 20 the same).
+- [x] **Sign in the `claude` command once.** Done 2026-12-12: the evals ran, the gate passed,
+      and steps 18 (1.1.2), 19 (1.2.1) and 20 (1.3.1) are in production.
 - [ ] **Allow Claude to run `npm run check:live-rls`** in step 21 (reads the real Neon
       catalog, changes nothing), so its result can go in NOTES.
-- [ ] **Retake step 18's row 6 in Claude** after the production release: "Why did the old
+- [ ] **Retake step 18's row 6 in Claude** (production is ready; new chat, only the step 18
+      connector on): "Why did the old
       flat sales spreadsheet give contradictory answers?" must call `compare_designs`.
-- [ ] **Reflections in my own words.** `REFLECTIONS-AND-CLIENT-DRAFT.md` at the root is a
-      draft written by a tool, not by me: don't paste it. Use it only as a list of facts,
-      and keep it out of git.
+- [ ] **Reflections in my own words**, for the steps that say nothing was hard (1, 7, 8, 12,
+      13, 15, 17, 20).
 - [ ] **Decide on new tags** (`step-NN-done-v4`, `step-21-done-v3`) once the above is done,
       so the grader reads the new commits; then update `GRADING-INDEX.md`.
 

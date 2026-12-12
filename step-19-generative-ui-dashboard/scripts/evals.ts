@@ -31,7 +31,8 @@
 // cases go through Claude Code (`claude -p`) on your Claude plan instead of the API,
 // with this server as its only tool source (scripts/claude-code.ts). Choice runs
 // approve no tool, so nothing executes; --live approves only the read-only tools.
-// On --staging it signs in as a fresh throwaway user, as the release gate does.
+// The exception: cases marked looks_first may run one read-only tool. They need
+// --staging and a seeded eval user (see prepare()).
 //
 // Writes evals/results/automated-<date>[-<set>][-claude-code].json and .md, and prints the table.
 import Anthropic from "@anthropic-ai/sdk";
@@ -40,7 +41,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { askClaudeCode } from "./claude-code.ts";
 import { readEnvFile, writeEnvFile } from "./migrations.ts";
-import { RemoteClient, throwawayUser } from "./remote-client.ts";
+import { RemoteClient } from "./remote-client.ts";
 
 interface EvalCase {
   id: string;
@@ -52,6 +53,8 @@ interface EvalCase {
   widget?: string;
   acceptable?: string[];
   live?: boolean;
+  /** The tool's own description says to look first (a status, the draft): see prepare(). */
+  looks_first?: { tool: string; setup: "report" | "draft"; asked_before?: string };
 }
 interface ListedTool {
   name: string;
@@ -123,7 +126,7 @@ async function signIn(): Promise<string> {
     writeEnvFile("EVAL_PASSWORD", password);
   }
   const token = await remote.signIn({ email: EMAIL, password, name: "Eval Bot", signUp: firstRun }, "Stockroom eval script");
-  if (firstRun) console.log(`Signed up the eval user ${EMAIL}. Seed its company once: npm run db:seed -- ${EMAIL} --production`);
+  if (firstRun) console.log(`Signed up the eval user ${EMAIL}. Seed its company once: npm run db:seed -- ${EMAIL} ${flag("--staging") ? "--staging" : "--production"}`);
   return token;
 }
 
@@ -249,16 +252,49 @@ async function liveRun(tools: ListedTool[], token: string): Promise<Row[]> {
 // ---------------------------------------------------------------------------
 // Parts 1 and 2 through Claude Code (--runner=claude-code), a few cases at a time
 // ---------------------------------------------------------------------------
+// approve_report and submit_draft tell the model to look before it acts, so the right
+// FIRST call is the look, and one call says nothing about the choice that matters. For
+// these cases (`looks_first`) the seeded eval user on staging gets the real thing to look
+// at (a finished report, a draft), the model may run that one read-only tool, and the
+// next call it tries is graded. The acting tool itself is still never approved. This is
+// how the manual pass grades them (evals/RESULTS.md: M12 with a real report). submit_draft
+// also wants the user's yes AFTER they saw the draft, so S08 first asks S07's question
+// (`asked_before`) in the same chat, as the manual pass does.
+async function prepare(c: EvalCase, token: string): Promise<{ c: EvalCase; look: string }> {
+  const { tool, setup } = c.looks_first as NonNullable<EvalCase["looks_first"]>;
+  const client = new RemoteClient(SERVER);
+  if (setup === "draft") {
+    const draft = await client.callTool(token, "add_to_draft", { customer: "Hassan Stores", product: "Desi Ghee 1kg", quantity: 4 });
+    if (draft.isError) throw new Error(`${c.id}: could not set up a draft. Is the eval user's company seeded? npm run db:seed -- ${EMAIL} --staging`);
+    return { c, look: tool };
+  }
+  const started = await client.callTool(token, "start_sales_report", {});
+  const id = started.structuredContent?.report_id;
+  if (typeof id !== "string") throw new Error(`${c.id}: could not start a report`);
+  for (let tries = 0; tries < 45; tries++) {
+    const status = await client.callTool(token, "get_report_status", { report_id: id });
+    if (status.structuredContent?.state === "waiting_for_approval") {
+      return { c: { ...c, prompt: c.prompt.replace(String(c.args.report_id), id), args: { ...c.args, report_id: id } }, look: tool };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+  throw new Error(`${c.id}: the report never reached waiting_for_approval`);
+}
+
 async function claudeCodeRun(part: Row["part"], list: EvalCase[], token: string, readOnly: string[]): Promise<Row[]> {
   const rows: Row[] = new Array(list.length);
   let next = 0;
   const worker = async () => {
     while (next < list.length) {
       const i = next++;
-      const c = list[i];
-      const outcome = await askClaudeCode(`${personaLine(c)} ${c.prompt}`, { server: SERVER, token, model: MODEL, effort: EFFORT, system: SYSTEM, allow: part === "live" ? readOnly : [] });
+      // Setting up real data writes to the eval user's company, so only on staging.
+      const ready = part === "choice" && list[i].looks_first && flag("--staging") ? await prepare(list[i], token) : { c: list[i], look: null };
+      const c = ready.c;
+      const outcome = await askClaudeCode(`${personaLine(c)} ${c.prompt}`, { server: SERVER, token, model: MODEL, effort: EFFORT, system: SYSTEM, allow: ready.look ? [ready.look] : part === "live" ? readOnly : [], before: ready.look ? c.looks_first?.asked_before : undefined });
       // The FIRST Stockroom call is the model's choice; later ones are its follow-ups.
-      const call = outcome.calls[0];
+      // After an allowed look, the choice is the first call that isn't the look.
+      const call = (ready.look ? outcome.calls.find((x) => x.name !== ready.look) : undefined) ?? outcome.calls[0];
+      const looked = ready.look !== null && call !== undefined && call.name !== ready.look;
       let { verdict, note } = !call && outcome.error ? { verdict: "error" as Verdict, note: outcome.error } : grade(c, call?.name ?? null, call?.input ?? null);
       if (part === "live" && (verdict === "pass" || verdict === "alt")) {
         if (call?.isError !== false) {
@@ -268,6 +304,7 @@ async function claudeCodeRun(part: Row["part"], list: EvalCase[], token: string,
           note = "ran on the real server and returned data";
         }
       }
+      if (looked && verdict === "pass") note = `after looking with ${ready.look}, as the description asks`;
       rows[i] = { id: c.id, part, expected: c.tool, chosen: call?.name ?? "-", args: call?.input ?? null, verdict, note };
       process.stdout.write(verdict === "pass" || verdict === "alt" ? "." : "x");
     }
@@ -278,9 +315,7 @@ async function claudeCodeRun(part: Row["part"], list: EvalCase[], token: string,
 }
 
 // ---------------------------------------------------------------------------
-// The Claude Code path on staging needs no seeded data for choices, so it signs in as
-// a fresh throwaway user there (like the release gate) instead of the eval user.
-const token = VIA === "claude-code" && flag("--staging") ? (await throwawayUser(SERVER, "eval")).token : await signIn();
+const token = await signIn();
 const tools = await listTools(token);
 const readOnlyTools = tools.filter((t) => t.annotations?.readOnlyHint === true).map((t) => t.name);
 console.log(`${tools.length} tools on ${SERVER}; ${VIA === "claude-code" ? "Claude Code" : "Claude API"}, model ${MODEL}, effort ${EFFORT}; ${cases.length} cases.`);

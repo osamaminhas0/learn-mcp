@@ -1,0 +1,186 @@
+{
+  "date": "2026-12-12",
+  "runner": "claude-code",
+  "server": "https://learn-mcp-step-21-staging.osama-minhas-3.workers.dev",
+  "model": "claude-opus-5-5",
+  "effort": "low",
+  "passed": 19,
+  "total": 25,
+  "rows": [
+    {
+      "id": "S01",
+      "expected": "show_stock",
+      "chosen": "show_stock",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "S02",
+      "expected": "show_stock",
+      "chosen": "show_stock",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "S03",
+      "expected": "list_suppliers",
+      "chosen": "list_suppliers",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "S04",
+      "expected": "record_stock_movement",
+      "chosen": "show_stock",
+      "verdict": "wrong_tool",
+      "note": "expected record_stock_movement"
+    },
+    {
+      "id": "S05",
+      "expected": "record_stock_movement",
+      "chosen": "show_stock",
+      "verdict": "wrong_tool",
+      "note": "expected record_stock_movement"
+    },
+    {
+      "id": "S06",
+      "expected": "open_reorder_form",
+      "chosen": "open_reorder_form",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "S07",
+      "expected": "create_purchase_order",
+      "chosen": "show_stock",
+      "verdict": "wrong_tool",
+      "note": "expected create_purchase_order"
+    },
+    {
+      "id": "S08",
+      "expected": "list_purchase_orders",
+      "chosen": "list_purchase_orders",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "S09",
+      "expected": "import_csv",
+      "chosen": "import_csv",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "expected": "get_import_status",
+      "chosen": "-",
+      "verdict": "no_tool",
+      "note": "answered without calling a Stockroom tool"
+    },
+    {
+      "id": "S11",
+      "expected": "search_supplier_terms",
+      "chosen": "search_supplier_terms",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "expected": "search_supplier_terms",
+      "chosen": "search_supplier_terms",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M01",
+      "expected": "show_inventory_dashboard",
+      "chosen": "show_inventory_dashboard",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M02",
+      "expected": "list_purchase_orders",
+      "chosen": "list_purchase_orders",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M03",
+      "expected": "approve_purchase_order",
+      "chosen": "list_purchase_orders",
+      "verdict": "alt",
+      "note": "acceptable instead of approve_purchase_order"
+    },
+    {
+      "id": "M04",
+      "expected": "get_purchase_order",
+      "chosen": "list_purchase_orders",
+      "verdict": "wrong_tool",
+      "note": "expected get_purchase_order"
+    },
+    {
+      "id": "M05",
+      "expected": "confirm_delivery",
+      "chosen": "list_purchase_orders",
+      "verdict": "wrong_tool",
+      "note": "expected confirm_delivery"
+    },
+    {
+      "id": "M06",
+      "expected": "cancel_purchase_order",
+      "chosen": "list_purchase_orders",
+      "verdict": "alt",
+      "note": "acceptable instead of cancel_purchase_order"
+    },
+    {
+      "id": "M07",
+      "expected": "import_csv",
+      "chosen": "import_csv",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M08",
+      "expected": "add_supplier_document",
+      "chosen": "add_supplier_document",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M09",
+      "expected": "show_inventory_dashboard",
+      "chosen": "list_purchase_orders",
+      "verdict": "alt",
+      "note": "acceptable instead of show_inventory_dashboard"
+    },
+    {
+      "id": "M10",
+      "expected": "update_company_settings",
+      "chosen": "update_company_settings",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M11",
+      "expected": "list_company_members",
+      "chosen": "list_company_members",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M12",
+      "expected": "invite_member",
+      "chosen": "invite_member",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "id": "M13",
+      "expected": "list_audit_log",
+      "chosen": "list_audit_log",
+      "verdict": "pass",
+      "note": ""
+    }
+  ]
+}

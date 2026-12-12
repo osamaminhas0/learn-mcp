@@ -13,7 +13,9 @@
 //
 // The model sees the real tools/list of STAGING, signed in as a fresh throwaway user
 // (a company of its own, as an admin), the same user the release gate signs in as.
-// Tool choice depends only on tools/list and the prompt, not on the company's data.
+// Each prompt gets a chat of its own, so this is stricter than the manual pass: the
+// follow-ups (S10, M04, M05: "that import", "that order") have nothing to refer to, and
+// the model often looks at the stock before it writes. See NOTES for the first result.
 //
 // One-time setup: `claude auth login` in your own terminal.
 // Optional, in the git-ignored .env: EVAL_SERVER_URL (default staging), EVAL_MODEL
