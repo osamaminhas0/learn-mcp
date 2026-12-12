@@ -40,6 +40,8 @@ clean-up after grading.
 - [x] New tags on the commit with the links: `step-01-done-v6` to `step-20-done-v6` and
       `step-21-done-v5` (all steps, because the new reflections are later than the v5 tags).
       Pushed 2026-12-13; all 14 CI runs passed.
+- [x] Newest tags, with every screenshot in its step's `screenshots/` folder:
+      `step-01-done-v7` to `step-20-done-v7` and `step-21-done-v6` (2026-12-13).
 
 ## 3. Submission form (before Sunday 13 December 2026, 11:59 PM PKT)
 

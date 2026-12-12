@@ -7,15 +7,17 @@ evidence is. Everything here is also in each step's `NOTES.md`.
 
 | Steps | Tag to grade | Why |
 | --- | --- | --- |
-| 1 to 20 | `step-NN-done-v6` (for example `step-07-done-v6`) | the highest version of each step's tag ([SUBMITTING.md section 6](SUBMITTING.md#6-tag-each-finished-step)) |
-| 21 | `step-21-done-v5` | the same |
+| 1 to 20 | `step-NN-done-v7` (for example `step-07-done-v7`) | the highest version of each step's tag ([SUBMITTING.md section 6](SUBMITTING.md#6-tag-each-finished-step)) |
+| 21 | `step-21-done-v6` | the same |
 
 All 21 of these tags point at **one commit**. Its code is the code of the last full check
 (2026-12-13, from a fresh clone); only documents changed after it (the video links, the
-reflections, `CLIENT.md` and this page). The older tags are kept so history stays readable; they point at earlier
+reflections, `CLIENT.md`, the place of the screenshots and this page). The older tags are kept so history stays readable; they point at earlier
 states of the same code.
 
 - **Fork:** synced with `panaversity/learn-mcp` (0 commits behind on 2026-12-11).
+- **Screenshots:** all of a step's Claude and ChatGPT screenshots are in its `screenshots/` folder;
+  `claude.png` and `chatgpt.png` are also in the step folder itself.
 - **Not submitted:** the exam-preparation steps 22 to 24.
 - **Defence and demo videos** (YouTube, unlisted, no sign-in; also in each step's `NOTES.md`):
 
