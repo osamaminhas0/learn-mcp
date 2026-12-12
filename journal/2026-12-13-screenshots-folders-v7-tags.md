@@ -26,5 +26,6 @@ Then `step-01-done-v7` to `step-20-done-v7` in one batch, then `main`.
 ## Where the next session starts
 
 1. The submission form (the user's), before 11:59 PM PKT.
+   The fork was synced with the bootcamp repo after the tags (three document commits), so it is 0 behind.
 2. A later change to a step folder needs `-v8` tags (step 21: `-v7`) and the new names in
    `GRADING-INDEX.md`.

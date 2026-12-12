@@ -15,7 +15,7 @@ All 21 of these tags point at **one commit**. Its code is the code of the last f
 reflections, `CLIENT.md`, the place of the screenshots and this page). The older tags are kept so history stays readable; they point at earlier
 states of the same code.
 
-- **Fork:** synced with `panaversity/learn-mcp` (0 commits behind on 2026-12-11).
+- **Fork:** synced with `panaversity/learn-mcp` (0 commits behind on 2026-12-13; the last sync, after the tags, changed only bootcamp documents).
 - **Screenshots:** all of a step's Claude and ChatGPT screenshots are in its `screenshots/` folder;
   `claude.png` and `chatgpt.png` are also in the step folder itself.
 - **Not submitted:** the exam-preparation steps 22 to 24.
