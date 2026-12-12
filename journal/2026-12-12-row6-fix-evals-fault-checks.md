@@ -145,6 +145,8 @@ typecheck of steps 4 to 7 failed, and steps 8 to 21 had the same fault.
   Windows checks files out with CRLF line ends, and its eval-sheet test compared a prompt of
   several lines that has LF. CI runs on Linux and this folder's copy has LF, so neither
   showed it. The test now ignores the line ends, and all 203 pass in that clone.
+- **Pushed:** `step-21-done-v4` first; all 14 workflows passed on `3fb4d1a`, now without the
+  copied `.dev.vars`. Then `step-01-done-v5` to `step-20-done-v5`, then `main`.
 - **Lesson:** "passes here" and "passes in CI" were both true and both missed it. Test from
   a fresh clone of the pushed tag before calling it ready.
 
